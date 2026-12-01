@@ -67,10 +67,10 @@ export const TEXTE = {
     kaffeeOffen: 'Kirchkaffee hat geöffnet.'   // eigene Öffnungszeit (Lukas, 25.11.)
   },
   heimgeschickt: n => `${n} ${n === 1 ? 'Besucher musste' : 'Besucher mussten'} wieder heim – kein Stuhl frei.`,
-  ausgefallen: 'Der Gottesdienst ist ausgefallen – kein Mitarbeiter im Raum.',
+  ausgefallen: 'Der Gottesdienst ist ausgefallen – niemand war im Dienstplan als Leitung eingeteilt.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
   fehltRaum: 'Für den Gottesdienst fehlt ein fertiger Gottesdienstraum.',
   fehltVeranstaltung: 'Im Gottesdienstraum ist noch kein Gottesdienst eingestellt (Raum anklicken).',
-  fehltLeitung: 'Für den Gottesdienst fehlt der Pastor im Gottesdienstraum.',
+  fehltLeitung: 'Für den Gottesdienst ist noch niemand als Leitung eingeteilt: links auf „Dienstplan“ klicken, Reiter „Hauptamt“, Pastor Harder auf „Leitung“ setzen.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
   // Mehrere Veranstaltungen (25.11.): Text zu „gesperrt“ von Lukas freigegeben; die zwei Gitarren-Texte sind Platzhalter von Claude
   fehltGesperrt: n => `Veranstaltung ${n} fällt aus – Kanzel und Altar fehlen im Raum.`,
   fehltGitarre: 'Für den Lobpreisgottesdienst fehlt eine Gitarre im Raum.',
@@ -84,19 +84,19 @@ export const TEXTE = {
   // ---- Gemeindesaal (25.11.) – ENTWÜRFE von Claude, Lukas formuliert selbst ----
   // Was einer Veranstaltung im Gemeindesaal fehlt (Codes aus dem Spiel)
   fehltSaal: {
-    leitung: 'Es fehlt ein Hauptamtlicher im Raum.',
-    ehrenamt: 'Es fehlt ein Ehrenamtlicher im Raum.',
-    musikLevel: 'Kein Ehrenamtlicher mit Musik ab Level 1 im Raum.',
+    leitung: 'Im Dienstplan ist kein Hauptamtlicher als Leitung eingeteilt.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
+    ehrenamt: 'Im Dienstplan ist kein Ehrenamtlicher eingeteilt.',
+    musikLevel: 'Im Dienstplan ist kein Ehrenamtlicher mit Musik ab Level 1 eingeteilt.',
     tisch: 'Es fehlt ein Tisch im Raum.',
     stuehle: 'Es fehlen Stühle (mindestens 2).',
     klavier: 'Es fehlt ein Klavier im Raum.',
-    mitarbeiter: 'Es fehlt ein Haupt- oder Ehrenamtlicher im Raum.',           // ENTWURF 25.11. (Spielenachmittag)
+    mitarbeiter: 'Im Dienstplan ist kein Haupt- oder Ehrenamtlicher eingeteilt.',           // ENTWURF 25.11. (Spielenachmittag)
     stuehleTisch: 'Es fehlen Stühle am Tisch (mindestens 2 direkt daneben).'   // ENTWURF 25.11. (Spielenachmittag)
   },
   // Eigene Fehlt-Texte einzelner Veranstaltungen (gehen vor fehltSaal). Konfirmandenunterricht: von Lukas freigegeben (25.11.)
   fehltArt: {
     konfi: {
-      leitung: 'Für den Konfirmandenunterricht fehlt ein Hauptamtlicher.',
+      leitung: 'Für den Konfirmandenunterricht ist im Dienstplan kein Hauptamtlicher als Leitung eingeteilt.',
       stuehle: 'Für den Konfirmandenunterricht fehlt mindestens ein Stuhl.'
     }
   },
@@ -126,11 +126,11 @@ export const TEXTE = {
     wochenplanInfo: 'Wann findet der Gottesdienst statt? Er dauert 1 Stunde, danach 2 Stunden Kirchkaffee.',   // 25.11.: Kirchkaffee jetzt 2 Stunden (von Claude angepasst)
     wochenplanInfoSaal: 'Wann findet die Veranstaltung statt? Sie dauert 1 Stunde.',   // ENTWURF von Claude (Gemeindesaal)
     wochenplanInfoSpiele: 'Wann findet der Spielenachmittag statt? Nur nachmittags oder abends möglich, er dauert 2 Stunden.',   // ENTWURF 25.11.
-    keinMitarbeiterSaal: 'Kein Mitarbeiter im Raum.',                                   // ENTWURF von Claude (Gemeindesaal)
+    keinMitarbeiterSaal: 'Im Dienstplan ist niemand eingeteilt.',                                   // ENTWURF von Claude (Gemeindesaal)
     plaetzeEgal: 'egal',                                                                // ENTWURF: Prognose Chorprobe (Stühle egal)
     slots: { vormittag: 'Vormittags', nachmittag: 'Nachmittags', abend: 'Abends' },
     mitarbeiter: 'Mitarbeiter im Raum',
-    keinMitarbeiter: 'Kein Mitarbeiter im Raum – ohne ihn findet kein Gottesdienst statt.',
+    keinMitarbeiter: 'Im Dienstplan ist niemand als Leitung eingeteilt – ohne Leitung findet kein Gottesdienst statt.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
     skillsSpaeter: 'Skilllevel folgt später',
     prognose: 'Prognose für diese Woche',
     prognoseNaechste: 'Prognose für nächste Woche',
@@ -142,26 +142,26 @@ export const TEXTE = {
     plakatJa: 'hängt',
     plakatNein: 'keins',
     prognoseSonntag: 'Sonntag: Kollekte ×2',   // Zeile erscheint nur, wenn der Termin an einem Sonntag ist (Lukas, 26.11.)
-    prognoseFaelltAus: 'Ohne Mitarbeiter im Raum fällt der Gottesdienst aus.',
+    prognoseFaelltAus: 'Ohne Leitung im Dienstplan fällt der Gottesdienst aus.',
     ca: wert => `ca. ${wert}`
   },
   // Kacheln der Veranstaltungen: was sie bringen und welche Bedingungen sie haben
   veranstaltungKacheln: {
     gottesdienst: {
       bringt: ['Kollekte: 1 € pro Besucher', 'Sonntag: Kollekte ×2', 'Zufriedenheit der Besucher', 'Bekanntheit der Gemeinde'],
-      bedingungen: [{ text: 'Pastor im Raum', bedingung: 'leitung' }, 'Stühle = Sitzplätze',
+      bedingungen: [{ text: 'Pastor als Leitung im Dienstplan', bedingung: 'leitung' }, 'Stühle = Sitzplätze',
         { text: 'Für Musik: Instrument im Raum', bedingung: 'instrument' }]   // ENTWURF von Claude (25.11., Instrumente)   // bedingung: wird im Fenster grün/rot markiert
     },
     lobpreis: {   // Lukas, 25.11.
       bringt: ['Kollekte: 1 € pro Besucher', 'Haltung je nach Lobpreis-Vorliebe', 'Bekanntheit der Gemeinde'],
-      bedingungen: [{ text: 'Hauptamtlicher im Raum', bedingung: 'leitung' }, { text: 'Gitarre im Raum', bedingung: 'gitarre' },
+      bedingungen: [{ text: 'Hauptamtlicher als Leitung im Dienstplan', bedingung: 'leitung' }, { text: 'Gitarre im Raum', bedingung: 'gitarre' },
         { text: 'Ehrenamtlicher spielt die Gitarre', bedingung: 'gitarrist' }]   // ENTWURF 27.11.
     },
     keine: { bringt: ['Nichts'], bedingungen: ['Stammgäste werden unzufrieden'] },
     // ---- Gemeindesaal (25.11.) – ENTWÜRFE von Claude, Lukas formuliert selbst ----
     senioren: {
       bringt: ['Haltung +5 für jeden Besucher', 'Manchmal eine spontane Spende', 'Bekanntheit der Gemeinde'],
-      bedingungen: [{ text: 'Hauptamtlicher im Raum', bedingung: 'leitung' }, { text: 'Ehrenamtlicher im Raum', bedingung: 'ehrenamt' },
+      bedingungen: [{ text: 'Hauptamtlicher als Leitung im Dienstplan', bedingung: 'leitung' }, { text: 'Ehrenamtlicher im Dienstplan', bedingung: 'ehrenamt' },
         { text: 'Tisch im Raum', bedingung: 'tisch' }, { text: 'Mindestens 2 Stühle', bedingung: 'stuehle' }, 'Stühle = Sitzplätze']
     },
     chorprobe: {

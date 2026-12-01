@@ -25,7 +25,7 @@ export const HILFE = {
       titel: 'Worum es geht',
       inhalt: [
         'Du bist Gemeindemanager und baust eine Gemeinde von null auf. Du baust Räume, stellst Möbel auf, setzt Mitarbeiter ein und planst Veranstaltungen. Je zufriedener die Besucher sind, desto öfter kommen sie wieder, und je bekannter die Gemeinde ist, desto mehr neue Leute kommen dazu.',
-        '**Erste Schritte:** Klicke unten auf „Bauen“. Baue einen Gottesdienstraum mit Tür, lege seine Funktion fest und stelle Stühle auf. Klicke auf „Fertig“, ziehe Pastor Harder in den Raum und stelle im Raum-Fenster einen Gottesdienst ein.'
+        '**Erste Schritte:** Klicke unten auf „Bauen“. Baue einen Gottesdienstraum mit Tür, lege seine Funktion fest und stelle Stühle auf. Klicke auf „Fertig“ und stelle im Raum-Fenster (Klick auf den Raum) einen Gottesdienst ein. Öffne dann links den „Dienstplan“, wähle den Reiter „Hauptamt“ und setze Pastor Harder beim Gottesdienst auf „Leitung“.'   // ENTWURF von Claude (0.1.25) – Lukas formuliert selbst
       ]
     },
     {
@@ -78,10 +78,10 @@ export const HILFE = {
       id: 'mitarbeiter',
       titel: 'Mitarbeiter',
       inhalt: [
-        'Links siehst du deine Mitarbeiter. Zieh eine Figur mit der Maus in einen Raum, um sie dort einzusetzen. Klick auf eine Figur zeigt ihre Karte.',
+        'Links siehst du deine Mitarbeiter. Eingeteilt werden sie im Menü „Mitarbeiter“ (Knopf „Dienstplan“ links). Klick auf einen Namen oder eine Figur zeigt die Karte der Person.',   // ENTWURF von Claude (0.1.25)
         { punkte: [
-          '**Hauptamtliche** (blau), z. B. Pastor Harder, leiten die Veranstaltungen.',
-          '**Ehrenamtliche** (orange) machen im Gottesdienstraum Musik (ein Ehrenamtlicher pro Instrument) oder öffnen das Kirchkaffee.',
+          '**Hauptamtliche** (blau), z. B. Pastor Harder, leiten die Veranstaltungen – im Reiter „Hauptamt“ auf die Stelle „Leitung“ setzen. Ab der 3. Woche kommt Jugendpastor Jimmy dazu.',   // ENTWURF von Claude (0.1.25)
+          '**Ehrenamtliche** (orange) machen Musik (ein Ehrenamtlicher pro Instrument), bedienen im Kirchkaffee, begrüßen im Foyer, kaufen ein oder laden vor dem Laden Passanten ein.',   // ENTWURF von Claude (0.1.25)
           `Wer oft kommt, wird mit der Zeit selbst Ehrenamtlicher (ab ${EHRENAMT_AB_BESUCHEN} Besuchen).`
         ] },
         // ENTWURF von Claude (27.11.): Dienstplan und Lager – Lukas formuliert selbst
@@ -97,9 +97,9 @@ export const HILFE = {
       inhalt: [
         'Klicke in der Spielansicht auf einen Gottesdienstraum. Dort stellst du ein, welche Veranstaltung stattfindet und wann (Wochentag, vormittags, nachmittags oder abends).',
         { punkte: [
-          '**Gottesdienst:** braucht den Pastor im Raum. Bringt Kollekte, Zufriedenheit und Bekanntheit.',
-          '**Lobpreisgottesdienst:** braucht einen Hauptamtlichen und eine Gitarre. Wie gut er ankommt, hängt davon ab, wie sehr jemand Lobpreis mag.',
-          '**Konfirmandenunterricht:** Im Gemeindesaal möglich, braucht einen Hauptamtlichen und Stühle. Nur Jugendliche kommen. Jeder Ehrenamtliche im Raum bringt mehr Haltung. Wer 7-mal da war, wird am 2. Sonntag im Mai konfirmiert.',   // von Lukas freigegeben (25.11.)
+          '**Gottesdienst:** braucht den Pastor als Leitung im Dienstplan. Bringt Kollekte, Zufriedenheit und Bekanntheit.',
+          '**Lobpreisgottesdienst:** braucht einen Hauptamtlichen als Leitung, eine Gitarre und einen Ehrenamtlichen, der sie spielt. Wie gut er ankommt, hängt davon ab, wie sehr jemand Lobpreis mag.',
+          '**Konfirmandenunterricht:** Im Gemeindesaal möglich, braucht einen Hauptamtlichen und Stühle. Nur Jugendliche kommen. Jeder eingeteilte Ehrenamtliche bringt mehr Haltung. Wer 7-mal da war, wird am 2. Sonntag im Mai konfirmiert.',   // von Lukas freigegeben (25.11.)
           // ENTWURF von Claude (0.1.11) – Lukas formuliert selbst
           '**Spielenachmittag:** Im Gemeindesaal, nachmittags oder abends. Braucht einen Haupt- oder Ehrenamtlichen und einen Tisch mit mindestens 2 Stühlen direkt daneben (bis 4 Plätze je Tisch). Erfüllt das Bedürfnis Spaß.',
           '**Sonntags** gibt es doppelte Kollekte.',   // Lukas, 26.11.
@@ -112,8 +112,8 @@ export const HILFE = {
       id: 'kirchkaffee',
       titel: 'Kirchkaffee',
       inhalt: [
-        'Nach jedem Gottesdienst hat das Kirchkaffee 2 Stunden offen. Klick auf den Raum, um bis zu 3 weitere Öffnungszeiten pro Woche festzulegen. Geöffnet ist es nur mit Kaffeemaschine, Theke und einem Ehrenamtlichen im Raum. Die Kunden stellen sich an der Theke an; jede Tasse bringt 2 €. Mehr Theken bedeuten kürzere Schlangen. Wenn das Kirchkaffee zu hat, kauft der Ehrenamtliche im Laden Kaffee nach. Wer Kaffee will und keinen bekommt, ist enttäuscht.',
-        'Stell Stühle und Tische ins Kirchkaffee: Die Hälfte der Kunden setzt sich nach dem Kaffee hin und gibt beim Gehen Trinkgeld. Bessere Stühle und ein Tisch daneben erhöhen es.'
+        'Nach jedem Gottesdienst hat das Kirchkaffee 2 Stunden offen. Klick auf den Raum, um bis zu 3 weitere Öffnungszeiten pro Woche festzulegen. Geöffnet ist es nur mit Kaffeemaschine, Theke und einem Ehrenamtlichen, der im Dienstplan für die Theke eingeteilt ist. Die Kunden stellen sich an der Theke an; jede Tasse bringt 2 €. Mehr Theken bedeuten kürzere Schlangen. Kaffee kauft die Logistik nach (Lager mit Regal, siehe „Mitarbeiter“) – ohne Logistik ist die Maschine irgendwann leer. Wer Kaffee will und keinen bekommt, ist enttäuscht.',
+        'Stell Stühle und Tische ins Kirchkaffee: Viele Kunden setzen sich nach dem Kaffee hin und geben beim Gehen Trinkgeld. Bessere Stühle und ein Tisch daneben erhöhen es.'
       ]
     },
     {
