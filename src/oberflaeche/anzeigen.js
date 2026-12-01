@@ -40,6 +40,7 @@ export function anzeigenEinrichten() {
   $('dienstplanAuf').addEventListener('click', () => fensterOeffnen({ art: 'dienstplan' }));
   $('mitgliederAuf').textContent = TEXTE.mitglieder.knopf;   // Menü „Mitglieder“ (27.11.)
   $('mitgliederAuf').addEventListener('click', () => fensterOeffnen({ art: 'mitglieder' }));
+  $('zieleAuf').addEventListener('click', () => fensterOeffnen({ art: 'ziele' }));   // Etappenziele (0.1.25)
   $('kalenderAuf').textContent = TEXTE.kalender.knopf;
   $('kalenderAuf').addEventListener('click', () => fensterOeffnen({ art: 'kalender', versatz: 0 }));
   $('bekanntheitAuf').addEventListener('click', () => fensterOeffnen({ art: 'bekanntheit' }));
@@ -71,6 +72,7 @@ export function anzeigenAktualisieren() {
   personenListen(l.personen);
   for (const id of ['kontostand', 'kontoEditor', 'kontoKurz', 'kontoOben']) $(id).textContent = euro(l.konto);
   $('bekanntheit').textContent = Math.round(l.bekanntheit);
+  $('zieleAuf').textContent = TEXTE.ziele.knopf(l.ziele.erreicht, l.ziele.gesamt);
   $('heiligkeit').textContent = Math.floor(l.heiligkeit);
   $('heiligkeitWert').title = TEXTE.heiligkeitHinweis(l.heiligkeitProBesucher);   // Regel beim Darüberfahren mit der Maus
   const lg = l.letzterGottesdienst;

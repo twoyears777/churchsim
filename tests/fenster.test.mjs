@@ -228,3 +228,10 @@ console.log('fenster: alles ok');
   assert.ok(ha.includes('dp-skills') && ha.includes('Seelsorge – Stufe') && ha.includes('Haltungs-Multiplikator'), 'Hauptamt: Seelsorge und Multiplikator');
   oeffnen({ art: 'dienstplan', tab: 'hauptamt' }, 'Mitarbeiter-Menü, Tab Hauptamt');
 }
+// Etappenziele (0.1.25): Fenster „Ziele“ baut sich auf und zeigt alle Etappen
+{
+  ui.spiel = spielStarten(null, () => 0.5);
+  oeffnen({ art: 'ziele' }, 'Ziele-Fenster');
+  const z = ui.spiel.zieleInfo();
+  for (const e of z.etappen) assert.ok(TEXTE.ziele.etappen[e.nr], 'Name der Etappe ' + e.nr);
+}

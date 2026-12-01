@@ -280,10 +280,26 @@ export function eingabenEinrichten() {
   leinwand.addEventListener('pointercancel', abbrechen);
   leinwand.addEventListener('pointerleave', () => { ui.maus = null; ui.schwebe = null; ui.malen(); });
 
+  // Tastenkürzel (0.1.25, PC hat Vorrang): Leertaste = Pause an/aus, 1–5 = Geschwindigkeit, B = Bauen an/aus.
+  // Nicht im Hauptmenü, nicht beim Tippen in ein Eingabefeld und nicht zusammen mit Strg/Alt/Cmd (Browser-Kürzel bleiben frei).
+  const TEMPO_TASTEN = { 1: 1, 2: 2, 3: 10, 4: 25, 5: 50 };
+  function tastenkuerzel(e) {
+    if (ui.menueOffen || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.closest('input, select, textarea')) return;
+    const tempo = t => { ui.spiel.tempoSetzen(t); ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); };
+    const fertig = () => { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); };   // sonst drückt die Leertaste zusätzlich den zuletzt angeklickten Knopf
+    if (e.key === ' ') {
+      const jetzt = ui.spiel.lage().tempo;
+      if (jetzt > 0) { ui.tempoVorPause = jetzt; tempo(0); } else tempo(ui.tempoVorPause || 1);
+      return fertig();
+    }
+    if (TEMPO_TASTEN[e.key]) { tempo(TEMPO_TASTEN[e.key]); return fertig(); }
+    if ((e.key === 'b' || e.key === 'B') && !ui.ziehen && !ui.tragen && (ui.editorOffen || !fensterOffen())) { editorUmschalten(!ui.editorOffen); return fertig(); }
+  }
+
   // Escape: erst Ziehen abbrechen, dann Fenster schließen (auch das Raummenü), dann Untermenü der Bauleiste, dann Editor schließen, dann Hauptmenü öffnen
   document.addEventListener('keydown', e => {
     if ((e.key === 'r' || e.key === 'R') && ui.editorOffen && !e.target.closest('input')) { drehen(); return; }
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape') return tastenkuerzel(e);
     if (ui.menueOffen) return menueEscape();
     if (ui.ziehen || ui.tragen) return abbrechen();
     if (fensterOffen()) return fensterSchliessen();
@@ -303,6 +319,12 @@ export function eingabenEinrichten() {
   $('zurueck').addEventListener('click', () => { if (ui.spiel.rueckgaengig()) { ui.fenster = null; fensterSchliessen(); fertig(); } });
   hauptmenueEinrichten(zuruecksetzen, () => ui.speichern());
   $('hauptmenueAuf').addEventListener('click', () => menueOeffnen(() => { ui.fenster = null; fensterSchliessen(); }));
+  // Test-Werkzeug „+ Geld“ (0.1.25): nur noch im Entwickler-Modus sichtbar – Adresse mit „?entwickler“ aufrufen (merkt sich der Browser), „?entwickler=aus“ schaltet ihn wieder ab
+  try {
+    const wahl = new URLSearchParams(location.search).get('entwickler');
+    if (wahl === 'aus') localStorage.removeItem('churchsim-entwickler'); else if (wahl !== null) localStorage.setItem('churchsim-entwickler', '1');
+    document.querySelector('.testgeld').hidden = localStorage.getItem('churchsim-entwickler') !== '1';
+  } catch (fehler) { document.querySelector('.testgeld').hidden = true; }
   $('testGeld').textContent = TEXTE.testGeld;
   $('testGeldBetrag').setAttribute('aria-label', TEXTE.testGeldFeld);
   $('testGeld').addEventListener('click', () => { if (ui.spiel.testGeld($('testGeldBetrag').value) === 'ok') fertig(); });

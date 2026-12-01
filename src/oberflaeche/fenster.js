@@ -33,7 +33,7 @@ export function fensterOffen() { return !maske().hidden; }
 function fensterInhalt(f) {
   return { raumtyp: raumTypFenster, raum: raumFenster, kaffee: kaffeeFenster, lager: lagerFenster, maschine: maschinenFenster, automat: automatFenster, besucher: besucherKarte, person: personenKarte,
     menschen: menschenFenster, seelsorge: seelsorgeFenster, stuhl: stuhlFenster, verbessern: verbessernFenster, rack: rackFenster, tor: torFenster, evangelisation: evangelisationFenster, changelog: changelogFenster, bekanntheit: bekanntheitFenster, bus: busFenster, schaukasten: schaukastenFenster, hilfe: hilfeFenster, finanzen: finanzFenster,
-    kirchenjahr: kirchenjahrFenster, fest: festFenster, forschung: forschungFenster, foyer: foyerFenster, kalender: kalenderFenster, zeitung: zeitungFenster, jugendpastor: jugendpastorFenster, wochenbericht: wochenberichtFenster, dienstplan: dienstplanFenster, mitglieder: mitgliederFenster, buero: bueroFenster }[f.art](f);
+    kirchenjahr: kirchenjahrFenster, fest: festFenster, forschung: forschungFenster, foyer: foyerFenster, kalender: kalenderFenster, zeitung: zeitungFenster, jugendpastor: jugendpastorFenster, wochenbericht: wochenberichtFenster, dienstplan: dienstplanFenster, mitglieder: mitgliederFenster, buero: bueroFenster, ziele: zieleFenster }[f.art](f);
 }
 // Wird bei jeder Anzeige-Aktualisierung aufgerufen; baut das Fenster nur neu, wenn sich der Inhalt geändert hat.
 export function fensterAktualisieren() {
@@ -633,6 +633,16 @@ function finanzFenster() {
 // Bekanntheit: woher, Verlauf (Kurve + letzte Änderungen), was sie bewirkt. Alle Zahlen kommen vom Spiel.
 const dez = n => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 const prozent = n => (Math.round(n * 1000) / 10).toLocaleString('de-DE') + ' %';
+// Etappenziele (0.1.25): Etappen mit ihren Zielen; erreichte sind abgehakt, offene zeigen den Stand mit Balken.
+function zieleFenster() {
+  const T = TEXTE.ziele, z = ui.spiel.zieleInfo();
+  const zeile = x => `<li class="${x.erreicht ? 'ziel-erreicht' : ''}"><span>${x.erreicht ? '✓' : '○'} ${esc(T.ziel[x.mass](x.ab))}</span>${x.erreicht ? `<b>${T.erreicht}</b>`
+    : `<span class="ziel-stand"><span class="balken mini"><span style="width:${Math.round(100 * x.stand / x.ab)}%"></span></span><b>${T.stand(x.stand, x.ab)}</b></span>`}</li>`;
+  const etappe = e => `<h3 class="${z.aktuell !== null && e.nr > z.aktuell ? 'ziel-spaeter' : ''}">${T.etappe(e.nr, esc(T.etappen[e.nr] || ''))}${e.fertig ? ' ✓' : ''}</h3>
+    <ul class="protokoll ziele${z.aktuell !== null && e.nr > z.aktuell ? ' ziel-spaeter' : ''}">${e.ziele.map(zeile).join('')}</ul>`;
+  return `<h2>${T.titel}</h2><p class="unter staerker">${T.knopf(z.erreicht, z.gesamt)}</p><p class="unter">${z.aktuell === null ? T.alleErreicht : T.info}</p>${z.etappen.map(etappe).join('')}`;
+}
+
 function bekanntheitFenster() {
   const T = TEXTE.bekanntheitFenster, b = ui.spiel.bekanntheitInfo(), q = b.quellen, w = b.wirkung;
   // Kurve: x = Woche, y = Bekanntheit; die y-Achse passt sich an (mindestens bis 10), damit kleine Werte sichtbar sind

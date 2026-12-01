@@ -49,6 +49,7 @@ import { gaengeBeimAnreisen, gaengeBeimHeimgehen, gaengeAbsagen, unfallSchritt, 
 import { wiesenKarte } from './wege.js';
 import { ERSTER_GOTTESDIENST } from '../inhalte/besucher.js';
 import { jugendpastorSchritt, jugendpastorOffen } from './jugendpastor.js';
+import { zieleSchritt } from './ziele.js';
 import { ersterAnlegen, ersterOffen, zeitungOffen, zeitungSchritt, zusatzLeute, ehrenamtSicher } from './erster.js';
 import { automatenBeimAnreisen, automatenBeimHeimgehen, automatenSchritt } from './automaten.js';
 import { dienstAnlegen, dienstMerken, dienstVergessen, dienstAktualisieren, dienstSchritt, veranstaltungDienst, begruessungDienst, kaffeeNachBesetzt, naechsteKaffeeSchicht, besuchendeEhrenamtliche , darfLeiten } from './dienst.js';
@@ -320,7 +321,7 @@ function zeitVorrueckenInnen(z, raeume, minuten, zufall) {
   for (let sicherung = 0; sicherung < 20000; sicherung++) {
     wochenbuchPruefen(z);
     let s = null;
-    for (const k of [naechsterSchritt(z, raeume), dienstSchritt(z, raeume), ortSchritt(z, zufall), seelsorgeSchritt(z, gesperrt, zufall, raeume), kaffeeSchritt(z, raeume), festSchritt(z), beduerfnisSchritt(z), mitgliederSchritt(z, zufall), dauerspenderSchritt(z, zufall), bueroSchritt(z, raeume), wochenberichtSchritt(z), jugendpastorSchritt(z), forschungSchritt(z), schulungSchritt(z), evangelisationSchritt(z), zeitungSchritt(z, naechsterGottesdienst(z, raeume)), automatenSchritt(z), unfallSchritt(z)])
+    for (const k of [naechsterSchritt(z, raeume), dienstSchritt(z, raeume), ortSchritt(z, zufall), seelsorgeSchritt(z, gesperrt, zufall, raeume), kaffeeSchritt(z, raeume), festSchritt(z), beduerfnisSchritt(z), mitgliederSchritt(z, zufall), dauerspenderSchritt(z, zufall), bueroSchritt(z, raeume), wochenberichtSchritt(z), jugendpastorSchritt(z), forschungSchritt(z), schulungSchritt(z), evangelisationSchritt(z), zeitungSchritt(z, naechsterGottesdienst(z, raeume)), automatenSchritt(z), unfallSchritt(z), zieleSchritt(z)])
       if (k && (!s || k.zeit < s.zeit)) s = k;
     if (!s || s.zeit > ziel) break;
     z.minuten = Math.max(z.minuten, s.zeit);

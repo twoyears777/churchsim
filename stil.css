@@ -111,6 +111,7 @@ button[aria-pressed="true"] .preis { background: rgba(0,0,0,.1); }
 .modus-editor .oben { display: none; }
 .klein-knopf { min-height: 32px; font-size: 13px; padding: 0 10px; opacity: .85; }
 .testgeld { display: flex; gap: 4px; }
+.testgeld[hidden] { display: none; }
 .testgeld input { width: 90px; min-height: 32px; font-size: 13px; padding: 0 6px; border-radius: 8px; border: 1px solid #555; background: #2b2a27; color: inherit; opacity: .85; }
 .maske.breit { width: min(520px, calc(100% - 24px)); max-height: calc(100% - 84px); overflow: auto; border-radius: 12px; }
 .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
@@ -416,3 +417,9 @@ table.baustein.rack { table-layout: auto; margin-bottom: 8px; }
 table.baustein.rack td:first-child { color: #4d493f; width: 40%; }
 .typen.rack-plugins { grid-template-columns: repeat(3, 1fr); }
 .typen.rack-plugins small { font-weight: 400; color: #6b665b; }
+
+/* Etappenziele (0.1.25) */
+.inhalt ul.ziele li { align-items: center; gap: 12px; }
+.inhalt ul.ziele li.ziel-erreicht { color: #3d7a3a; }
+.ziel-stand { display: flex; align-items: center; gap: 8px; }
+.ziel-spaeter { opacity: .55; }

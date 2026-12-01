@@ -179,6 +179,7 @@ export const HILFE = {
       titel: 'Zeit und Kirchenjahr',
       inhalt: [
         'Oben steuerst du die Zeit: Pause, x1, x2, x10, x25, x50. Rechts oben stehen Woche, Tag und Uhrzeit, wie lange es bis Sonntag ist und welcher Sonntag im Kirchenjahr ansteht. Das Rad zeigt die Zeit im Kirchenjahr. Das Spiel beginnt am 1. Advent.',
+        '**Tasten:** Leertaste = Pause an/aus, 1 bis 5 = Geschwindigkeit (x1, x2, x10, x25, x50), B = Bauen öffnen/schließen, R = drehen beim Bauen, Escape = zurück.',   // ENTWURF von Claude (0.1.25)
         // ENTWURF (25.11., Kirchenjahr-Fenster) – Lukas formuliert selbst
         'Klickst du auf das Kirchenjahr, siehst du die kommenden Feste und Zeiten. An großen Festen wie Heiligabend kommen viel mehr Besucher, die Kollekte ist höher. Vor großen Festen öffnet sich das Fest-Menü: Dort planst du ein besonderes Fest mit Raum und Leitung. An Feiertagen sind mehr Leute unterwegs.'
       ]

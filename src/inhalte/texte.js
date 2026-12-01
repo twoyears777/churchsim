@@ -4,6 +4,7 @@
 // Zahlen im deutschen Format: 1.05 → „1,05“; Geld: 1.07 → „1,07 €“ (stellen = Nachkommastellen, 0 bei glatten Beträgen)
 import { BAUKOSTEN, FENSTER } from './bau.js';
 import { MOEBEL, BUEHNE } from './moebel.js';
+import { ZIELE } from './ziele.js';
 const foyerHaltung = id => MOEBEL.find(m => m.id === id).foyer.haltung;   // Zahlen aus den Inhaltsdateien (25.11.): ändern sie sich dort, stimmen die Hinweise mit
 const zahl = n => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 // Zusatz bei Möbeln und Musikern auf der Bühne (27.11., von Lukas freigegeben)
@@ -541,6 +542,7 @@ export const TEXTE = {
   },
   // Meldung unten rechts
   meldung: {
+    zielErreicht: id => { const ziel = ZIELE.find(x => x.id === id); return ziel ? `Ziel erreicht: ${TEXTE.ziele.ziel[ziel.mass](ziel.ab)}` : ''; },   // ENTWURF von Claude (0.1.25)
     neugierig: name => `${name} ist am Tor stehen geblieben und schaut neugierig herein.`,
     keinGeldKaffee: name => `Nicht genug Geld – ${name} konnte keinen Kaffee einkaufen.`,   // Lukas, 25.11.
     // Automaten (26.11., ENTWURF von Claude): ware = id des Automaten
@@ -1194,6 +1196,28 @@ export const TEXTE = {
     }
   },
   // Schichtbetrieb (27.11.) – ENTWÜRFE von Claude: geänderte Texte, wo Ehrenamtliche über den Dienstplan kommen
+  // ---- Etappenziele (0.1.25) – ENTWÜRFE von Claude, Lukas formuliert selbst ----
+  ziele: {
+    knopf: (erreicht, gesamt) => `Ziele ${erreicht}/${gesamt}`,
+    titel: 'Ziele',
+    info: 'Ziele zeigen dir, wohin die Reise gehen kann. Sie bringen kein Geld und keine Boni – sie werden einfach abgehakt.',
+    etappe: (nr, name) => `Etappe ${nr}: ${name}`,
+    etappen: { 1: 'Aufbruch', 2: 'Fuß fassen', 3: 'Die Gemeinde wächst', 4: 'Feste Größe im Ort' },
+    stand: (stand, ab) => `${stand}/${ab}`,
+    erreicht: 'erreicht',
+    alleErreicht: 'Alle Ziele erreicht – herzlichen Glückwunsch!',
+    ziel: {
+      gottesdienste: () => 'Den ersten Gottesdienst feiern',
+      besucherRekord: n => `${n} Besucher in einer Veranstaltung`,
+      menschen: n => `${n} Menschen kennen die Gemeinde`,
+      ehrenamt: n => `${n} Ehrenamtliche`,
+      mitglieder: n => `${n} Gemeindemitglieder`,
+      dauerspender: n => `${n} Dauerspender`,
+      bekanntheit: n => `Bekanntheit ${n}`,
+      raumtypen: n => `${n} verschiedene fertige Räume`,
+      forschungen: n => n === 1 ? 'Die erste Forschung abschließen' : `${n} Forschungen abschließen`
+    }
+  },
   schichtbetrieb: {
     kaffeeInfo: 'Das Kirchkaffee öffnet nach dem Gottesdienst für 2h und zu den Öffnungszeiten, die du hier festlegst. Bedient wird nur, wenn im Dienstplan Ehrenamtliche eingeteilt sind.',
     evangelisationInfo: 'Ehrenamtliche, die im Dienstplan für die Evangelisation eingeteilt sind, stehen hier und sprechen Passanten an. Je höher ihr Evangelisation-Level, desto eher kommen die Leute zum nächsten Gottesdienst.',

@@ -66,6 +66,7 @@ import { EVANGELISATION } from '../inhalte/evangelisation.js';
 import { ortAnlegen, passantenPositionen, ortMeldung, mensch, neugierChance, neugierTeile } from './ort.js';
 import { gelaende, aushaenge, aushangGilt, aushangSetzen } from './gelaende.js';
 import { GELAENDE, SCHAUKASTEN } from '../inhalte/gelaende.js';
+import { zieleAnlegen, zieleInfo, zielMeldung } from './ziele.js';
 import { seelsorgeAnlegen, anfrageOffen, anfrageInfo, ablehnen as seelsorgeAblehnen, raten as seelsorgeRaten,
   schliessen as seelsorgeZu, seelsorgePositionen, seelsorgeUnterwegs } from './seelsorge.js';
 import { STAMMGAST_AB_BESUCHEN, PLAKAT, NEUGIER } from '../inhalte/ort.js';
@@ -73,6 +74,7 @@ import { BEKANNTHEIT } from '../inhalte/besucher.js';
 import { SEELSORGE } from '../inhalte/seelsorge.js';
 import { GRUNDSTUECK } from '../inhalte/umgebung.js';
 import { RAUMTYPEN } from '../inhalte/raumtypen.js';
+import { ZIELE } from '../inhalte/ziele.js';
 import { MOEBEL, STUHL_STUFEN, BUEHNE, TON, TONRACK } from '../inhalte/moebel.js';
 import { AUTOMATEN } from '../inhalte/automaten.js';
 import { istAutomat, lagerVon, automatInfo } from './automaten.js';
@@ -101,6 +103,7 @@ export function spielAnlegen(z, zufall = Math.random) {
   wochenberichtAnlegen(z);   // Wochenzusammenfassung (27.11.): erstes „Foto“ der Gemeinde (nach Dauerspendern und Mitgliedern)
   jugendpastorAnlegen(z);   // Jugendpastor (27.11.): kommt am Montag 8:00 der 3. Woche
   buehneAnlegen(z);   // Bühne im Gottesdienstraum (27.11.)
+  zieleAnlegen(z);   // Etappenziele (0.1.25)
   dienstAnlegen(z);   // Dienstplan der Ehrenamtlichen (27.11.): Schichtbetrieb für neue und alte Spielstände
   return z;
 }
@@ -208,7 +211,7 @@ function statusVon(z, b) {
 // Neueste Meldung: jemand neugierig am Tor, zu wenig Geld für den Kaffee-Einkauf, Konfirmand/Konfirmation
 function neuesteMeldung(z) {
   const o = ortMeldung(z), oz = z.ort && z.ort.meldung ? z.ort.meldung.zeit : -Infinity;
-  const liste = [o && { ...o, zeit: oz }, kaffeeMeldung(z), konfiMeldung(z), dauerspenderMeldung(z), bueroMeldung(z)].filter(Boolean).sort((a, b) => b.zeit - a.zeit);
+  const liste = [o && { ...o, zeit: oz }, kaffeeMeldung(z), konfiMeldung(z), dauerspenderMeldung(z), bueroMeldung(z), zielMeldung(z)].filter(Boolean).sort((a, b) => b.zeit - a.zeit);
   if (!liste.length) return null;
   const m = { code: liste[0].code, name: liste[0].name };
   if (liste[0].ware) m.ware = liste[0].ware;   // Automat, der nicht aufgefüllt werden konnte (26.11.)
@@ -644,9 +647,12 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
         zeitung: zeitungOffen(z),   // Zeitungsartikel vor dem ersten Gottesdienst ist offen (Zeit steht, bis weitergeklickt)
         wochenbericht: wochenberichtOffen(z),   // Wochenzusammenfassung ist offen (Zeit steht, bis sie geschlossen wird)
         jugendpastor: jugendpastorOffen(z),   // Pop-up „Jugendpastor ist da“ ist offen (Zeit steht, bis weitergeklickt)
+        ziele: { erreicht: Object.keys((z.ziele && z.ziele.erreicht) || {}).length, gesamt: ZIELE.length },   // Etappenziele (0.1.25): Zahl für den Knopf oben
         meldung: neuesteMeldung(z)   // z. B. jemand ist neugierig am Tor stehen geblieben, zu wenig Geld für den Kaffee-Einkauf
       };
     },
+    // Etappenziele (0.1.25): Etappen mit Zielen, Stand und ob erreicht (ziele.js)
+    zieleInfo() { return kopie(zieleInfo(z, raeume)); },
     // Menü „Mitarbeiter“ (27.11.): Ehrenamtliche mit Schichten, Termine der Woche mit ihren Stellen (dienst.js)
     dienstplan() { return kopie(dienstplanInfo(z, raeume)); },
     // Schulungen eines Ehrenamtlichen fürs Menü „Mitarbeiter“ (null bei Hauptamtlichen); ende = Spielminute, Text macht die Oberfläche
