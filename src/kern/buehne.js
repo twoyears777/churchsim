@@ -12,8 +12,10 @@ import { abrissWert } from './abriss.js';
 export function buehneAnlegen(z) { if (!z.buehne || typeof z.buehne !== 'object') z.buehne = {}; }
 const hat = (z, i) => !!z.buehne && Object.prototype.hasOwnProperty.call(z.buehne, i);
 export const istBuehne = (z, x, y) => hat(z, idx(z, x, y));
+// Wirkt die Bühne in diesem Raum? Nur, solange er ein Gottesdienstraum ist (Prüfung 01.12.: vorher wirkte sie auch nach dem Umwidmen weiter)
+export const buehneWirkt = raum => !!(raum && raum.typ && raum.typ.id === BUEHNE.raumtyp);
 // Wie viele Bühnenkacheln hat dieser Raum?
-export function buehneImRaum(z, raum) { return raum && raum.zellen ? raum.zellen.reduce((n, i) => n + (hat(z, i) ? 1 : 0), 0) : 0; }
+export function buehneImRaum(z, raum) { return buehneWirkt(raum) && raum.zellen ? raum.zellen.reduce((n, i) => n + (hat(z, i) ? 1 : 0), 0) : 0; }
 // Alle Bühnenkacheln, die gerade in einem Gottesdienstraum liegen (für die Karte)
 export function sichtbareBuehne(z, raeume) {
   return Object.keys(z.buehne || {}).map(Number).filter(i => { const r = raeume.liste[raeume.gruppe[i]]; return r && r.typ && r.typ.id === BUEHNE.raumtyp; })

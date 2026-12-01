@@ -2,7 +2,7 @@
 import { LEER, idx, aufGrundstueck, fensterAnRaum } from './karte.js';
 import { FENSTER } from '../inhalte/bau.js';
 import { MOEBEL, STUHL_STUFEN, MUSIK, TON, BUEHNE, TONRACK } from '../inhalte/moebel.js';
-import { istBuehne, buehneImRaum } from './buehne.js';
+import { istBuehne, buehneImRaum, buehneWirkt } from './buehne.js';
 import { kannBezahlen, buchen } from './finanzen.js';
 import { musikBonus } from './skills.js';
 import { AUTOMATEN } from '../inhalte/automaten.js';
@@ -238,7 +238,7 @@ export function raumAusstattung(z, raum, musikerLevels = null) {
 // Haltung +2 → +3, Kollekte ×1,2 → ×1,3. → { anzahl, aufBuehne, haltung (Summe), kollekte (Faktor zusammen) }
 export function moebelWirkung(z, raum, typ) {
   const stuecke = moebelImRaum(z, raum, typ.id).slice(0, typ.max || Infinity);
-  const auf = stuecke.filter(m => istBuehne(z, m.x, m.y)).length, normal = stuecke.length - auf;
+  const auf = buehneWirkt(raum) ? stuecke.filter(m => istBuehne(z, m.x, m.y)).length : 0, normal = stuecke.length - auf;
   const h = typ.wirkung.haltung || 0, k = typ.wirkung.kollekte || 1;
   return { anzahl: stuecke.length, aufBuehne: auf,
     haltung: h * normal + h * BUEHNE.bonus * auf,
@@ -248,7 +248,7 @@ export function moebelWirkung(z, raum, typ) {
 // { buehne: steht auf der Bühne, plus: Bonus aus der Stufe des Instruments (27.11.), art }
 export function instrumenteReihe(z, raum) {
   return MOEBEL.filter(m => m.wirkung && m.wirkung.musik).flatMap(m => moebelImRaum(z, raum, m.id).slice(0, m.max || Infinity))
-    .map(m => ({ buehne: istBuehne(z, m.x, m.y), plus: (stufeVon(m) || {}).musik || 0, art: m.art }));
+    .map(m => ({ buehne: buehneWirkt(raum) && istBuehne(z, m.x, m.y), plus: (stufeVon(m) || {}).musik || 0, art: m.art }));
 }
 // Bonus eines Musikers mit diesem Level an diesem Instrument: (Musik-Bonus + Instrument-Stufe) × Bühne
 export const musikerBonus = (level, platz) => (musikBonus(level) + (platz ? platz.plus : 0)) * (platz && platz.buehne ? BUEHNE.bonus : 1);

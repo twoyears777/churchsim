@@ -7,7 +7,7 @@
 // Den Spielstand selbst bekommt die Oberfläche nie in die Hand – Abfragen liefern Kopien.
 // Texte, Farben und Formatierung macht die Oberfläche; Regeln, Zahlen und Berechnungen macht nur der Kern.
 import { neuerZustand, LEER, WAND, TUER, FENSTER, idx, erkenneRaeume, pruefeRaum, raumTypVon, typZuweisen,
-  abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck } from './karte.js';
+  abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck, wandRechteck } from './karte.js';
 import { BAUKOSTEN, STARTGELD_AUSGLEICH, FENSTER as FENSTER_WERT, FOYER } from '../inhalte/bau.js';
 import { foyerWert } from './foyer.js';
 import { abrissAnlegen, abrissWert } from './abriss.js';
@@ -37,7 +37,7 @@ import { lobpreisVorliebe, kaffeeVorliebe } from './besucher.js';
 import { jugendAnlegen, istJugend, konfiStand, konfiMeldung, konfirmandenZahl, festAktiv } from './konfi.js';
 import { FESTE } from '../inhalte/kirchenjahr.js';
 import { START_EHRENAMTLICHE } from '../inhalte/mitarbeiter.js';
-import { wandBauen as bauen, wandKonflikte, wandAnpassen } from './bauen.js';
+import { wandKonflikte, wandAnpassen } from './bauen.js';
 import { berichtVon, berichteDerWoche } from './berichte.js';
 import { sonntagDerWoche, kirchenjahrStand, kommendeFeste, tagAnzeige, zeitAmTag, festAmTag, feiertagAmTag, faktorAmTag } from './kalender.js';
 import { dauerspenderAnlegen, dauerspenderListe, dauerspenderMeldung } from './dauerspender.js';
@@ -79,7 +79,7 @@ import { istAutomat, lagerVon, automatInfo } from './automaten.js';
 import { EINKAUF, MAX_SCHICHTEN, SCHICHT_ENDE, SITZEN, SANDWICH, LADEN_MINUTEN, PREIS_TASSE } from '../inhalte/kirchkaffee.js';
 import { SLOTS, TEMPI } from '../inhalte/zeit.js';
 import { lagerZeitenVon, lagerZeitHinzufuegen, lagerZeitEntfernen, lagerUmstellen } from './lager.js';
-import { dienstAnlegen, stelleSetzen, dienstplanInfo, dienstPosition, kaffeeGeplant, schichtenBelegt, schichtenMax, dienstMerken, dienstVergessen, darfLeiten } from './dienst.js';
+import { dienstAnlegen, dienstAufraeumen, stelleSetzen, dienstplanInfo, dienstPosition, kaffeeGeplant, schichtenBelegt, schichtenMax, dienstMerken, dienstVergessen, darfLeiten } from './dienst.js';
 import { imDurchgang } from './durchgang.js';
 import { schulungStarten, schulungAbbrechen, schulungenInfo } from './schulungen.js';
 const forschungName = id => (FORSCHUNGEN.find(f => f.id === id) || {}).name || null;
@@ -142,7 +142,10 @@ export function ausRundenSpielstand(alt) {
 export function spielstandLesen(text) {
   try {
     const d = JSON.parse(text);
-    if (!d || !d.zustand || !d.zustand.zellen) return null;
+    if (!d || !d.zustand || !Array.isArray(d.zustand.zellen)) return null;
+    // Prüfung 01.12.: unstimmige Größe (z. B. von Hand veränderter Spielstand) würde die Uhr endlos laufen lassen und den Tab einfrieren
+    const { w, h, zellen } = d.zustand;
+    if (d.version === SPEICHER_VERSION && !(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && zellen.length === w * h)) return null;
     if (d.version === SPEICHER_VERSION) return spielAnlegen(d.zustand);
     if (d.version === 2) return ausRundenSpielstand(d.zustand);
   } catch (e) {}
@@ -231,6 +234,13 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
   const abBekanntheit = typ => typ.id === 'parkplatz' ? PARKPLATZ.abBekanntheit : typ.abBekanntheit || null;
   // Vor dem Tor (unterste Reihe des Grundstücks im Tor) darf nichts stehen, um das man herumlaufen müsste – sonst kommt niemand herein
   const vorDemTor = (x, y) => y === GRUNDSTUECK.y + GRUNDSTUECK.h - 1 && x >= GRUNDSTUECK.tor.x && x < GRUNDSTUECK.tor.x + GRUNDSTUECK.tor.breite;
+  // Prüfung 01.12.: Auch eine Wand darf das Tor nicht zubauen (sonst kommt niemand mehr aufs Grundstück) – Kästchen der Wand, die im Tor lägen
+  const torKonflikte = (x0, y0, x1, y1) => {
+    const [ax, bx] = [Math.min(x0, x1), Math.max(x0, x1)], [ay, by] = [Math.min(y0, y1), Math.max(y0, y1)], k = [];
+    for (let x = ax; x <= bx; x++) for (const y of [ay, by]) if (vorDemTor(x, y) && !k.some(c => c.x === x && c.y === y)) k.push({ x, y });
+    for (let y = ay + 1; y < by; y++) for (const x of [ax, bx]) if (vorDemTor(x, y)) k.push({ x, y });
+    return k;
+  };
 
   // Bauen mit Rückgängig. Gemerkt wird nur das Gebaute (Wände, Räume, Möbel, wo Mitarbeiter stehen) und das Geld dafür –
   // die Zeit, die Besucher und das Kaffeegeld laufen beim Rückgängigmachen nicht zurück.
@@ -242,9 +252,12 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     moebelPruefen(z); buehnePruefen(z); personenPruefen(z);
     // Gemerkt werden auch die Buchungen dieses Schritts, damit „Rückgängig“ sie wieder herausnimmt (finanzen.js → stornieren)
     const buchungen = (z.wochenbuch ? z.wochenbuch.buchungen : []).filter(b => !alteBuchungen.has(b));
+    // Prüfung 01.12.: Hat der Befehl nichts verändert (z. B. Antwort 'platz'), gibt es keinen leeren Rückgängig-Schritt
+    if (!buchungen.length && z.konto === kontoVor && JSON.stringify(BAU.map(k => z[k])) === vorher) { raeume = raeumeAuswerten(z); return ergebnis; }
     verlauf.push({ bau: vorher, geld: z.konto - kontoVor, buchungen, woche: z.buchWoche });
     if (verlauf.length > 60) verlauf.shift();
     raeume = raeumeAuswerten(z);
+    dienstAufraeumen(z, raeume);   // Prüfung 01.12.: Termine können sich geändert haben – Dienstplan bereinigen
     return ergebnis;
   }
 
@@ -259,7 +272,6 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
         if (kaufen(z, art, x, y) === 'ok') gebaut++;
       }
     });
-    if (!gebaut) verlauf.pop();                              // nichts gebaut: kein leerer Rückgängig-Schritt
     return { gebaut, ergebnis: geld ? 'geld' : gebaut ? 'ok' : 'platz' };
   }
 
@@ -299,12 +311,12 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     // Jedes neue Wandstück kostet BAUKOSTEN.wand (25.11.); schon stehende Wände kosten nichts.
     wandBauen(x0, y0, x1, y1) {
       [x0, y0, x1, y1] = wandAnpassen(z, x0, y0, x1, y1);
-      if (wandKonflikte(z, x0, y0, x1, y1).length) return 'konflikt';
+      if (wandKonflikte(z, x0, y0, x1, y1).length || torKonflikte(x0, y0, x1, y1).length) return 'konflikt';
       const stuecke = neueWandStuecke(z, x0, y0, x1, y1), kosten = stuecke * BAUKOSTEN.wand;
       if (!kannBezahlen(z, kosten)) return 'geld';
       aendern(() => {
         const vor = z.zellen.slice();
-        bauen(z, x0, y0, x1, y1);
+        wandRechteck(z, x0, y0, x1, y1);   // Prüfung 01.12.: das Rechteck ist oben schon angepasst und geprüft – nicht ein zweites Mal anpassen
         z.zellen.forEach((t, i) => { if (istWandStueck(t) && !istWandStueck(vor[i])) z.bauzeit[i] = z.minuten; });   // Bauzeit für den Abriss-Wert
         if (kosten) buchen(z, 'ausgaben', 'bau', kosten, { was: 'wand', stuecke });
       });
@@ -377,7 +389,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       if (typ.aussen && f.some(c => raumNr(c.x, c.y) >= 0)) return 'innen';
       if (abBekanntheit(typ) && z.bekanntheit < abBekanntheit(typ)) return 'bekanntheit';
       if (typ.forschung && !istErforscht(z, typ.forschung)) return 'forschung';   // Sandwichmaker, Tontechnikrack (27.11.)
-      if (istHindernis(art) && typ.aussen && f.some(c => vorDemTor(c.x, c.y))) return 'tor';
+      if (istHindernis(art) && f.some(c => vorDemTor(c.x, c.y))) return 'tor';   // Prüfung 01.12.: gilt für alle Hindernisse, nicht nur Außendeko
       if (grenzeErreicht(z, raeume.liste[raumNr(x, y)], art)) return 'grenze';
       if (!kannBezahlen(z, typ.kosten)) return 'geld';
       return aendern(() => kaufen(z, art, x, y, istHindernis(art) ? personAuf : () => false, dreh));   // auf Straße/Parkplatz/Weg darf jemand stehen
@@ -389,9 +401,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     // Bühne (27.11.): Fläche aufziehen, nur im Gottesdienstraum, BUEHNE.kosten je neue Kachel
     // → { gebaut, ergebnis: 'ok' | 'geld' (nicht alles bezahlbar) | 'raum' (nicht im Gottesdienstraum) | 'platz' (schon Bühne) }
     buehneBauen(x0, y0, x1, y1) {
-      const r = aendern(() => buehneBauen(z, raeume, x0, y0, x1, y1));
-      if (!r.gebaut) verlauf.pop();                          // nichts gebaut: kein leerer Rückgängig-Schritt
-      return r;
+      return aendern(() => buehneBauen(z, raeume, x0, y0, x1, y1));   // nichts gebaut: aendern merkt sich keinen leeren Schritt
     },
     // Bushaltestelle kaufen bzw. ausbauen → 'ok' | 'max' | 'bekanntheit' | 'geld'
     busAusbauen() { return busAusbauen(z); },
@@ -500,8 +510,11 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       return e;
     },
     rueckgaengig() {
-      const e = verlauf.pop();
+      const e = verlauf[verlauf.length - 1];
       if (!e) return false;
+      // Prüfung 01.12.: Hat der Schritt Geld gebracht (Abriss) und ist das Geld inzwischen ausgegeben, geht Rückgängig nicht – sonst Konto im Minus
+      if (e.geld > 0 && z.konto < e.geld) return false;
+      verlauf.pop();
       const [zellen, raumTyp, veranstaltung, moebel, personen, kaffeeZeiten, gratisWaende, gratisTueren, bauzeit, zusatzzeit, lagerZeiten, buehne] = JSON.parse(e.bau);
       for (const m of moebel) { const jetzt = moebelAuf(z, m.x, m.y); if (jetzt && jetzt.art === m.art && 'fuellung' in jetzt) m.fuellung = jetzt.fuellung; }
       Object.assign(z, { zellen, raumTyp, veranstaltung, moebel, kaffeeZeiten: kaffeeZeiten || {}, lagerZeiten: lagerZeiten || {} });
@@ -510,7 +523,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       z.bauzeit = bauzeit || {}; z.zusatzzeit = zusatzzeit || {}; z.buehne = buehne || {};
       for (const p of z.personen) { const alt = personen.find(a => a.id === p.id); if (alt && !p.daheim && !alt.daheim) { p.x = alt.x; p.y = alt.y; } }   // daheim (27.11.): bleibt daheim
       stornieren(z, e.buchungen, e.woche);   // Buchungen des Schritts zurücknehmen (dieselbe Woche: ganz weg, sonst Gegenbuchung)
-      personenPruefen(z); raeume = raeumeAuswerten(z);
+      personenPruefen(z); raeume = raeumeAuswerten(z); dienstAufraeumen(z, raeume);
       return true;
     },
     // Fest-Menü: Sonderevent planen → 'ok' | 'raum' | 'art' | 'leitung' | 'zeit' | 'vorbei'
@@ -852,7 +865,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     wandVorschau(x0, y0, x1, y1) {
       [x0, y0, x1, y1] = wandAnpassen(z, x0, y0, x1, y1);
       const stuecke = neueWandStuecke(z, x0, y0, x1, y1), kosten = stuecke * BAUKOSTEN.wand;   // Baukosten (25.11.)
-      return { x0, y0, x1, y1, konflikte: wandKonflikte(z, x0, y0, x1, y1), stuecke, kosten, leistbar: kannBezahlen(z, kosten) };
+      return { x0, y0, x1, y1, konflikte: [...wandKonflikte(z, x0, y0, x1, y1), ...torKonflikte(x0, y0, x1, y1)], stuecke, kosten, leistbar: kannBezahlen(z, kosten) };
     },
     // Spicker im Bau-Modus (27.11.): alle Raumarten mit ihrer Mindestgröße – sichtbar, bevor man baut
     raumtypen() { return RAUMTYPEN.map(t => ({ id: t.id, name: t.name, farbe: t.farbe, minGroesse: [...t.minGroesse] })); },
@@ -1027,9 +1040,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       if (!m || m.art !== 'tonrack') return 'keine';
       const r = raeume.liste[raumNr(x, y)], ps = r ? tonImRaum(z, r).pultStufe : 0;
       let e = 'keine';
-      const probe = JSON.stringify(m.rack || null);
-      aendern(() => { e = rackEinbauen(z, m, modul, id, ps); });
-      if (e !== 'ok' && JSON.stringify(m.rack || null) === probe) verlauf.pop();   // nichts eingebaut: kein leerer Rückgängig-Schritt
+      aendern(() => { e = rackEinbauen(z, m, modul, id, ps); });   // nichts eingebaut: aendern merkt sich keinen leeren Schritt
       return e;
     },
     // Menü eines Automaten (26.11.): Füllstand, Lager, Preise; aufgefüllt wird vom Kirchkaffee-Ehrenamtlichen

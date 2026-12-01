@@ -174,7 +174,7 @@ function gemeindesaal(z, raum, info, v) {
   if (v.haltungJeEhrenamt) return konfi(z, raum, info, v);
   if (v.amTisch) return spielenachmittag(z, raum, info, v);
   const imRaum = info ? info.imRaum : [];
-  const ea = imRaum.filter(p => daten(p).art === 'ehrenamt');
+  const ea = info ? (info.ehrenamtliche || []) : [];   // Prüfung 01.12.: laut Dienstplan (im Schichtbetrieb sind sie vor der Schicht daheim)
   const hauptamt = hauptamtDa(info, imRaum);
   const hat = art => moebelImRaum(z, raum, art).length > 0;
   const stuehle = moebelImRaum(z, raum, 'stuhl');

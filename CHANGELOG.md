@@ -3,6 +3,36 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.24
+
+**Bauen**
+- Behoben: Neben versetzten Wänden wurde eine Wand manchmal bezahlt, aber nicht (oder anders) gebaut
+- Behoben: Stühle und andere Möbel oder eine Wand konnten das Tor zubauen – dann kam niemand mehr aufs Grundstück
+- Behoben: Nach einem Befehl, der nicht geklappt hat, musste man zweimal auf „Rückgängig“ drücken
+- Behoben: „Rückgängig“ eines Abrisses konnte das Konto ins Minus bringen, wenn das Geld schon ausgegeben war
+- Behoben: Die Bühne wirkte weiter, wenn der Raum kein Gottesdienstraum mehr war
+
+**Mitarbeiter**
+- Behoben: Nach dem Verlegen einer Veranstaltung konnte jemand zwei Schichten gleichzeitig haben
+- Behoben: Weggefallene Schichten (Öffnungszeit entfernt, Möbel abgerissen) konnten später wieder auftauchen – auch über die Schichten pro Woche hinaus oder während einer Schulung
+- Behoben: Nach einer gestrichenen Schicht kam man zur nächsten Schicht zu spät
+
+**Kirchkaffee**
+- Behoben: Ein Sandwich wurde verkauft, obwohl der Sandwichmaker schon abgerissen war
+- Behoben: Kaffeemaschine und Sandwichmaker konnten über ihre Fassung gefüllt werden
+- Behoben: Gäste mit Automatenwunsch gingen manchmal zu spät zur Toilette
+
+**Besucher**
+- Behoben: Bei der Evangelisation Eingeladene kamen manchmal zu einer anderen Veranstaltung als der, zu der sie eingeladen waren
+- Behoben: Wer gerade im Kirchkaffee saß oder zur Seelsorge lief, konnte zugleich woanders auftauchen
+
+**Veranstaltung einstellen**
+- Behoben: Bei Chorprobe und Seniorennachmittag zeigte die Bausteintabelle die Leitung als fehlend, obwohl sie im Dienstplan eingeteilt war
+
+**Technik**
+- Ein Spielstand, der sich nicht laden lässt, wird jetzt aufgehoben statt still überschrieben
+- Ein beschädigter Spielstand kann das Spiel nicht mehr einfrieren
+
 ## 0.1.23
 
 **Mitarbeiter**

@@ -202,7 +202,7 @@ function personAuf(z, termin, stelleId) {
   const id = ((z.dienst && z.dienst.plan[termin.key]) || {})[stelleId];
   const p = id && z.personen.find(x => x.id === id);
   const s = p && termin.stellen.find(x => x.id === stelleId);
-  return s && darf(s, p) ? p : null;
+  return s && darf(s, p) && !p.schulung ? p : null;   // Prüfung 01.12.: wer auf Schulung ist, arbeitet nicht (auch nicht über alte Einträge)
 }
 // Termine einer Person (mit ihrer Stelle)
 // Leistung (27.11.): im Durchgang je Person nur einmal ausgerechnet (der Plan ändert sich nur über stelleSetzen, nie während die Zeit läuft)
@@ -228,6 +228,7 @@ export function stelleSetzen(z, raeume, key, stelleId, personId) {
   const plan = z.dienst.plan;
   if (!personId) {
     if (plan[key]) { delete plan[key][stelleId]; if (!Object.keys(plan[key]).length) delete plan[key]; }
+    hinPruefen(z);
     return 'ok';
   }
   const p = z.personen.find(x => x.id === personId);
@@ -242,6 +243,32 @@ export function stelleSetzen(z, raeume, key, stelleId, personId) {
   if (eigene.some(x => ueberschneiden(x.t, t))) return 'zeit';
   (plan[key] = plan[key] || {})[stelleId] = p.id;
   return 'ok';
+}
+// Prüfung 01.12.: Wer zu einer Schicht unterwegs ist, die es für ihn nicht mehr gibt, läuft nicht mehr dorthin –
+// sonst bricht er zur nächsten Schicht nicht rechtzeitig auf (m.hin blieb stehen).
+function hinPruefen(z) {
+  for (const [id, m] of Object.entries(z.dienst.ma || {})) if (m && m.hin && !Object.values(z.dienst.plan[m.hin.key] || {}).includes(id)) m.hin = null;
+}
+// Prüfung 01.12.: Plan aufräumen, nachdem sich Termine geändert haben (Bauen, Öffnungs-/Logistik-Zeiten, Veranstaltung verlegt).
+// Weg kommen Einträge, deren Termin oder Stelle es nicht mehr gibt, und Einträge, die sich jetzt mit einer früheren Schicht derselben
+// Person überschneiden oder über ihre Schichten pro Woche gehen. Vorher blieben sie versteckt liegen und lebten später ungeprüft wieder auf.
+export function dienstAufraeumen(z, raeume) {
+  if (!z.dienst || !z.dienst.plan) return;
+  const plan = z.dienst.plan, termine = dienstTermine(z, raeume), nachKey = new Map(termine.map(x => [x.key, x]));
+  const weg = (key, sid) => { delete plan[key][sid]; if (!Object.keys(plan[key]).length) delete plan[key]; };
+  for (const key of Object.keys(plan)) {
+    const x = nachKey.get(key);
+    for (const sid of Object.keys(plan[key])) if (!x || !x.stellen.some(s => s.id === sid)) weg(key, sid);
+  }
+  const behalten = new Map();   // Person-id → behaltene Termine (termine sind nach Beginn sortiert: die früheren bleiben)
+  for (const x of termine) for (const s of x.stellen) {
+    const id = plan[x.key] && plan[x.key][s.id], p = id && z.personen.find(q => q.id === id);
+    if (!p) continue;
+    const eigene = behalten.get(id) || [];
+    if (eigene.some(e => e.key === x.key || ueberschneiden(e, x)) || eigene.length >= schichtenMax(p)) { weg(x.key, s.id); continue; }
+    eigene.push(x); behalten.set(id, eigene);
+  }
+  hinPruefen(z);
 }
 
 // ---- Für die Spielregeln ----

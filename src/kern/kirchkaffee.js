@@ -444,6 +444,7 @@ function extraGast(z, t, zufall) {
   const o = z.ort, weg = new Set(z.kaffee.kunden.map(k => k.id));
   for (const L of z.laeufe || []) for (const g of L.gaeste || []) weg.add(g.id);
   if (o) for (const g of o.gaenge) if (t < g.tor + 60) weg.add(g.id);
+  if (z.seelsorge && z.seelsorge.gang) weg.add(z.seelsorge.gang.id);   // Prüfung 01.12.: wer gerade zur Seelsorge läuft, kommt nicht zugleich ins Kirchkaffee
   const bekannt = [...(o ? o.leute : []), ...z.besucher].filter(p => !weg.has(p.id));
   if (bekannt.length) return bekannt[Math.floor(zufall() * bekannt.length)];
   if (o && platzImGebiet(z) > 0) {
@@ -493,9 +494,10 @@ function abbrechen(z, id) {
   if (!a) return;
   const maschine = a.maschine && moebelBei(z, a.maschine.x, a.maschine.y);
   if (a.art === 'bedienen') {
-    if (maschine && maschine.art === 'kaffeemaschine') maschine.fuellung = (maschine.fuellung || 0) + 1;
+    // Prüfung 01.12.: höchstens bis zur Fassung (die Logistik kann die reservierte Tasse schon nachgefüllt haben)
+    if (maschine && maschine.art === 'kaffeemaschine') maschine.fuellung = Math.min(fassungVon(maschine), (maschine.fuellung || 0) + 1);
     const sw = a.sandwich && moebelBei(z, a.sandwich.x, a.sandwich.y);   // reserviertes Sandwich zurück (27.11.)
-    if (sw && sw.art === 'sandwichmaker') sw.fuellung = (sw.fuellung || 0) + 1;
+    if (sw && sw.art === 'sandwichmaker') sw.fuellung = Math.min(fassungVon(sw), (sw.fuellung || 0) + 1);
     const k = K.kunden.find(x => x.id === a.kunde);
     if (k && k.phase === 'bestellt') k.phase = 'schlange';
   }
@@ -553,6 +555,8 @@ function stationSchritt(z, stationen, s, t, zufall) {
     if (a.phase === 'sandwichLaden' && t >= a.bis - EPS) { a.phase = 'zurueck'; geh(s.standTheke); return true; }
     if (a.phase === 'zurueck' && da) {
       m.aufgabe = null;
+      // Prüfung 01.12.: Sandwichmaker inzwischen abgerissen – dann gibt es kein Sandwich (vorher wurde es trotzdem verkauft)
+      if (a.sandwich && (moebelBei(z, a.sandwich.x, a.sandwich.y) || {}).art !== 'sandwichmaker') a.sandwich = null;
       if (k) { uebergeben(z, stationen, s, k, t, zufall, a); nachruecken(z, stationen, s, t); }
       return true;
     }
@@ -792,7 +796,8 @@ export function kaffeeSchritt(z, raeume) {
     if (k.stehBis !== null) zeiten.push(k.stehBis);
     if (k.gang) zeiten.push(k.gang.zurueckBis);
     if (k.automatPlan && k.automatPlan.length) zeiten.push(Math.max(k.automatPlan[0].ab, ankunft(k.bew)));
-    else if (wc && k.wc0 && (k.phase === 'steht' || k.phase === 'sitzt')) {
+    // Prüfung 01.12.: eigenes „if“ – mit offenem Automatenwunsch fehlte sonst die Weckzeit für die Toilette (Gefahr eines Unfalls)
+    if (wc && k.wc0 && (k.phase === 'steht' || k.phase === 'sitzt')) {
       zeiten.push(wannZurToilette(k, Math.max(t, ankunft(k.bew))));
       // Toilette (27.11.): wer schon 80 % hat und auf eine freie Kabine wartet, schaut wieder, sobald eine frei wird
       if (mussZurToilette(k, t)) { const frei = naechsteFreieKabine(z, t); if (frei !== null) zeiten.push(frei); }

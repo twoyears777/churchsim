@@ -54,7 +54,7 @@ export function stornieren(z, liste, woche) {
       if (i >= 0) B.buchungen.splice(i, 1);
     } else if (b.seite === 'ausgaben') buchen(z, 'einnahmen', 'rueckerstattung', b.betrag, { was: 'rueckgaengig' });
     else {
-      const bau = b.was === 'fenster' || 'stuecke' in b;   // Wände/Fenster (spiel.js) – sonst Möbel
+      const bau = ['fenster', 'tuer', 'buehne'].includes(b.was) || 'stuecke' in b;   // Wände/Fenster/Türen/Bühne – sonst Möbel (Prüfung 01.12.: Tür und Bühne ergänzt)
       buchen(z, 'ausgaben', b.kategorie === 'rueckerstattung' ? (bau ? 'bau' : 'moebel') : b.kategorie, b.betrag, { was: 'rueckgaengig' });
     }
   }

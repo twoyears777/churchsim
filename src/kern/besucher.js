@@ -187,7 +187,7 @@ export function werKommt(z, zufall = Math.random, o = {}) {
   let frei = null;
   const anzahlNeu = o.keineNeuen ? 0 : neueBesucherZahl(z.bekanntheit * (o.neuAnteil ?? 1) * (o.faktor || 1), zufall);
   for (let i = anzahlNeu; i > 0; i--) {
-    const rest = z.ort ? z.ort.leute : [];
+    const rest = z.ort ? z.ort.leute.filter(p => !p.neugierig) : [];   // Prüfung 01.12.: Neugierige/Eingeladene sind oben schon behandelt (Eingeladene kommen nur zu ihrer Veranstaltung)
     if (rest.length) { const p = rest[Math.floor(zufall() * rest.length)]; if (passt(p)) neue.push(ausDemOrt(z, p)); continue; }
     if (frei === null) frei = platzImGebiet(z);
     if (frei <= 0) break;                                  // Einzugsgebiet voll: keine ganz neuen Leute

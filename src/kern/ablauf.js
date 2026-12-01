@@ -472,6 +472,7 @@ function gaesteAuslosen(z, raeume, zufall, L, info) {
   const sitze = frei ? freieFelder(z, info.g.raum) : sitzplaetze([g0]).map(s => ({ x: s.x, y: s.y }));   // beste Plätze werden zuerst besetzt
   // Wer gerade bei einer anderen Veranstaltung ist (nicht schon auf dem Heimweg), kann nicht kommen.
   const woanders = new Set(z.laeufe.filter(x => x !== L && x.phase !== 'ende' && x.gaeste).flatMap(x => x.gaeste.map(g => g.id)));
+  if (z.kaffee) for (const k of z.kaffee.kunden || []) woanders.add(k.id);   // Prüfung 01.12.: wer gerade im Kirchkaffee ist, auch nicht (sonst doppelt zu sehen)
   const anzahl = termineDerWoche(z, raeume, L.woche).filter(t => zaehltFuerNeue(t.art)).length || 1;
   // Spielt im Raum gerade ein Lobpreisteam? Das wissen die Leute, wenn sie sich auf den Weg machen (wirkt beim normalen Gottesdienst).
   // Konfirmandenunterricht: keine neuen Besucher über die Bekanntheit. Konfirmation: Konfirmanden kommen sicher.
