@@ -3,6 +3,24 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.25
+
+**Einstieg**
+- Behoben: Hinweis und Hilfe sagten, man solle den Pastor in den Raum ziehen – jetzt erklären sie den Dienstplan (Reiter „Hauptamt“, Stelle „Leitung“)
+- Hilfe zu Mitarbeitern, Veranstaltungen und Kirchkaffee auf den Stand mit Dienstplan und Logistik gebracht
+
+**Ziele**
+- Neu: Knopf „Ziele“ oben – 4 Etappen mit 20 Zielen zum Abhaken, mit Fortschrittsbalken; erreichte Ziele werden kurz eingeblendet
+
+**Bedienung**
+- Neu: Tasten – Leertaste = Pause an/aus, 1 bis 5 = Geschwindigkeit, B = Bauen
+- Die obere Leiste bricht auf schmalen Bildschirmen um, statt ins Datum zu laufen
+- Die Liste der Ehrenamtlichen links rollt für sich, wenn sie lang wird
+
+**Technik**
+- Der Test-Knopf „+ Geld“ ist nur noch im Entwickler-Modus zu sehen (Adresse mit „?entwickler“ öffnen)
+- Neuer Dauerlauf-Test: spielt ein neues Spiel mehrere Wochen so durch, wie ein Spieler es bedient
+
 ## 0.1.24
 
 **Bauen**
