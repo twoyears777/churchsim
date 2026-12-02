@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Auf `main` kommt alles erst, wenn Lukas es sagt. Vorher wird diese Liste gezeigt und gefragt: „Soll ich veröffentlichen?“
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.26 (02.12.2026)
-**Nächste Version:** 0.1.27
+**Live im Spiel:** 0.1.27 (02.12.2026)
+**Nächste Version:** 0.1.28
 
-## Gesammelt für 0.1.27
+## Gesammelt für 0.1.28
 
 _Noch nichts._
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.27 (02.12.2026, Hotfix)
+- Start bricht nicht mehr ab, wenn der Browser nach einem Update noch die alte Seite ohne die neue Zeichenfläche zeigt (`start.js` legt `#karteGrafik` selbst an)
 
 ### 0.1.26 (02.12.2026)
 - Grafik-Engine eingebaut (eigenes Projekt `twoyears-grafik`, Kopie unter `grafik/`): Die Engine malt die Welt, die bisherige Zeichnung legt nur noch Bau-Hilfen und Beschriftungen darüber

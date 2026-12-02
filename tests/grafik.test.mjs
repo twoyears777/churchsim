@@ -38,4 +38,9 @@ await import('../grafik/src/engine.js'); await import('../grafik/src/figur/figur
 assert.equal(typeof anschluss.churchsimAnsicht, 'function'); assert.ok(katalog.KATALOG.length >= 200, 'der Katalog ist vollständig kopiert');
 for (const art of ['stuhl', 'kanzel', 'altar', 'kaffeemaschine', 'theke', 'tisch', 'regal', 'wc_kabine', 'waschbecken', 'schreibtisch', 'garderobe', 'infotisch', 'getraenkeautomat', 'snackautomat', 'sandwichmaker', 'gitarre', 'keyboard', 'schlagzeug', 'bass', 'egitarre', 'mikrofon', 'klavier', 'lautsprecher', 'subwoofer', 'tonpult', 'tonrack', 'blumen', 'gruenpflanze', 'busch', 'hecke', 'blumenbeet', 'bank', 'laterne', 'baum', 'schaukasten', 'parkplatz'])
   assert.ok(katalog.KATALOG.some(a => a.id === art), `Möbel „${art}“ hat eine Grafik im Katalog`);
+// 0.1.27: Der Start darf nicht davon abhängen, dass die Seite die Zeichenfläche der Engine schon enthält
+// (nach einem Update zeigt der Browser kurz noch die alte Seite) – er legt sie notfalls selbst an.
+const { readFileSync } = await import('node:fs');
+const start = readFileSync(new URL('../src/oberflaeche/start.js', import.meta.url), 'utf8');
+assert.ok(start.includes("createElement('canvas')") && !/\$\('karteGrafik'\)\./.test(start), 'start.js legt #karteGrafik selbst an und greift nie ungeprüft darauf zu');
 console.log('grafik: alles ok');

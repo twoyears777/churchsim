@@ -28,15 +28,20 @@ const leinwand = $('karte'), ctx = leinwand.getContext('2d'), flaeche = $('flaec
 
 // Engine starten. Klappt das nicht (kein WebGL) oder steht ?grafik=alt in der Adresse, zeichnet das Spiel wie bisher selbst.
 let grafik = null;
+// Die Zeichenfläche der Engine legt der Start selbst an, falls sie in der Seite fehlt (0.1.27): Nach einem Update kann
+// der Browser kurz noch die alte Seite ohne diese Fläche zeigen – dann darf der Start nicht abbrechen.
+let grafikFlaeche = $('karteGrafik');
+if (!grafikFlaeche) { grafikFlaeche = document.createElement('canvas'); grafikFlaeche.id = 'karteGrafik'; flaeche.insertBefore(grafikFlaeche, leinwand); }
+Object.assign(grafikFlaeche.style, { display: 'block', position: 'absolute', left: '0', top: '0', width: '100%', height: '100%' });
 try {
   if (new URLSearchParams(location.search).get('grafik') !== 'alt') {
-    const e = new Engine($('karteGrafik'), { hintergrund: '#a3c373' }); figurenAnmelden(e); e.registriere(KATALOG);
+    const e = new Engine(grafikFlaeche, { hintergrund: '#a3c373' }); figurenAnmelden(e); e.registriere(KATALOG);
     e.kamera.minZoom = 1; e.kamera.maxZoom = 600;
     grafik = { e, ansicht: churchsimAnsicht(e, { feld: FELD, umgebung: UMGEBUNG, ladenText: TEXTE.laden }) };
     e.starte(); ui.grafik = grafik;
   }
 } catch (fehler) { console.warn('Grafik-Engine nicht verfügbar, es wird die einfache Zeichnung benutzt:', fehler); grafik = null; }
-if (!grafik) $('karteGrafik').style.display = 'none';
+if (!grafik) grafikFlaeche.style.display = 'none';
 
 // Zoom (02.12.): Mausrad vergrößert die Karte um den Mauszeiger, mittlere Maustaste oder Pfeiltasten verschieben sie.
 // f = 1 heißt: ganze Karte sichtbar (wie bisher). cx/cy = Kästchen in der Bildmitte.

@@ -3,6 +3,11 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.27
+
+**Start**
+- Behoben: Direkt nach dem Update auf 0.1.26 konnte das Spiel leer bleiben (keine Texte, keine Karte), solange der Browser noch die alte Seite im Zwischenspeicher hatte
+
 ## 0.1.26
 
 **Grafik**
