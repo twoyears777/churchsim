@@ -36,5 +36,7 @@ Kein Build-Schritt: reine Browser-Module, läuft direkt über GitHub Pages.
 ## Beim Veröffentlichen
 - Versionsnummer in `version.json` **und** `src/version.js` gleich hochzählen. Schema `0.1.x`: jede Veröffentlichung zählt die letzte Stelle hoch (0.1.1, 0.1.2, …). Daran erkennt die App ein Update und lädt sich selbst neu.
 - `CHANGELOG.md` um einen Abschnitt für die neue Version ergänzen (neueste oben, kurz und nach Bereichen gegliedert).
+- **Release-Plan im Google Drive pflegen** (Ordner „Church-Sim – Release-Pläne“, je Version ein Dokument „Church-Sim – Release-Plan 0.1.x“): beim Veröffentlichen den Plan der Version auf „Veröffentlicht am …“ setzen und je Funktion Beschreibung, UMSETZUNG, GEPRÜFT und OFFEN eintragen (auch „Von Claude festgelegt“); danach den Plan der nächsten Version als Kopie anlegen („In Vorbereitung · Live im Spiel: …“). Während der Arbeit fertige Funktionen dort schon eintragen.
+- `claude/naechstes-update.md` auf „Live im Spiel“ / „Nächste Version“ umstellen und die Punkte nach „Veröffentlicht“ schieben.
 - `sw.js` holt immer zuerst die neueste Version aus dem Netz; offline wird die zuletzt geladene genutzt.
 Texte und Farben in Version 1 sind Platzhalter, bis Lukas sie festlegt.
