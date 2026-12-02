@@ -33,6 +33,22 @@ Die vollständigen Regeln stehen im claude.ai-Projekt „Church-Sim“ (projektr
 
 Kein Build-Schritt: reine Browser-Module, läuft direkt über GitHub Pages.
 
+## Ablauf „Release-Check“ (von Lukas bestätigt, 02.12.2026)
+Lukas arbeitet aus der Google-Tabelle „Church-Sim – Planung“ (Ordner „Church-Sim – Release-Pläne“). Schreibt er „Release-Check“:
+1. Tab „Anweisungen“ lesen – alle Zeilen mit Status „Aktiv“ gelten.
+2. Tab „Update-Auftrag“: jede Zeile mit Status „Neu“ oder leer prüfen. Klar → „Klar zum Bauen“. Unklar → Frage in „Rückfrage von Claude“ (Spalte J), Status „Rückfrage offen“.
+3. Antworten in „Deine Antwort“ (Spalte K) einarbeiten → „Klar zum Bauen“ oder neue Rückfrage.
+4. Haken „Alles bauen“ gesetzt: alle Zeilen „Klar zum Bauen“ auf `naechstes-update` bauen, Tests laufen lassen, Status „Gebaut“, Fertiges in den Release-Plan eintragen, Haken wieder raus.
+5. Haken „Release (live)“ gesetzt – nur wenn nichts mehr offen ist: veröffentlichen wie unter „Beim Veröffentlichen“; gebaute Zeilen nach „Erledigt“ (Code `0.1.x-nn`), Update-Auftrag leeren, B1 auf die nächste Version, Haken raus. Dieser Haken ist die Ansage zum Veröffentlichen (Regel 5).
+6. Hinweiszeile B3 (Stand, „Letzter Check“) aktualisieren, Vorschlag für die „Neuigkeiten“ (2–3 Punkte).
+7. Kurze Rückmeldung im Chat: was klar ist, was gebaut wurde, welche Rückfragen offen sind.
+
+Danach testet Lukas die orangen Zeilen in „Erledigt“ und hakt „Läuft ✓“ ab.
+- Ohne Haken: nur prüfen und Rückfragen stellen, nichts bauen.
+- „start“: nur Anweisungen und Stand lesen, Zeilen nicht prüfen.
+- Haken in Spalte „Hotfix“: sofort als eigene kleine Version veröffentlichen, ohne auf den Rest zu warten.
+- Status „Verschoben“: Zeile bleibt für die nächste Version im Update-Auftrag stehen.
+
 ## Beim Veröffentlichen
 - Versionsnummer in `version.json` **und** `src/version.js` gleich hochzählen. Schema `0.1.x`: jede Veröffentlichung zählt die letzte Stelle hoch (0.1.1, 0.1.2, …). Daran erkennt die App ein Update und lädt sich selbst neu.
 - `CHANGELOG.md` um einen Abschnitt für die neue Version ergänzen (neueste oben, kurz und nach Bereichen gegliedert).
