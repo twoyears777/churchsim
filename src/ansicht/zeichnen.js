@@ -55,15 +55,18 @@ function buehneKachel(ctx, x, y, k) {
 export function zeichne(ctx, z, ansicht, extra = {}) {
   const { k, ox, oy } = ansicht; // k = Kästchengröße in Pixeln, ox/oy = Versatz
   const liste = z.raeume;        // z = Karte vom Spiel: w, h, zellen, raeume, moebel, personen, besucher
-  umgebungZeichnen(ctx, z, ansicht);
+  // Grafik-Engine (02.12.): Malt die Engine die Welt (extra.engine), zeichnet diese Funktion nur noch, was darüber liegt –
+  // Bau-Hilfen, Vorschau, Auswahl, Beschriftungen. Ohne Engine (z. B. kein WebGL) zeichnet sie wie bisher alles selbst.
+  const welt = !extra.engine;
+  if (welt) umgebungZeichnen(ctx, z, ansicht);
 
   // Böden der Räume
-  for (const r of liste) {
+  if (welt) for (const r of liste) {
     ctx.fillStyle = r.typ ? r.typ.farbe : FARBEN.boden;
     for (const c of r.zellen) ctx.fillRect(ox + (c % z.w) * k, oy + ((c / z.w) | 0) * k, k, k);
   }
   // Bühne (27.11.): Holzboden mit Dielen-Fugen, unter Möbeln und Figuren
-  for (const b of z.buehne || []) buehneKachel(ctx, ox + b.x * k, oy + b.y * k, k);
+  if (welt) for (const b of z.buehne || []) buehneKachel(ctx, ox + b.x * k, oy + b.y * k, k);
 
   // Feine Bauhilfe, nur auf dem eigenen Grundstück
   const g = GRUNDSTUECK;
@@ -77,19 +80,19 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
   for (const m of z.moebel) {
     if (m.art !== 'strasse' && m.art !== 'parkplatz' && m.art !== 'weg') continue;
     const px = ox + m.x * k, py = oy + m.y * k;
-    if (m.art === 'weg') { weg(ctx, px, py, k); continue; }
-    if (m.art === 'strasse') strasse(ctx, px, py, k); else parkplatz(ctx, px, py, k, m.dreh);
+    if (welt) { if (m.art === 'weg') { weg(ctx, px, py, k); continue; }
+    if (m.art === 'strasse') strasse(ctx, px, py, k); else parkplatz(ctx, px, py, k, m.dreh); }
     if (extra.raster && m.angeschlossen === false) {             // im Editor: zählt (noch) nicht – keine Straße bis zum Tor
       ctx.fillStyle = FARBEN.nichtAngeschlossen;
       for (const f of m.felder) ctx.fillRect(ox + f.x * k, oy + f.y * k, k, k);
     }
   }
-  zaunZeichnen(ctx, ansicht);
+  if (welt) { zaunZeichnen(ctx, ansicht);
   if (z.plakat) plakat(ctx, ansicht);
-  if (z.bus && z.bus.stufe) bushaltestelle(ctx, ansicht, z.bus);
+  if (z.bus && z.bus.stufe) bushaltestelle(ctx, ansicht, z.bus); }
 
   // Wände und Türen
-  for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) {
+  if (welt) for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) {
     const t = z.zellen[y * z.w + x], px = ox + x * k, py = oy + y * k;
     if (t === FELD.WAND) {
       ctx.fillStyle = FARBEN.wand; ctx.fillRect(px, py, k, k);
@@ -120,7 +123,7 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
   }
 
   // Möbel
-  for (const m of z.moebel) {
+  if (welt) for (const m of z.moebel) {
     const px = ox + m.x * k, py = oy + m.y * k;
     if (m.art === 'strasse' || m.art === 'parkplatz' || m.art === 'weg') continue;
     if (AUSSENDEKO[m.art]) AUSSENDEKO[m.art](ctx, px, py, k, m);
@@ -153,19 +156,19 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
   // Besucher
   // Figuren-Schublade (src/ansicht/menschen.js); Oberteil-Farbe = Bedeutung. Jugendliche: kräftiges Grün (Lukas, 25.11.)
   const besucherHoehe = Math.max(16, k * 0.95);
-  for (const b of z.besucher) {
+  if (welt) for (const b of z.besucher) {
     menschZeichnen(ctx, ox + (b.x + 0.5) * k, oy + (b.y + 0.5) * k, besucherHoehe,
       { kleidung: b.jugend ? FARBEN.jugend : FARBEN.besucher, id: b.id, jugend: b.jugend, rand: b.id === extra.markiert ? FARBEN.auswahl : null });
   }
   // Bedürfnis Toilette ab 80 % (Lukas, 27.11.): rotes Toiletten-Piktogramm über dem Kopf – PLATZHALTER-Aussehen von Claude
-  for (const b of z.besucher) if (b.wc) {
+  if (welt) for (const b of z.besucher) if (b.wc) {
     const u = besucherHoehe / 60, kopfOben = oy + (b.y + 0.5) * k - 30 * u + (b.jugend ? 14 : 0) * u;
     wcPiktogramm(ctx, ox + (b.x + 0.5) * k, kopfOben - 2 * u, Math.max(10, k * 0.5));
   }
   // Vornamen klein neben den Besuchern
   ctx.font = `500 11px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const b of z.besucher) if (b.name && !b.sitzt) { // beim Hinsetzen verschwindet der Name
-    const cx = ox + (b.x + 0.5) * k + besucherHoehe * 0.2 + 3, cy = oy + (b.y + 0.5) * k;
+    const cx = ox + (b.x + 0.5) * k + (welt ? besucherHoehe * 0.2 + 3 : k * 0.42), cy = oy + (b.y + (welt ? 0.5 : 0.1)) * k;
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.strokeText(b.name, cx, cy);
     ctx.fillStyle = FARBEN.text; ctx.fillText(b.name, cx, cy);
   }
@@ -201,11 +204,11 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
   // Namensschildern, wer oben steht, schaut hinter dem Stand hervor, und wer unten steht, steht davor.
   const standY = z.evangelisation ? z.evangelisation.y + 0.5 : Infinity;
   const mitarbeiter = hinten => { for (const f of z.personen) {
-    if (f.id === extra.getragen || (f.y < standY) !== hinten) continue;
+    if (!welt || f.id === extra.getragen || (f.y < standY) !== hinten) continue;
     figur(ctx, ox + (f.x + 0.5) * k, oy + (f.y + 0.5) * k, k, f, false, schrift);
   } };
   mitarbeiter(true);
-  if (z.evangelisation) evangelisationsStand(ctx, ansicht, z.evangelisation);
+  if (welt && z.evangelisation) evangelisationsStand(ctx, ansicht, z.evangelisation);
   mitarbeiter(false);
 
   if (extra.tragen) {
@@ -225,7 +228,7 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
 
   // „+1 €“ über Kunden, „−5 €“ über dem Ehrenamtlichen: steigen kurz auf und verblassen (anteil 0 → 1)
   // Start 27.11. etwas höher (−0,9 statt −0,3), damit sie nicht über das WC-Symbol über dem Kopf laufen
-  for (const e of extra.zahlen || []) {
+  if (welt) for (const e of extra.zahlen || []) {
     const cx = ox + (e.x + 0.5) * k, cy = oy + (e.y - 0.9 - e.anteil * 1.2) * k;
     const betrag = Math.abs(e.betrag).toLocaleString('de-DE', e.art === 'trinkgeld' && !Number.isInteger(e.betrag) ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
     const text = `${e.betrag > 0 ? '+' : '−'}${betrag} €${e.art === 'trinkgeld' ? ' ' + TEXTE.kirchkaffee.trinkgeld : ''}`;

@@ -28,7 +28,7 @@ import { HALTUNGSLEVEL } from '../inhalte/besucher.js';
 import { zeitAnlegen, zeitpunkt, tageBisSonntag, spielMinuten, TAG_MIN } from './zeit.js';
 import { zeitVorruecken, gottesdienstRaeume, kirchkaffeeZustand, moeglicheVeranstaltungen, programmVon,
   veranstaltungEinstellen, terminEinstellen, prognose, finanzPrognose, terminDieseWoche, ablaufAnlegen, laufVon,
-  naechsteKaffeeOeffnung, termineDerWoche, verdraengtVon, naechstesEvent, plaetzeVon, platzSperre, terminStand, berichtPause } from './ablauf.js';
+  naechsteKaffeeOeffnung, termineDerWoche, verdraengtVon, naechstesEvent, plaetzeVon, platzSperre, terminStand, berichtPause, dauerVon } from './ablauf.js';
 import { kaffeeAnlegen, kaffeeKundenPositionen, sitzplaetzeVon, mindestgaesteTeile, kaffeeMitarbeiterPosition, kaffeeLaden, kaffeeZahlen, kaffeeMeldung, schichtenVon,
   schichtHinzufuegen, schichtEntfernen, offenBei, kaffeeVersetzt } from './kirchkaffee.js';
 import { VERANSTALTUNGEN } from '../inhalte/veranstaltungen.js';
@@ -599,6 +599,11 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
           angeschlossen: m.art === 'strasse' || m.art === 'parkplatz' ? park.angeschlossen.has(`${m.x},${m.y}`) : null,
           aushang: m.art === 'schaukasten' ? aushangGilt(z, m.aushang) : null })),   // Schaukasten: hängt ein Aushang?
         plakat: !!z.plakat,
+        // Für die Darstellung (02.12.): welche Veranstaltung läuft gerade in welchem Raum und wie weit ist sie (0–1)? Reine Auskunft.
+        laeufe: (z.laeufe || []).filter(L => L.phase === 'gottesdienst' && !L.ausgefallen).map(L => {
+          const i = L.raum === null || L.raum === undefined ? -1 : raeume.gruppe[L.raum], r = i >= 0 ? raeume.liste[i] : null;
+          return { raum: r ? r.nr : null, art: L.art, anteil: Math.max(0, Math.min(1, (z.minuten - L.beginn) / dauerVon(L.art))) };
+        }),
         evangelisation: { ...EVANGELISATION.feld },   // das Feld „Evangelisation!“ vor dem Laden
         bus: { stufe: z.bus || 0, ...BUSHALTESTELLE_ORT },
         personen: (() => { const mg = musikerGaenge(z, raeume, wegSpeicher); return z.personen.map(p => {

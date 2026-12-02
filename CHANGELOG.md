@@ -3,6 +3,19 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.26
+
+**Grafik**
+- Neu: Die Karte wird von der neuen Grafik-Engine gezeichnet – Räume mit Bodenbelag, Wände, Türen, die aufschwingen, Fenster, Möbel im neuen Stil
+- Neu: Menschen laufen mit Schritten, setzen sich, singen, hören zu, predigen und spielen ihr Instrument
+- Neu: Tageszeit mit Licht – abends wird es dunkel, Räume und Laternen leuchten, Schatten wandern
+- Neu: Nachbarhäuser, Laden, Zaun, Bäume und Straße im neuen Stil
+- Entwurf: Farben, Details und Bodenbeläge sind Vorschläge, bis Lukas sie festlegt
+
+**Bedienung**
+- Neu: Mausrad zoomt in die Karte, mittlere Maustaste oder Pfeiltasten verschieben sie
+- Ohne Grafikkarten-Unterstützung zeigt das Spiel die bisherige einfache Zeichnung
+
 ## 0.1.25
 
 **Einstieg**
