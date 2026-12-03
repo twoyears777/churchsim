@@ -83,6 +83,10 @@ button.haupt { background: #2d69be; border-color: #2d69be; color: #fff; }
 .raum-spicker i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .raum-spicker .name { flex: 1; }
 .raum-spicker .mass { color: #f3efe6; font-variant-numeric: tabular-nums; margin-left: 12px; white-space: nowrap; }
+/* Mindestgröße erreicht, während man eine Wand zieht (03.12.): Zeile leuchtet grün. Farbton: PLATZHALTER von Claude */
+.raum-spicker .zeile { border-radius: 4px; padding: 1px 4px; margin: 0 -4px; transition: background .12s, color .12s; }
+.raum-spicker .zeile.erreicht { background: rgba(110,200,120,.22); color: #b8f0bd; }
+.raum-spicker .zeile.erreicht .mass { color: #8be894; font-weight: 600; }
 .modus-editor .datum, .modus-editor .unten-links, .modus-editor .unten-mitte, .modus-editor .unten-rechts { display: none; }
 .modus-spiel .maske { bottom: 72px; }
 .finanzen .konto td { font-weight: 600; padding-bottom: 8px; }

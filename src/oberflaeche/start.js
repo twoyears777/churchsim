@@ -9,7 +9,7 @@ import { fensterEinrichten } from './fenster.js';
 import { eingabenEinrichten, figurenMerken } from './eingaben.js';
 import { aktualisierungStarten } from './aktualisieren.js';
 import { zeichne } from '../ansicht/zeichnen.js';
-import { bauleisteAktualisieren } from './bauleiste.js';
+import { bauleisteAktualisieren, spickerMarkieren } from './bauleiste.js';
 // Grafik-Engine (02.12.): eigenes Projekt „twoyears-grafik“, hier als Kopie im Ordner grafik/. Sie malt die Welt
 // (Boden, Wände, Möbel, Menschen, Licht); die bisherige Zeichnung legt nur noch Bau-Hilfen und Beschriftungen darüber.
 import { Engine } from '../../grafik/src/engine.js';
@@ -83,6 +83,7 @@ function malen() {
   ctx.clearRect(0, 0, leinwand.width, leinwand.height);
   const z = ui.ziehen;
   const vorschau = z && z.art === 'wand' ? { art: 'wand', ...spiel.wandVorschau(z.x0, z.y0, z.x1, z.y1) } : z;
+  spickerMarkieren(vorschau && vorschau.erreicht);   // Mindestgröße erreicht → Zeile im Spicker grün
   const moebelTyp = spiel.moebelArten().find(m => m.id === ui.werkzeug);
   const preisSchild = ui.editorOffen && moebelTyp && ui.maus ? { ...ui.maus, text: euro(moebelTyp.kosten), zuTeuer: !moebelTyp.leistbar } : null;
   // Umriss unter der Maus beim Aufstellen (grün/rot), z. B. der 2 Kästchen lange Parkplatz

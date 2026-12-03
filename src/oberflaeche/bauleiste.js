@@ -100,7 +100,13 @@ export function bauleisteAktualisieren() {
 function spickerBauen() {
   const S = TEXTE.raumSpicker;
   $('raumSpicker').innerHTML = `<b>${esc(S.titel)}</b>` + ui.spiel.raumtypen().map(t =>
-    `<span class="zeile"><i style="background:${t.farbe}"></i><span class="name">${esc(t.name)}</span><span class="mass">${esc(S.groesse(t.minGroesse[0], t.minGroesse[1]))}</span></span>`).join('');
+    `<span class="zeile" data-raumtyp="${esc(t.id)}"><i style="background:${t.farbe}"></i><span class="name">${esc(t.name)}</span><span class="mass">${esc(S.groesse(t.minGroesse[0], t.minGroesse[1]))}</span></span>`).join('');
+}
+
+// Beim Ziehen einer Wand (03.12., Lukas): Zeilen, deren Mindestgröße erreicht ist, leuchten grün. ids kommen aus wandVorschau.
+export function spickerMarkieren(ids) {
+  const an = new Set(ids || []);
+  for (const el of document.querySelectorAll('#raumSpicker [data-raumtyp]')) el.classList.toggle('erreicht', an.has(el.dataset.raumtyp));
 }
 
 export function bauleisteEinrichten({ beiWahl, beiBus, beiMenue }) {

@@ -138,6 +138,9 @@ export function erkenneRaeume(z) {
 }
 
 // Passt ein Rechteck a×b (in beiden Richtungen) vollständig in die Fläche?
+// Passt ein freies Rechteck von w × h Kästchen für eine Mindestgröße a × b? Drehen ist erlaubt (wie in passtGroesse).
+export function passtMasse(w, h, a, b) { return (w >= a && h >= b) || (w >= b && h >= a); }
+
 export function passtGroesse(z, zellen, a, b) {
   const W = z.w, H = z.h, s = new Int32Array((W + 1) * (H + 1)), drin = new Uint8Array(W * H);
   for (const c of zellen) drin[c] = 1;

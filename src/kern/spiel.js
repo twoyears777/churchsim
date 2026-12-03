@@ -7,7 +7,7 @@
 // Den Spielstand selbst bekommt die Oberfläche nie in die Hand – Abfragen liefern Kopien.
 // Texte, Farben und Formatierung macht die Oberfläche; Regeln, Zahlen und Berechnungen macht nur der Kern.
 import { neuerZustand, LEER, WAND, TUER, FENSTER, idx, erkenneRaeume, pruefeRaum, raumTypVon, typZuweisen,
-  abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck, wandRechteck } from './karte.js';
+  abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck, wandRechteck, passtMasse } from './karte.js';
 import { BAUKOSTEN, STARTGELD_AUSGLEICH, FENSTER as FENSTER_WERT, FOYER } from '../inhalte/bau.js';
 import { foyerWert } from './foyer.js';
 import { abrissAnlegen, abrissWert } from './abriss.js';
@@ -876,7 +876,10 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     wandVorschau(x0, y0, x1, y1) {
       [x0, y0, x1, y1] = wandAnpassen(z, x0, y0, x1, y1);
       const stuecke = neueWandStuecke(z, x0, y0, x1, y1), kosten = stuecke * BAUKOSTEN.wand;   // Baukosten (25.11.)
-      return { x0, y0, x1, y1, konflikte: [...wandKonflikte(z, x0, y0, x1, y1), ...torKonflikte(x0, y0, x1, y1)], stuecke, kosten, leistbar: kannBezahlen(z, kosten) };
+      // Spicker (03.12., Lukas): Raumarten, deren Mindestgröße der Innenraum des Rechtecks (ohne die Wände) schon erreicht
+      const iw = x1 - x0 - 1, ih = y1 - y0 - 1;
+      const erreicht = iw > 0 && ih > 0 ? RAUMTYPEN.filter(t => passtMasse(iw, ih, t.minGroesse[0], t.minGroesse[1])).map(t => t.id) : [];
+      return { x0, y0, x1, y1, konflikte: [...wandKonflikte(z, x0, y0, x1, y1), ...torKonflikte(x0, y0, x1, y1)], stuecke, kosten, leistbar: kannBezahlen(z, kosten), erreicht };
     },
     // Spicker im Bau-Modus (27.11.): alle Raumarten mit ihrer Mindestgröße – sichtbar, bevor man baut
     raumtypen() { return RAUMTYPEN.map(t => ({ id: t.id, name: t.name, farbe: t.farbe, minGroesse: [...t.minGroesse] })); },
