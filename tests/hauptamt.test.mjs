@@ -1,6 +1,7 @@
 // Prüft Hauptamtliche im Dienstplan (Lukas, 27.11.2026: claude/spielprinzip-hauptamt-dienstplan.md):
 // eigene Leitungs-Stelle, 3 Schichten pro Woche, Stellen der Ehrenamtlichen auch für den Pastor (außer Musik/Mitarbeit),
-// Veranstaltung nach Dienstplan, Kommen zur Schicht und danach zurück zum Startplatz (nicht heim), Feste zählen nicht als Schicht.
+// Veranstaltung nach Dienstplan, Kommen zur Schicht und danach zurück zum Startplatz, Feste zählen nicht als Schicht.
+// Seit 0.1.28 geht Pastor Harder 1 Stunde nach der letzten Schicht des Tages heim (eigene Prüfung: tests/wohnung.test.mjs).
 // Starten mit: node tests/hauptamt.test.mjs
 import assert from 'node:assert';
 import { GRUNDSTUECK as G } from '../src/inhalte/umgebung.js';
@@ -73,12 +74,14 @@ console.log('Hauptamt-Stellen-Tests bestanden.');
 }
 console.log('Hauptamt-Veranstaltung-Tests bestanden.');
 
-// Kommen und bleiben: zur Schicht im Raum, danach zurück zum Startplatz – nie daheim
+// Kommen und bleiben: zur Schicht im Raum, danach zurück zum Startplatz, eine Stunde nach der letzten Schicht heim (0.1.28)
 {
   const { z, aus, gd, kk, pastor, termin } = gemeinde();
   stelleSetzen(z, aus(), termin('veranstaltung').key, 'hauptamt', pastor.id);
   stelleSetzen(z, aus(), termin('kaffeeNach').key, 'theke0', pastor.id);
-  bis(z, aus, SO + 9 * 60);
+  bis(z, aus, SO + 8 * 60);
+  assert.ok(pastor.daheim, 'früh am Sonntag noch daheim');
+  bis(z, aus, SO + 9 * 60 + 5);
   assert.ok(!pastor.daheim);
   const s = startPlatz();
   assert.deepEqual({ x: pastor.x, y: pastor.y }, s);                                  // wartet auf dem Gelände
@@ -88,10 +91,15 @@ console.log('Hauptamt-Veranstaltung-Tests bestanden.');
   bis(z, aus, SO + 11 * 60 + 5);
   assert.ok(imRaum(z, aus, pastor, kk()), 'danach an der Theke');
   assert.equal((eingesetztIn(z, aus(), pastor) || {}).nr, kk().nr);                  // zählt dort wie ein Ehrenamtlicher
-  bis(z, aus, SO + 15 * 60);
+  const ende = aktiveSchicht(z, aus(), pastor).bis ?? null;
+  const bisKaffee = termin('kaffeeNach').bis;   // Minuten ab Montag 0:00 der ersten Woche
+  bis(z, aus, bisKaffee + 30);
   assert.ok(!pastor.daheim);
   assert.deepEqual({ x: pastor.x, y: pastor.y }, s);                                  // wieder am Startplatz
   assert.equal(eingesetztIn(z, aus(), pastor), null);
+  bis(z, aus, bisKaffee + 65);
+  assert.ok(pastor.daheim, 'eine Stunde nach der letzten Schicht daheim');
+  assert.ok(ende === null || ende > 0);
 }
 console.log('Hauptamt-Kommen-und-Bleiben-Tests bestanden.');
 

@@ -9,7 +9,7 @@ import { dunkler } from '../src/basis.js';
 import { STIL } from '../src/stift.js';
 
 // Belag je Raumtyp (Vorschlag, entscheidet Lukas)
-export const RAUM_BELAG = { gottesdienst: 'holzdielen', kirchkaffee: 'fliesen:#ead9bd', gemeindesaal: 'parkett', foyer: 'stein', toiletten: 'kacheln', lager: 'estrich', buero: 'teppich:#6f8fae', '': 'roh' };
+export const RAUM_BELAG = { gottesdienst: 'holzdielen', kirchkaffee: 'fliesen:#ead9bd', gemeindesaal: 'parkett', foyer: 'stein', toiletten: 'kacheln', lager: 'estrich', buero: 'teppich:#6f8fae', wohnung: 'teppich:#a0735f', '': 'roh' };
 // Church-Sim-Möbel → Katalog-Kennung, wo die Namen abweichen
 export const MOEBEL_ART = { wc: 'wc_kabine' };
 const FLACH = { strasse: 'asphalt', weg: 'kies', parkplatz: 'asphalt' };

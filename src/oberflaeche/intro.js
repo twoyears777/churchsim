@@ -4,6 +4,8 @@
 // Dauer und Ein-/Ausblenden stehen in stil.css (.intro, @keyframes intro-blenden).
 import { TEXTE } from '../inhalte/texte.js';
 
+const NACHLAUF = 600;   // Millisekunden nach dem Intro, in denen Tasten noch verschluckt werden
+
 export function introStarten() {
   const intro = document.getElementById('intro');
   if (!intro) return;
@@ -11,7 +13,9 @@ export function introStarten() {
   function beenden() {
     if (fertig) return;
     fertig = true;
-    window.removeEventListener('keydown', taste, true);
+    // 0.1.28 (Prüfbericht 2.5, von Claude festgelegt): Tasten kurz nach dem Intro gehen noch nicht ans Menü – wer zum Überspringen
+    // Leertaste oder Enter drückt, landet sonst sofort im Spiel („Weiterspielen“ ist vorgewählt).
+    setTimeout(() => window.removeEventListener('keydown', taste, true), NACHLAUF);
     intro.classList.add('weg');                                   // schwarzer Grund blendet kurz aus
     setTimeout(() => intro.remove(), 250);
   }

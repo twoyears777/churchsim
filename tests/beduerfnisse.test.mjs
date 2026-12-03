@@ -181,9 +181,10 @@ function gemeinde() {
   assert.equal(z.wochenbuch.einnahmen.spende, 8);                    // Zufall 0,5 → je 2 €
   assert.equal(z.wochenbuch.einnahmen.kollekte || 0, 0);
   assert.ok(z.besucher.every(b => b.erfuellt && b.erfuellt.ids.includes('spass')));
-  // Sonntag 24:00: t0 alles erfüllt, t1 Kaffee fehlt (dazu für alle −5: der Sonntagsgottesdienst fällt aus, es gibt keinen Gottesdienstraum)
+  // Sonntag 24:00: t0 alles erfüllt, t1 Kaffee fehlt (seit 0.1.28 kein Ausfall-Abzug mehr: es gibt keinen Gottesdienstraum –
+  // ein fehlender Raum ist eine Baustelle, kein abgesagter Termin)
   zeitVorruecken(z, aus(z), WOCHE_MIN + 1 - z.minuten, () => 0.99);
-  assert.equal(t0.zufriedenheit, 95); assert.equal(t1.zufriedenheit, 90); assert.equal(t3.zufriedenheit, 52);
+  assert.equal(t0.zufriedenheit, 100); assert.equal(t1.zufriedenheit, 95); assert.equal(t3.zufriedenheit, 57);
   // Kärtchen über die Schalterwand: Level und Bedürfnisse dieser Woche
   const spiel = spielStarten(JSON.stringify({ version: SPEICHER_VERSION, zustand: z }), () => 0.99);
   const k = spiel.besucherInfo('t1');

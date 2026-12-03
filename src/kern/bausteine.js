@@ -44,6 +44,10 @@ function gottesdienstraum(z, raum, info, v) {
   const stuehle = moebelImRaum(z, raum, 'stuhl');
   const spieler = info ? info.spieler : [];
   const levels = spieler.map(musikLevel);
+  // Dienstplan (0.1.28): wer an welchem Instrument steht – Reihenfolge der Instrumente, nicht nach Level
+  const plaetze = info && info.plaetze ? info.plaetze : null;
+  const musikerListe = plaetze ? plaetze.map((p, i) => p ? { level: musikLevel(p), i } : null).filter(Boolean) : levels.map((level, i) => ({ level, i }));
+  const levelsPlatz = plaetze ? plaetze.map(p => p ? musikLevel(p) : null) : levels;
   const instrumente = instrumenteImRaum(z, raum);
   const zeilen = [];
 
@@ -85,7 +89,7 @@ function gottesdienstraum(z, raum, info, v) {
   const musikWirktAufBesucher = !lobpreis && !jugend;
   const reihe = instrumenteReihe(z, raum);   // Instrument des n. Musikers auf der Bühne? (27.11.)
   for (let nr = 1; nr <= Math.min(MAX_MUSIKER, Math.max(v.musikerMin || (v.gitarrist ? 1 : 0), levels.length + 1)); nr++) {
-    const da = nr <= levels.length, level = da ? levels[nr - 1] : null, aufBuehne = da && !!(reihe[nr - 1] && reihe[nr - 1].buehne), platz = da ? reihe[nr - 1] : null;
+    const m = musikerListe[nr - 1], da = !!m, level = da ? m.level : null, platz = da ? reihe[m.i] || null : null, aufBuehne = !!(platz && platz.buehne);
     zeilen.push({ id: 'musiker', nr, imRaum: da, pflicht: nr <= (v.musikerMin || (v.gitarrist ? 1 : 0)), level, aufBuehne,
       bonus: da ? prozent(musikerBonus(level, platz)) : null, instrumentPlus: platz && platz.plus ? prozent(platz.plus) : null, bonusMin: prozent(musikBonus(0)),
       brauchtInstrument: !da && instrumente < nr,
@@ -115,7 +119,7 @@ function gottesdienstraum(z, raum, info, v) {
   if (mult > 1) zeilen.push({ id: 'multiplikator', imRaum: true, faktor: mult });
 
   // Zusammen: so wie der Raum jetzt ist
-  const bonus = musikerBonusSumme(levels, reihe);
+  const bonus = musikerBonusSumme(levelsPlatz, reihe);
   const pflichtDa = zeilen.filter(x => x.pflicht).every(x => x.imRaum);
   const summe = {
     art: jugend ? 'jugend' : lobpreis ? 'lobpreis' : 'gottesdienst', bereit: pflichtDa,

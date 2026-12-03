@@ -11,6 +11,8 @@ import { RAUMTYPEN } from './raumtypen.js';
 import { BAUKOSTEN, FENSTER, FOYER, ABRISS } from './bau.js';
 import { EHRENAMT_AB_BESUCHEN } from './besucher.js';
 import { EINZUGSGEBIET, PARKPLATZ } from './einzugsgebiet.js';
+import { DIENST } from './dienst.js';
+import { WOHNUNG } from './wohnung.js';
 
 const groesse = id => RAUMTYPEN.find(t => t.id === id).minGroesse.join(' × ');
 
@@ -56,8 +58,11 @@ export const HILFE = {
           `**Gottesdienstraum** (mindestens ${groesse('gottesdienst')} Kästchen): Hier finden Gottesdienste und Lobpreisgottesdienste statt.`,
           `**Kirchkaffee** (mindestens ${groesse('kirchkaffee')} Kästchen): braucht eine Verbindungstür zu einem Gottesdienstraum. Nach dem Gottesdienst und zu eigenen Öffnungszeiten gibt es hier Kaffee.`,
           // ENTWURF von Claude (Foyer, 25.11.) – Lukas formuliert selbst
-          `**Foyer** (mindestens ${groesse('foyer')} Kästchen): Wer auf dem Weg zu seinem Platz hindurchläuft, bekommt Haltung dazu – +${FOYER.begruessung} für den Begrüßungsdienst (ein Ehrenamtlicher im Foyer), dazu Garderobe und Infotisch (je Stück +2).`
-        ] }
+          `**Foyer** (mindestens ${groesse('foyer')} Kästchen): Wer auf dem Weg zu seinem Platz hindurchläuft, bekommt Haltung dazu – +${FOYER.begruessung} für den Begrüßungsdienst (ein Ehrenamtlicher im Foyer), dazu Garderobe und Infotisch (je Stück +2).`,
+          // ENTWURF von Claude (0.1.28)
+          `**Pastoren-Wohnung** (mindestens ${groesse('wohnung')} Kästchen): Pastor Harder und seine Frau wohnen dann auf dem Gelände. Er ist immer da und kann jederzeit Seelsorge machen; außerhalb ihrer Schichten halten sich beide in der Wohnung auf.`
+        ] },
+        'Beim Ziehen von Wänden zeigt der Spicker oben rechts die Mindestgröße jedes Raums. Ist sie erreicht, leuchtet die Zeile grün.'
       ]
     },
     {
@@ -160,6 +165,8 @@ export const HILFE = {
       titel: 'Seelsorge',
       inhalt: [
         'Ab und zu möchte jemand mit Pastor Harder sprechen. Die Zeit hält dann an. Nimmst du das Gespräch an, wählst du einen von drei Ratschlägen. Geht er gut aus, steigt die Haltung (manchmal auch Bekanntheit oder eine Spende), sonst sinkt sie. Ablehnen enttäuscht die Person.',
+        // ENTWURF von Claude (0.1.28)
+        `Ohne Pastoren-Wohnung kommt Pastor Harder erst ${DIENST.heimgehen.vorher} Stunde vor seiner ersten Schicht des Tages und geht ${DIENST.heimgehen.nachher} Stunde nach der letzten heim – Gespräche gibt es nur, wenn er da ist. Mit Wohnung ist er immer erreichbar. Einrichtung hilft: Sessel (Ratschläge gelingen ${Math.round(WOHNUNG.moebel.sessel.chance * 100)} % öfter), Sofa (+${WOHNUNG.moebel.sofa.haltungGut} Haltung bei gutem Rat), Bücherregal (+${WOHNUNG.moebel.buecherregal.erfahrung} Erfahrung je Gespräch).`,
         'Mit jedem Gespräch sammelt der Pastor Erfahrung und steigt in der Seelsorge-Stufe. Je höher die Stufe, desto besser kann er einschätzen, welcher Rat passt. Es gibt 20 Stufen: Alle 5 Stufen kommt etwas Neues dazu, dazwischen gelingen seine Ratschläge mit jeder Stufe etwas öfter.'
       ]
     },
@@ -180,6 +187,7 @@ export const HILFE = {
       inhalt: [
         'Oben steuerst du die Zeit: Pause, x1, x2, x10, x25, x50. Rechts oben stehen Woche, Tag und Uhrzeit, wie lange es bis Sonntag ist und welcher Sonntag im Kirchenjahr ansteht. Das Rad zeigt die Zeit im Kirchenjahr. Das Spiel beginnt am 1. Advent.',
         '**Tasten:** Leertaste = Pause an/aus, 1 bis 5 = Geschwindigkeit (x1, x2, x10, x25, x50), B = Bauen öffnen/schließen, R = drehen beim Bauen, Escape = zurück.',   // ENTWURF von Claude (0.1.25)
+        '**Ansicht:** Mit dem Mausrad zoomst du in die Karte hinein und wieder heraus. Mit gedrückter mittlerer Maustaste oder den Pfeiltasten verschiebst du die Ansicht.',   // ENTWURF von Claude (0.1.28)
         // ENTWURF (25.11., Kirchenjahr-Fenster) – Lukas formuliert selbst
         'Klickst du auf das Kirchenjahr, siehst du die kommenden Feste und Zeiten. An großen Festen wie Heiligabend kommen viel mehr Besucher, die Kollekte ist höher. Vor großen Festen öffnet sich das Fest-Menü: Dort planst du ein besonderes Fest mit Raum und Leitung. An Feiertagen sind mehr Leute unterwegs.'
       ]

@@ -52,6 +52,8 @@ function wegZumPastor(z, zufall, pastor = seelsorgerVon(z)) {
   for (let i = 0; i < pfad.length - 1; i++) laenge += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y);
   return { pfad, laenge };
 }
+// Wer führt das offene Gespräch? (für die Boni der Pastoren-Wohnung, 0.1.28)
+export function anfrageSeelsorger(z) { return z.seelsorge && z.seelsorge.anfrage ? seelsorgerDer(z, z.seelsorge.anfrage) : null; }
 export function anfrageOffen(z) { return !!(z.seelsorge && z.seelsorge.anfrage); }
 
 // Stufe, Punkte und Charakter-Karte der Seelsorge: seit 26.11. in skills.js (Punkte im Skill-Fach von Pastor Harder)
@@ -147,15 +149,17 @@ export function ablehnen(z) {
   return 'ok';
 }
 
-export function raten(z, nr, zufall = Math.random) {
+// boni: Pastoren-Wohnung (0.1.28) – { chance, haltungGut, erfahrung } aus wohnungBoni (fehlt: keine)
+export function raten(z, nr, zufall = Math.random, boni = null) {
   const S = z.seelsorge, A = S.anfrage, sit = situation(z), rat = sit && sit.raete[nr];
   if (!A || A.phase !== 'frage' || !rat) return 'keine';
   if (rat.kosten && !kannBezahlen(z, rat.kosten)) return 'geld';
   const p = mensch(z, A.id), wer = seelsorgerDer(z, A), vorher = seelsorgeStufe(z, wer);
-  const gut = zufall() < chanceVon(rat, vorher);
+  const B = boni || {};
+  const gut = zufall() < chanceVon(rat, vorher, B.chance || 0);
   const e = {
     rat: nr, gut, haltungVorher: p ? p.zufriedenheit : null, haltungNachher: null, kommChance: null,
-    haltung: gut ? (rat.haltungGut ?? SEELSORGE.gut.haltung) : SEELSORGE.schlecht.haltung,
+    haltung: gut ? (rat.haltungGut ?? SEELSORGE.gut.haltung) + (B.haltungGut || 0) : SEELSORGE.schlecht.haltung,
     bekanntheit: gut ? (rat.bekanntheitGut ?? SEELSORGE.gut.bekanntheit) : 0,
     spende: gut ? rat.spendeGut || 0 : 0, kosten: rat.kosten || 0, neugierig: false, neueStufe: null
   };
@@ -168,7 +172,7 @@ export function raten(z, nr, zufall = Math.random) {
   if (gut && passant && !p.neugierig) { p.neugierig = true; e.neugierig = true; }
   // Vorher → nachher, und bei Besuchern: mit welcher Chance sie jetzt zur nächsten Veranstaltung kommen
   if (p) { e.haltungNachher = p.zufriedenheit; if (!passant) e.kommChance = Math.round(kommChance(p) * 100); }
-  seelsorgePunkteDazu(z, SEELSORGE.erfahrung.gespraech + (gut ? SEELSORGE.erfahrung.gutExtra : 0), wer);
+  seelsorgePunkteDazu(z, SEELSORGE.erfahrung.gespraech + (gut ? SEELSORGE.erfahrung.gutExtra : 0) + (B.erfahrung || 0), wer);
   const nachher = seelsorgeStufe(z, wer);
   if (nachher > vorher) {
     e.neueStufe = nachher;
@@ -190,16 +194,17 @@ export function schliessen(z) {
 }
 
 // Was das Seelsorge-Fenster anzeigen muss (Codes und Zahlen)
-export function anfrageInfo(z) {
+export function anfrageInfo(z, boni = null) {
   const A = z.seelsorge.anfrage;
   if (!A) return null;
   const p = mensch(z, A.id), sit = situation(z);
   if (!p || !sit) { z.seelsorge.anfrage = null; z.seelsorge.gang = null; return null; }              // Person gibt es nicht mehr
   const wer = seelsorgerDer(z, A), st = seelsorgeStufe(z, wer), E = SEELSORGE.einschaetzung, wd = wer && daten(wer);
-  const chancen = sit.raete.map(r => chanceVon(r, st)), beste = chancen.indexOf(Math.max(...chancen));
+  const chancen = sit.raete.map(r => chanceVon(r, st, (boni && boni.chance) || 0)), beste = chancen.indexOf(Math.max(...chancen));
   return { id: p.id, voll: p.voll, vorname: p.vorname, situation: sit.id, phase: A.phase, ergebnis: A.ergebnis,
     besuche: p.besuche || 0, haltung: p.zufriedenheit,
     seelsorger: wd ? { id: wer.id, name: wd.name } : null,   // mit wem die Person spricht (27.11.)
+    wohnung: boni && boni.moebel && boni.moebel.length ? { moebel: [...boni.moebel], chance: Math.round(boni.chance * 100), haltungGut: boni.haltungGut, erfahrung: boni.erfahrung } : null,   // Gespräch in der Pastoren-Wohnung mit diesen Boni (0.1.28)
     raete: sit.raete.map((r, i) => ({ kosten: r.kosten || 0, leistbar: !r.kosten || kannBezahlen(z, r.kosten),
       // Was der Pastor auf seiner Stufe erkennt: beste (Stufe 5–9), Einschätzung (ab 10), genaue Chance in % (ab 15)
       beste: st >= E.besteAb && st < E.alleAb && i === beste,
@@ -207,9 +212,10 @@ export function anfrageInfo(z) {
       prozent: st >= E.prozentAb ? Math.round(chancen[i] * 100) : null })) };
 }
 
-// Chance, dass ein Rat gut ausgeht: Grundchance + Bonus je Stufe über 1, höchstens 95 % (auf 0,1 % gerundet)
-export function chanceVon(rat, st) {
-  return Math.min(SEELSORGE.hoechsteChance, Math.round((rat.chance + SEELSORGE.bonusProStufe * (st - 1)) * 1000) / 1000);
+// Chance, dass ein Rat gut ausgeht: Grundchance + Bonus je Stufe über 1 (+ extra, z. B. Sessel in der Pastoren-Wohnung),
+// höchstens 95 % (auf 0,1 % gerundet)
+export function chanceVon(rat, st, extra = 0) {
+  return Math.min(SEELSORGE.hoechsteChance, Math.round((rat.chance + SEELSORGE.bonusProStufe * (st - 1) + extra) * 1000) / 1000);
 }
 // 'gut' | 'unsicher' | 'riskant'
 export function einschaetzen(chance) {

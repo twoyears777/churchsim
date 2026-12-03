@@ -17,7 +17,7 @@ import { KOLLEKTE_PRO_BESUCHER } from '../inhalte/finanzen.js';
 import { PREIS_TASSE } from '../inhalte/kirchkaffee.js';
 import { idx, erkenneRaeume, raumTypVon, pruefeRaum } from './karte.js';
 import { imDurchgang } from './durchgang.js';
-import { moebelImRaum, moebelBei, raumAusstattung, stuhlStufe, instrumenteImRaum, hindernisBei, tonWirkung, tonAnteil } from './moebel.js';
+import { moebelImRaum, moebelBei, raumAusstattung, stuhlStufe, instrumenteImRaum, instrumenteReihe, hindernisBei, tonWirkung, tonAnteil } from './moebel.js';
 import { musikLevel, musikBonus, musikErfahrungDazu, mitMultiplikator, multiplikatorErfahrung, hatSkill, alleSeelsorger, tontechnikLevel, tontechnikErfahrungDazu } from './skills.js';
 import { buchen, summe, wocheWechseln } from './finanzen.js';
 import { platzImGebiet } from './einzugsgebiet.js';
@@ -153,18 +153,22 @@ export function gottesdienstRaeume(z, raeume) {
     const technikerVorOrt = moebelImRaum(z, r, 'tonpult').length
       ? vorOrt.filter(p => !spielerVorOrt.includes(p)).sort((a, b) => tontechnikLevel(b) - tontechnikLevel(a))[0] || null : null;
     const ehrenamtFuer = i => {
-      if (!z.schichtbetrieb) return { ehrenamtliche: vorOrt, spieler: spielerVorOrt, haupt: hauptamt, techniker: technikerVorOrt };
+      if (!z.schichtbetrieb) return { ehrenamtliche: vorOrt, spieler: spielerVorOrt, plaetze: null, haupt: hauptamt, techniker: technikerVorOrt };
       const d = veranstaltungDienst(z, raeume, r, i);
-      return { ehrenamtliche: d.alle, spieler: spielerAus(d.musik), haupt: d.hauptamt, techniker: d.ton[0] || null };
+      // 0.1.28 (Prüfbericht 2.4, von Claude festgelegt): Im Dienstplan gilt, wer an welchem Instrument eingeteilt ist –
+      // plaetze[i] = Musiker am i. Instrument der Reihe (oder null). Ohne Dienstplan bleibt es bei „höchstes Level zuerst“.
+      const plaetze = d.musikPlaetze.slice(0, instrumenteImRaum(z, r));
+      return { ehrenamtliche: d.alle, spieler: plaetze.filter(Boolean), plaetze, haupt: d.hauptamt, techniker: d.ton[0] || null };
     };
     const programm = programmVon(z, r).map((e, i) => {
       const v = VERANSTALTUNGEN.find(x => x.id === e.art) || null, sperre = platzSperre(z, r, i), frei = !sperre;
-      const { ehrenamtliche, spieler, haupt, techniker } = ehrenamtFuer(i);
-      const pruefung = v ? voraussetzungen(z, r, v, haupt, ehrenamtliche, spieler) : { leitung: null, fehlt: null };
+      const { ehrenamtliche, spieler, plaetze, haupt, techniker } = ehrenamtFuer(i);
+      const pruefung = v ? voraussetzungen(z, r, v, haupt, ehrenamtliche, spieler, plaetze) : { leitung: null, fehlt: null };
       const fehlt = !v ? 'keine' : !frei ? 'gesperrt' : pruefung.fehlt;
       return { platz: i, art: e.art, tag: e.tag, slot: e.slot, veranstaltung: v, frei, sperre, leitung: pruefung.leitung, fehlt, bereit: !fehlt,
         musikBonus: pruefung.musikBonus || 0, ehrenamtBonus: v ? ehrenamtBonus(v, ehrenamtliche) : 0,
-        dienst: { ehrenamtliche, spieler, musiker: spieler, ausstattung: raumAusstattung(z, r, spieler.map(musikLevel)), hauptamt: haupt, leitung: haupt[0] || null,
+        dienst: { ehrenamtliche, spieler, plaetze, musiker: spieler, ausstattung: raumAusstattung(z, r, plaetze ? plaetze.map(p => p ? musikLevel(p) : null) : spieler.map(musikLevel), !!plaetze),
+          hauptamt: haupt, leitung: haupt[0] || null,
           techniker, ton: tonWirkung(z, r, techniker, techniker ? tontechnikLevel(techniker) : 0, spieler.length) } };
     });
     // Für den Raum als Ganzes (Raum-Fenster, Übersichten) gelten die Ehrenamtlichen von Veranstaltung 1
@@ -174,6 +178,7 @@ export function gottesdienstRaeume(z, raeume) {
   });
 }
 // Raum-Eintrag mit den Ehrenamtlichen genau dieser Veranstaltung (Musiker, Ausstattung mit Lobpreisteam …)
+const gitarreBesetzt = (z, r, plaetze) => instrumenteReihe(z, r).some((x, i) => x.art === 'gitarre' && plaetze[i]);
 export const mitDienst = (g, p) => p && p.dienst ? { ...g, ...p.dienst } : g;
 // Kann diese Veranstaltung im Raum stattfinden? → { leitung, fehlt, musikBonus }
 // fehlt: null | 'leitung' (Hauptamtlicher fehlt) | 'ehrenamt' (Ehrenamtlicher fehlt) | 'musikLevel' (kein Ehrenamtlicher mit genug
@@ -182,10 +187,12 @@ export const mitDienst = (g, p) => p && p.dienst ? { ...g, ...p.dienst } : g;
 // | 'gitarrist' (Lobpreisgottesdienst: kein Ehrenamtlicher spielt die Gitarre)
 // leitung: wer die Veranstaltung leitet (der erste der verlangten Mitarbeiter, z. B. der Hauptamtliche beim Seniorennachmittag).
 // hauptamt: Hauptamtliche dieser Veranstaltung (im Raum bzw. im Schichtbetrieb laut Dienstplan)
-function voraussetzungen(z, r, v, hauptamt, ehrenamtliche, spieler = []) {
+// plaetze: Musiker je Instrument laut Dienstplan (null ohne Dienstplan) – Lobpreis braucht dann jemanden an der Gitarre
+function voraussetzungen(z, r, v, hauptamt, ehrenamtliche, spieler = [], plaetze = null) {
   let leitung = null, musik = 0;
   if (v.leitungOder) {   // Spielenachmittag: ein Hauptamtlicher ODER ein (eingesetzter) Ehrenamtlicher reicht
-    leitung = hauptamt[0] || ehrenamtliche[0] || null;
+    // 0.1.28 (Prüfbericht 2.3, von Claude festgelegt): Jugendpastor Jimmy leitet nur seine Veranstaltungen – keinen Spielenachmittag
+    leitung = hauptamt.find(p => darfLeiten(p, v.id)) || ehrenamtliche[0] || null;
     if (!leitung) return { leitung: null, fehlt: 'mitarbeiter' };
   } else for (const art of [].concat(v.leitung)) {
     let kandidaten = art === 'ehrenamt' ? ehrenamtliche : art === 'hauptamt' ? hauptamt.filter(p => darfLeiten(p, v.id)) : [];   // Jugendpastor: nur seine Veranstaltungen
@@ -199,7 +206,7 @@ function voraussetzungen(z, r, v, hauptamt, ehrenamtliche, spieler = []) {
   }
   const fehltMoebel = v.braucht.find(a => !moebelImRaum(z, r, a).length);
   if (fehltMoebel) return { leitung, fehlt: fehltMoebel };
-  if (v.gitarrist && !spieler.length) return { leitung, fehlt: 'gitarrist' };   // Lobpreisgottesdienst: einer spielt die Gitarre (27.11.)
+  if (v.gitarrist && !(plaetze ? gitarreBesetzt(z, r, plaetze) : spieler.length)) return { leitung, fehlt: 'gitarrist' };   // Lobpreisgottesdienst: einer spielt die Gitarre (27.11.)
   if (v.musikerMin && spieler.length < v.musikerMin) return { leitung, fehlt: 'musiker' };   // Jugendgottesdienst: mind. 2 an Instrumenten
   if (v.amTisch && stuehleAmTisch(z, moebelImRaum(z, r, 'stuhl')).length < v.stuehleMin) return { leitung, fehlt: 'stuehleTisch' };
   if (!v.amTisch && v.stuehleMin && moebelImRaum(z, r, 'stuhl').length < v.stuehleMin) return { leitung, fehlt: 'stuehle' };
@@ -413,7 +420,7 @@ export function terminInfo(z, raeume, L) {
   if (g && L.fest) {
     // Sonderevent: es spielen die Ehrenamtlichen, die zu dieser Zeit im selben Raum eingeteilt sind (sonst niemand)
     const gleich = g.programm.find(e => e.art && e.tag === L.plan.tag && e.slot === L.plan.slot);
-    const ohne = z.schichtbetrieb ? { ehrenamtliche: [], spieler: [], musiker: [], ausstattung: raumAusstattung(z, g.raum, []), techniker: null, ton: tonWirkung(z, g.raum, null, 0) } : null;
+    const ohne = z.schichtbetrieb ? { ehrenamtliche: [], spieler: [], plaetze: [], musiker: [], ausstattung: raumAusstattung(z, g.raum, []), techniker: null, ton: tonWirkung(z, g.raum, null, 0) } : null;
     return { g: gleich ? mitDienst(g, gleich) : ohne ? { ...g, ...ohne } : g, p: festProgramm(z, g, L) };
   }
   return g ? { g: mitDienst(g, g.programm[L.platz]), p: g.programm[L.platz] } : null;
@@ -438,7 +445,7 @@ function festProgramm(z, g, L) {
     : g.imRaum.find(p => p.id === plan.leitung && daten(p).art === 'hauptamt') || null);
   const leitungOk = leitung && v && darfLeiten(leitung, v.id) ? leitung : null;   // Jugendpastor: Feste nur in seinen Veranstaltungsarten
   const fehlt = !v || !plan || v.fest === false ? 'keine' : !leitungOk ? 'leitung' : v.braucht.some(a => !moebelImRaum(z, g.raum, a).length) ? 'gitarre'
-    : v.gitarrist && !g.spieler.length ? 'gitarrist' : null;
+    : v.gitarrist && !(g.plaetze ? gitarreBesetzt(z, g.raum, g.plaetze) : g.spieler.length) ? 'gitarrist' : null;
   return { platz: 'fest', art: v ? v.id : null, tag: L.plan.tag, slot: L.plan.slot, veranstaltung: v, frei: true, leitung: leitungOk, fehlt, bereit: !fehlt };
 }
 // Wird dieser (normale) Termin von einem Sonderevent verdrängt? Gleiche Zeit und gleicher Raum oder dieselbe Leitung.
@@ -515,6 +522,8 @@ function raumTuer(z, raum) {
   return { x: raum.box.minX, y: raum.box.maxY };
 }
 
+// Für wen war die Veranstaltung gedacht? (z. B. Konfirmandenunterricht nur Jugendliche, Jugendgottesdienst kaum Erwachsene)
+export const ausfallTrifft = (b, art) => artFaktor(b, art) >= AENDERUNG.ausfallAb;
 function beginnen(z, raeume, zufall, L) {
   // Das Plakat hängt bis zur nächsten Veranstaltung (auch wenn sie ausfällt). Erst während der Anreise gekauft: bleibt bis zur nächsten.
   if (z.plakat && !(z.plakat.gekauft > L.start)) delete z.plakat;
@@ -530,7 +539,9 @@ function beginnen(z, raeume, zufall, L) {
   const info = terminInfo(z, raeume, L);
   if (!info || !info.p.bereit) {
     // Kein Hauptamtlicher im Raum, nichts eingestellt, Gitarre oder Kanzel/Altar fehlen: Die Veranstaltung fällt aus.
-    for (const b of z.besucher) zufriedenheitAendern(b, AENDERUNG.ausfall);
+    // Entscheidung 0.1.28 (Prüfbericht 2.1, von Claude festgelegt): Ist der Raum unfertig (zu klein, keine Tür …), gibt es keinen
+    // Abzug – das ist eine Baustelle, kein abgesagter Termin. Sonst trifft der Abzug nur die, für die die Veranstaltung gedacht war.
+    if (info) for (const b of z.besucher) if (ausfallTrifft(b, L.art)) zufriedenheitAendern(b, AENDERUNG.ausfall);
     const grund = info ? info.p.fehlt : 'raum';
     gaengeAbsagen(z, L);   // Toilettengänge am Platz fallen weg, alle gehen heim
     Object.assign(L, { phase: 'ende', ausgefallen: true, grund, ende: z.minuten });

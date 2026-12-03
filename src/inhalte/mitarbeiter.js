@@ -2,7 +2,8 @@
 // art: 'hauptamt' oder 'ehrenamt'.
 // ausbildung, skill, charakter: vorbereitet für später (Roadmap), noch ohne Wirkung.
 export const START_MITARBEITER = [
-  { id: 'pastor', name: 'Pastor Harder', kuerzel: 'P', art: 'hauptamt', ausbildung: null, skill: null, charakter: null }
+  { id: 'pastor', name: 'Pastor Harder', kuerzel: 'P', art: 'hauptamt', ausbildung: null, skill: null, charakter: null,
+    heimgehen: true }   // 0.1.28: geht ohne Pastoren-Wohnung zwischen den Schichten heim (DIENST.heimgehen)
 ];
 // Jugendpastor (Lukas, 27.11.2026: claude/spielprinzip-jugendpastor.md): zweiter Hauptamtlicher, kommt im Spiel dazu.
 //   ankunft:  Montag 8:00 der 3. Woche (woche 2 = nach 2 Wochen), gleich nach der Wochenzusammenfassung, mit Pop-up.

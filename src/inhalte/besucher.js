@@ -29,7 +29,8 @@ export const AENDERUNG = {
   gottesdienst: 5,       // Mitarbeiter hat Gottesdienst gehalten
   kaffeeJa: 5,           // wollte Kaffee und bekommen
   kaffeeNein: -10,       // wollte Kaffee, keinen bekommen
-  ausfall: -5            // kein Gottesdienst (kein Mitarbeiter): jeder Stammgast
+  ausfall: -5,           // kein Gottesdienst (kein Mitarbeiter): jeder Stammgast, für den die Veranstaltung gedacht war
+  ausfallAb: 0.5         // 0.1.28 (von Claude): „gedacht für“ = Faktor der Veranstaltung für diese Person mindestens so hoch (Jugendgottesdienst: Erwachsene ×0,1 → kein Abzug)
 };
 
 // Bekanntheit der Gemeinde (0–100)

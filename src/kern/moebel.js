@@ -210,7 +210,8 @@ export function instrumenteImRaum(z, raum) {
 // (Liste; eine einzelne Zahl = ein Musiker; null/leer = keiner). Es zählen höchstens so viele Musiker wie Instrumente.
 // haltung: + pro Besucher und Gottesdienst; faktor: Kollekte × (Altar, Grünpflanzen, Lobpreisteam)
 // musikBonus: Summe der Boni aller Musiker; Lobpreisteam bringt Kollekte × (1 + musikBonus) und Haltung + musikBonus × aktuelle Haltung
-export function raumAusstattung(z, raum, musikerLevels = null) {
+// festePlaetze (0.1.28, Dienstplan): musikerLevels steht schon in der Reihenfolge der Instrumente, null = Instrument frei
+export function raumAusstattung(z, raum, musikerLevels = null, festePlaetze = false) {
   let haltung = 0, faktor = 1;
   const teile = [];
   for (const typ of MOEBEL.filter(m => m.wirkung && !m.wirkung.musik)) {
@@ -225,13 +226,14 @@ export function raumAusstattung(z, raum, musikerLevels = null) {
   if (fenster) { haltung += FENSTER.haltung * fenster; teile.push({ id: 'fenster', name: FENSTER.name, anzahl: fenster, max: null, haltung: FENSTER.haltung * fenster, kollekte: null }); }
   // Lobpreisteam: höchstes Musik-Level ans erste Instrument der Reihe (wie musiker.js); steht es auf der Bühne, Bonus × BUEHNE.bonus
   const reihe = instrumenteReihe(z, raum);
-  const levels = (musikerLevels === null || musikerLevels === false ? [] : [].concat(musikerLevels)).slice().sort((a, b) => b - a).slice(0, reihe.length);
-  const musik = levels.length > 0;
+  const roh = musikerLevels === null || musikerLevels === false ? [] : [].concat(musikerLevels);
+  const levels = festePlaetze ? roh.slice(0, reihe.length) : roh.filter(l => l !== null).sort((a, b) => b - a).slice(0, reihe.length);
+  const spielen = levels.filter(l => l !== null).length, musik = spielen > 0;
   const bonus = musikerBonusSumme(levels, reihe);
   if (musik) faktor *= 1 + bonus;
   // Bühne (27.11.): + Kollekte pro Besucher je Kachel, fest dazu (nicht × Altar usw.)
   const buehne = buehneImRaum(z, raum);
-  return { haltung, faktor, instrument: reihe.length > 0, instrumente: reihe.length, musik, musiker: levels.length, musikBonus: bonus, teile,
+  return { haltung, faktor, instrument: reihe.length > 0, instrumente: reihe.length, musik, musiker: spielen, musikBonus: bonus, teile,
     buehne, buehneGeld: Math.round(buehne * BUEHNE.kollekteProKachel * 100) / 100 };
 }
 // Was ein Möbeltyp in diesem Raum bringt (höchstens typ.max Stück). Auf der Bühne zählt der Bonus × BUEHNE.bonus:
@@ -253,7 +255,8 @@ export function instrumenteReihe(z, raum) {
 // Bonus eines Musikers mit diesem Level an diesem Instrument: (Musik-Bonus + Instrument-Stufe) × Bühne
 export const musikerBonus = (level, platz) => (musikBonus(level) + (platz ? platz.plus : 0)) * (platz && platz.buehne ? BUEHNE.bonus : 1);
 // Summe aller Musiker: höchstes Level ans erste Instrument der Reihe
-export const musikerBonusSumme = (levels, reihe) => Math.round(levels.reduce((s, l, i) => s + musikerBonus(l, reihe[i]), 0) * 10000) / 10000;
+// (null = Instrument frei, z. B. laut Dienstplan nicht besetzt)
+export const musikerBonusSumme = (levels, reihe) => Math.round(levels.reduce((s, l, i) => l === null || l === undefined ? s : s + musikerBonus(l, reihe[i]), 0) * 10000) / 10000;
 
 // ---- Ton-Technik (Lukas, 27.11.; Spielprinzip claude/spielprinzip-tontechnik.md) ----
 // Was an Ton-Technik im Raum steht: Lautsprecher (ihre Plätze zählen zusammen, egal wo sie stehen), Subwoofer, Pult, Rack.

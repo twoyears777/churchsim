@@ -90,6 +90,11 @@ export const MOEBEL = [
   { id: 'regal', kategorie: 'lager', name: 'Regal', kosten: 50 },
   // Büro (Lukas, 27.11.): ein Schreibtisch = Platz für einen Ehrenamtlichen im Büro (vorerst höchstens 1, siehe inhalte/buero.js)
   { id: 'schreibtisch', kategorie: 'buero', name: 'Schreibtisch', kosten: 50 },
+  // Pastoren-Wohnung (0.1.28): Einrichtung mit Boni für die Seelsorge von Pastor Harder (Zahlen in inhalte/wohnung.js).
+  // Auswahl und Preise: Von Claude festgelegt.
+  { id: 'sessel', kategorie: 'wohnung', name: 'Sessel', kosten: 30 },
+  { id: 'sofa', kategorie: 'wohnung', name: 'Sofa', kosten: 60, groesse: [2, 1] },
+  { id: 'buecherregal', kategorie: 'wohnung', name: 'Bücherregal', kosten: 40 },
 
   // Außen (Spielprinzip Einzugsgebiet, 25.11.): nur draußen auf dem Grundstück, nicht in Räumen. Man kann darüber laufen.
   // groesse: [Breite, Länge] in Kästchen (lässt sich drehen). Preise sind PLATZHALTER von Claude.

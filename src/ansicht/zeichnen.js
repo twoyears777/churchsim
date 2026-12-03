@@ -12,7 +12,7 @@ export const FARBEN = {
   asphalt: '#5d6064', markierung: '#e9e6dc', gehweg: '#c9c5ba', gehwegFuge: 'rgba(0,0,0,0.10)',
   zaun: '#f4efe2', zaunPfosten: '#8b7b62', baum: '#4f8a3a', baumHell: '#6aa64f', schatten: 'rgba(0,0,0,0.18)',
   raster: 'rgba(30,70,10,0.10)', stuhlSitz: '#9a6b3f', stuhlLehne: '#6e4a2a', theke: '#8a5a32', thekeHell: '#b98451', tisch: '#8a5a32', tischHell: '#c99a6b', klavier: '#3b2a20', maschine: '#45464b', maschineKaffee: '#7a4a24', automat: '#2f5d8a', automatGlas: '#cfe3f2', automatFlasche: ['#d9483b', '#3f9b4f', '#f0b429'], besucher: '#5b8a72', jugend: '#2fae3c', veranstaltung: '#5a5470', konflikt: 'rgba(200,40,30,0.75)', boden: '#efe8d8', buehne: '#c9a06a', buehneFuge: 'rgba(110,75,40,0.28)',   // Bühne (27.11., von Lukas freigegeben: helles Holz)
-  wand: '#3a3935', tuer: '#a8794a', tuerHell: '#d2a878', glas: '#a9d3ea', glasHell: '#dff0f9', garderobe: '#6b4f36', jacke1: '#8a3b3b', jacke2: '#3b5f8a', infotisch: '#7c6a54', infoBlatt: '#f4f0e4', wcWand: '#9fb3bd', wcSchuessel: '#f7f9fa', wcDeckel: '#c9d6dc', becken: '#e9eef0', hahn: '#8c979c', regal: '#7a5432', regalBrett: '#a37548', kiste1: '#d9b26f', kiste2: '#c8d3d9', tischplatte: '#9c6b3f', tischKante: '#6f4a2a', papier: '#f6f2e8', bildschirm: '#3d4a5c', bildschirmHell: '#8fb3d9',   // Fenster, Garderobe, Infotisch: PLATZHALTER
+  wand: '#3a3935', tuer: '#a8794a', tuerHell: '#d2a878', glas: '#a9d3ea', glasHell: '#dff0f9', garderobe: '#6b4f36', jacke1: '#8a3b3b', jacke2: '#3b5f8a', infotisch: '#7c6a54', infoBlatt: '#f4f0e4', wcWand: '#9fb3bd', wcSchuessel: '#f7f9fa', wcDeckel: '#c9d6dc', becken: '#e9eef0', hahn: '#8c979c', regal: '#7a5432', regalBrett: '#a37548', kiste1: '#d9b26f', kiste2: '#c8d3d9', tischplatte: '#9c6b3f', tischKante: '#6f4a2a', papier: '#f6f2e8', bildschirm: '#3d4a5c', bildschirmHell: '#8fb3d9', polster: '#8a4f4a', polsterHell: '#b0706a', buchA: '#7d3b3b', buchB: '#3b5f7d', buchC: '#c9a24a',   // Fenster, Garderobe, Infotisch: PLATZHALTER
   // Stuhlstufen 1–4 (Sitz, Lehne) und Ausstattung des Gottesdienstraums – Platzhalter
   stuhlStufen: [['#9a6b3f', '#6e4a2a'], ['#b5473f', '#7d2c26'], ['#3f6fb5', '#284a7d'], ['#c99a2e', '#8a6516']],
   kanzel: '#6b4a2c', kanzelHell: '#a07445', altar: '#efeae0', altarTuch: '#7b3b8c', vase: '#6d7fa3',
@@ -136,6 +136,9 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
     else if (m.art === 'waschbecken') waschbecken(ctx, px, py, k);
     else if (m.art === 'regal') regal(ctx, px, py, k);
     else if (m.art === 'schreibtisch') schreibtisch(ctx, px, py, k);
+    else if (m.art === 'sessel') sessel(ctx, px, py, k);
+    else if (m.art === 'sofa') sofa(ctx, px, py, k, m);
+    else if (m.art === 'buecherregal') buecherregal(ctx, px, py, k);
     else if (m.art === 'kanzel') kanzel(ctx, px, py, k);
     else if (m.art === 'altar') altar(ctx, px, py, k);
     else if (m.art === 'blumen') blumen(ctx, px, py, k);
@@ -623,6 +626,25 @@ function schreibtisch(ctx, px, py, k) {
   ctx.fillStyle = FARBEN.papier; ctx.fillRect(px + k * 0.6, py + k * 0.3, k * 0.22, k * 0.28); ctx.fillRect(px + k * 0.24, py + k * 0.6, k * 0.3, k * 0.12);
 }
 
+// Pastoren-Wohnung (0.1.28) – ENTWURF-Aussehen von Claude (nur in der alten Zeichnung ohne Grafik-Engine und als Bildchen)
+function sessel(ctx, px, py, k) {
+  ctx.fillStyle = FARBEN.polster; ctx.fillRect(px + k * 0.12, py + k * 0.12, k * 0.76, k * 0.76);
+  ctx.fillStyle = FARBEN.polsterHell; ctx.fillRect(px + k * 0.26, py + k * 0.3, k * 0.48, k * 0.5);
+}
+function sofa(ctx, px, py, k, m = null) {
+  const f = m && m.felder && m.felder.length > 1 ? m.felder : null;
+  const x0 = f ? Math.min(...f.map(c => c.x)) : 0, y0 = f ? Math.min(...f.map(c => c.y)) : 0;
+  const b = f ? (Math.max(...f.map(c => c.x)) - x0 + 1) : 2, h = f ? (Math.max(...f.map(c => c.y)) - y0 + 1) : 1;
+  const sx = f ? px + (x0 - m.x) * k : px, sy = f ? py + (y0 - m.y) * k : py, w = m ? b * k : k, hh = m ? h * k : k * 0.5;
+  ctx.fillStyle = FARBEN.polster; ctx.fillRect(sx + k * 0.08, sy + k * 0.1, w - k * 0.16, hh - k * 0.2);
+  ctx.fillStyle = FARBEN.polsterHell; ctx.fillRect(sx + k * 0.2, sy + k * 0.3, w - k * 0.4, hh - k * 0.45);
+}
+function buecherregal(ctx, px, py, k) {
+  ctx.fillStyle = FARBEN.regal; ctx.fillRect(px + k * 0.08, py + k * 0.1, k * 0.84, k * 0.8);
+  const farben = [FARBEN.buchA, FARBEN.buchB, FARBEN.buchC];
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) { ctx.fillStyle = farben[(i + r) % 3]; ctx.fillRect(px + k * (0.14 + i * 0.145), py + k * (0.16 + r * 0.38), k * 0.11, k * 0.3); }
+}
+
 function theke(ctx, px, py, k) {
   ctx.fillStyle = FARBEN.theke; ctx.fillRect(px, py, k, k);
   ctx.fillStyle = FARBEN.thekeHell; ctx.fillRect(px, py + k * 0.15, k, k * 0.35);
@@ -780,7 +802,7 @@ const AUSSENDEKO = {
 export function symbolZeichnen(ctx, id, g) {
   ctx.clearRect(0, 0, g, g);
   const k = g * 0.72, p = (g - k) / 2;
-  const moebel = { stuhl: () => stuhl(ctx, p, p, k, 2), theke, tisch, garderobe, infotisch, wc, waschbecken, regal, schreibtisch, kanzel, altar, blumen, gruenpflanze, gitarre, ...INSTRUMENT_BILD,
+  const moebel = { stuhl: () => stuhl(ctx, p, p, k, 2), theke, tisch, garderobe, infotisch, wc, waschbecken, regal, schreibtisch, sessel, sofa: (c, x, y, kk) => sofa(c, x, y + kk * 0.25, kk), buecherregal, kanzel, altar, blumen, gruenpflanze, gitarre, ...INSTRUMENT_BILD,
     kaffeemaschine: () => kaffeemaschine(ctx, p, p, k, 0.7), sandwichmaker: () => sandwichmaker(ctx, p, p, k, 0.7), strasse };
   if (AUTOMAT_BILD[id]) return AUTOMAT_BILD[id](ctx, p, p, k, 0.8);
   if (id === 'parkplatz') { const kk = g * 0.44; parkplatz(ctx, (g - 2 * kk) / 2, (g - kk) / 2, kk, false); return; }

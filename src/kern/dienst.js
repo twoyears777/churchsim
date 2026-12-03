@@ -74,22 +74,50 @@ const mitarbeiter = z => z.personen.filter(p => { const d = daten(p); return d &
 const istHA = p => { const d = daten(p); return !!d && d.art === 'hauptamt'; };
 const darf = (s, p) => { const d = daten(p); return !!d && (s.wer === 'alle' ? d.art === 'ehrenamt' || d.art === 'hauptamt' : d.art === s.wer) && leitetErlaubt(d, s); };
 // Jugendpastor (27.11.): wer eine Liste `leitet` hat, darf die Stelle „Leitung“ nur bei diesen Veranstaltungen übernehmen
-const leitetErlaubt = (d, s) => !(s.code === 'leitungHA' && s.veranstaltung && Array.isArray(d.leitet) && !d.leitet.includes(s.veranstaltung));
+// 0.1.28 (Prüfbericht 2.3): gilt auch für die gemeinsame Stelle „Leitung“ (z. B. Spielenachmittag), wenn ein Hauptamtlicher sie nimmt
+const leitetErlaubt = (d, s) => !((s.code === 'leitungHA' || (s.code === 'leitung' && d.art === 'hauptamt')) && s.veranstaltung && Array.isArray(d.leitet) && !d.leitet.includes(s.veranstaltung));
 export const darfLeiten = (p, veranstaltung) => { const d = daten(p); return !!d && d.art === 'hauptamt' && (!Array.isArray(d.leitet) || d.leitet.includes(veranstaltung)); };
 // Anwesenheit (Jugendpastor, 27.11.): nur von … bis … Uhr in der Gemeinde (ohne Angabe: immer)
-const STUNDE = 60;
-export function anwesend(p, t) {
+const STUNDE = 60, TAG = 24 * STUNDE;
+function anwesendUhr(p, t) {
   const a = (daten(p) || {}).anwesend;
   if (!a) return true;
-  const h = ((t % (24 * STUNDE)) + 24 * STUNDE) % (24 * STUNDE) / STUNDE;
+  const h = ((t % TAG) + TAG) % TAG / STUNDE;
   return h >= a.von - EPS && h < a.bis - EPS;
 }
+// Pastoren-Wohnung (Lukas, Update-Auftrag 0.1.28): Gibt es eine fertige Wohnung, wohnen Pastor und Frau auf dem Gelände.
+export function wohnungVon(z, raeume) { return raeume ? raeume.liste.find(r => fertig(r, 'wohnung')) || null : null; }
+// Wer wohnt in der Pastoren-Wohnung? Pastor Harder (heimgehen) und die Frau des Pastors (alte Spielstände: an `start` erkennbar)
+export const wohntInWohnung = p => { const d = daten(p) || {}; return !!d.heimgehen || !!(d.start && d.name === 'Frau des Pastors'); };
+// Pastor Harder ohne Wohnung (Lukas, 0.1.28): kommt 1 Stunde vor seiner ersten Schicht des Tages und geht 1 Stunde nach
+// der letzten heim (Stunden: DIENST.heimgehen). An Tagen ohne Schicht (und ohne Fest) bleibt er daheim.
+// → Liste der Zeitfenster [{ von, bis }] in absoluten Minuten für den Tag von t und den nächsten Tag
+function heimFenster(z, raeume, p, t) {
+  const H = DIENST.heimgehen, tag0 = Math.floor(t / TAG), w = zeitpunkt(t).woche, aus = [];
+  const zeiten = [...festeVon(z, raeume, p, w).map(f => ({ von: f.von, bis: f.bis }))];
+  for (const x of termineVon(z, raeume, p)) for (const woche of [w - 1, w, w + 1]) zeiten.push({ von: woche * WOCHE_MIN + x.t.von, bis: woche * WOCHE_MIN + x.t.bis });
+  for (const tag of [tag0 - 1, tag0, tag0 + 1]) {
+    const heute = zeiten.filter(x => Math.floor(x.von / TAG) === tag);
+    if (heute.length) aus.push({ von: Math.min(...heute.map(x => x.von)) - H.vorher * STUNDE, bis: Math.max(...heute.map(x => x.bis)) + H.nachher * STUNDE });
+  }
+  return aus;
+}
+// Ist p gerade in der Gemeinde (auf dem Gelände)? raeume darf fehlen (dann zählt nur die Uhrzeit).
+export function anwesend(p, t, z = null, raeume = null) {
+  if (!anwesendUhr(p, t)) return false;
+  if (!(daten(p) || {}).heimgehen || !z || !raeume || !schichtbetrieb(z)) return true;
+  if (wohnungVon(z, raeume)) return true;
+  return heimFenster(z, raeume, p, t).some(f => t >= f.von - EPS && t < f.bis - EPS);
+}
 // Nächster Wechsel der Anwesenheit nach t (absolute Minuten) oder null
-function anwesendWechsel(p, t) {
-  const a = (daten(p) || {}).anwesend;
-  if (!a) return null;
-  const tag = Math.floor(t / (24 * STUNDE)) * 24 * STUNDE;
-  return [0, 1].flatMap(d => [a.von, a.bis].map(h => tag + d * 24 * STUNDE + h * STUNDE)).filter(x => x > t + EPS).sort((x, y) => x - y)[0];
+function anwesendWechsel(z, raeume, p, t) {
+  const a = (daten(p) || {}).anwesend, aus = [];
+  if (a) {
+    const tag = Math.floor(t / TAG) * TAG;
+    aus.push(...[0, 1].flatMap(d => [a.von, a.bis].map(h => tag + d * TAG + h * STUNDE)));
+  }
+  if ((daten(p) || {}).heimgehen && schichtbetrieb(z) && !wohnungVon(z, raeume)) for (const f of heimFenster(z, raeume, p, t)) aus.push(f.von, f.bis);
+  return aus.filter(x => x > t + EPS).sort((x, y) => x - y)[0] ?? null;
 }
 // Schichten pro Woche: aus den Daten der Person (Frau des Pastors 5), sonst DIENST.schichten bzw. DIENST.schichtenHauptamt.
 // Alte Spielstände: die Frau des Pastors wurde dort ohne `schichten` angelegt – sie erkennt man an `start`.
@@ -124,7 +152,7 @@ function veranstaltungStellen(z, r, v, foyerListe) {
   const leitet = v.leitungOder || [].concat(v.leitung || []).includes('ehrenamt');
   if (leitet) {
     const klavier = (v.braucht || []).includes('klavier') ? moebelImRaum(z, r, 'klavier')[0] : null;
-    s.push({ id: 'leitung', code: klavier ? 'chorleitung' : 'leitung', wer: v.leitungOder ? 'alle' : 'ehrenamt', ding: klavier ? 'klavier' : null, ort: klavier ? { x: klavier.x, y: klavier.y } : null, raum: r.nr });
+    s.push({ id: 'leitung', code: klavier ? 'chorleitung' : 'leitung', wer: v.leitungOder ? 'alle' : 'ehrenamt', veranstaltung: v.id, ding: klavier ? 'klavier' : null, ort: klavier ? { x: klavier.x, y: klavier.y } : null, raum: r.nr });
   }
   if (v.haltungJeEhrenamt) for (let i = 0; i < (v.ehrenamtMax || 1); i++) s.push({ id: `mit${i}`, code: 'mitarbeit', wer: 'ehrenamt', ding: null, ort: null, raum: r.nr });
   for (const f of foyerListe) s.push({ id: `foyer${raumKey(f)}`, code: 'begruessung', wer: 'alle', ding: null, ort: null, raum: f.nr });
@@ -276,9 +304,11 @@ export function dienstAufraeumen(z, raeume) {
 // { alle: Ehrenamtliche (ohne Begrüßung im Foyer), musik, ton (Tontechniker, 27.11.), hauptamt: Hauptamtliche mit einer Leitungs-Stelle }
 export function veranstaltungDienst(z, raeume, r, platz) {
   const t = dienstTermine(z, raeume).find(x => x.key === `v:${raumKey(r)}:${platz}`);
-  if (!t) return { alle: [], musik: [], ton: [], hauptamt: [] };
+  if (!t) return { alle: [], musik: [], musikPlaetze: instrumente(z, r).map(() => null), ton: [], hauptamt: [] };
   const besetzt = t.stellen.map(s => ({ s, p: personAuf(z, t, s.id) })).filter(x => x.p);
-  return { alle: besetzt.filter(x => x.s.code !== 'begruessung' && !istHA(x.p)).map(x => x.p), musik: besetzt.filter(x => x.s.code === 'musik').map(x => x.p),
+  // Musiker je Instrument (0.1.28): Stelle musik<i> gehört zum i. Instrument der Reihe
+  const musikPlaetze = instrumente(z, r).map((m, i) => personAuf(z, t, `musik${i}`) || null);
+  return { musikPlaetze, alle: besetzt.filter(x => x.s.code !== 'begruessung' && !istHA(x.p)).map(x => x.p), musik: besetzt.filter(x => x.s.code === 'musik').map(x => x.p),
     ton: besetzt.filter(x => x.s.code === 'ton').map(x => x.p),
     hauptamt: besetzt.filter(x => istHA(x.p) && (x.s.code === 'leitungHA' || x.s.code === 'leitung')).map(x => x.p) };
 }
@@ -438,15 +468,27 @@ function aufbrechen(z, raeume, p, m, t) {
 // Wo wartet ein Hauptamtlicher ohne Schicht? (Lukas, 27.11.: Jugendpastor im Kirchkaffee; gibt es keins oder ist kein
 // Kästchen frei: Startplatz wie Pastor Harder)
 function wartePlatz(z, raeume, p) {
+  const w = wohntInWohnung(p) ? wohnungVon(z, raeume) : null;   // Pastoren-Wohnung (0.1.28): dort wartet er zuerst
+  if (w) { const o = platzImRaum(z, w, null, p); if (o) return o; }
   const typ = (daten(p) || {}).wartet;
   if (typ) for (const r of raeume.liste.filter(r => fertig(r, typ))) { const o = platzImRaum(z, r, null, p); if (o) return o; }
   return startPlatz();
 }
 // Seelsorge (27.11.): Ist ein Hauptamtlicher frei für ein Gespräch? = in der Gemeinde und gerade ohne Schicht
 export function freiFuerGespraech(z, raeume, p, t = z.minuten) {
-  if (p.daheim || !anwesend(p, t)) return false;
+  if (p.daheim || !anwesend(p, t, z, raeume)) return false;
   return !schichtbetrieb(z) || !raeume || !aktiveSchicht(z, raeume, p, t);
 }
+
+// Bleibt p ohne Schicht auf dem Gelände (statt daheim)? Hauptamtliche, solange sie anwesend sind; mit Pastoren-Wohnung
+// auch die Frau des Pastors – außer sie ist gerade als Besucherin zu einem Gottesdienst unterwegs (dann zeigt sie der Ablauf).
+function bleibtDa(z, raeume, p, t) {
+  if (istHA(p)) return anwesend(p, t, z, raeume);
+  return wohntInWohnung(p) && !p.schulung && !!wohnungVon(z, raeume) && !alsGastUnterwegs(z, p, t);
+}
+const alsGastUnterwegs = (z, p, t) => (z.laeufe || []).some(L => (L.gaeste || []).some(g => g.id === p.id && !(g.los > t)));
+// Merkt sich, ob der Warteplatz in der Wohnung war – ändert sich das (Wohnung gebaut/abgerissen), sucht er neu
+const wohnKey = (z, raeume, p) => { const w = wohntInWohnung(p) ? wohnungVon(z, raeume) : null; return w ? Math.min(...w.zellen) : null; };
 
 // ---- Alles bis jetzt Fällige: Ehrenamtliche kommen zu ihrer Schicht oder gehen heim ----
 export function dienstAktualisieren(z, raeume) {
@@ -456,6 +498,8 @@ export function dienstAktualisieren(z, raeume) {
   let geaendert = false;
   for (const p of mitarbeiter(z)) {
     const jetzt = aktiveSchicht(z, raeume, p, t), m = M[p.id] || (M[p.id] = { bew: null }), ha = istHA(p);
+    const wartet = bleibtDa(z, raeume, p, t), wk = wohnKey(z, raeume, p);
+    if (m.ruhe && m.wk !== wk) m.ruhe = null;   // Wohnung gebaut oder abgerissen: neuen Warteplatz suchen
     if (jetzt) {
       if (amPlatz(z, raeume, p, jetzt.s)) { if (ha) m.ruhe = null; continue; }
       if (!p.daheim && kaffeeBeschaeftigt(z, p.id)) continue;   // erst die Schlange fertig bedienen
@@ -471,19 +515,19 @@ export function dienstAktualisieren(z, raeume) {
       m.bew = gehen(z, start, ziel, t); m.hin = null;
       p.x = ziel.x; p.y = ziel.y; p.daheim = false;
       geaendert = true;
-    } else if (ha && anwesend(p, t)) {
+    } else if (wartet) {
       // Hauptamtliche gehen nicht heim (Lukas, 27.11.): nach der Schicht zurück zu ihrem Wartplatz auf dem Gelände
       // (Pastor Harder: Startplatz; Jugendpastor: im Kirchkaffee, sonst Startplatz). Wer daheim war (Jugendpastor
       // morgens), kommt sichtbar vom Tor.
       if (p.daheim) {
         const s = wartePlatz(z, raeume, p);
-        if (daten(p).anwesend) m.bew = gehen(z, TOR(), s, t); else m.bew = null;
-        p.x = s.x; p.y = s.y; p.daheim = false; m.ruhe = true; geaendert = true;
+        m.bew = gehen(z, TOR(), s, t);   // kommt sichtbar vom Tor (Jugendpastor morgens, Pastor Harder vor der Schicht)
+        p.x = s.x; p.y = s.y; p.daheim = false; m.ruhe = true; m.wk = wk; geaendert = true;
       } else if (m.ruhe === undefined || m.ruhe === null) {
         if (kaffeeBeschaeftigt(z, p.id)) continue;
         const s = wartePlatz(z, raeume, p);
         if (p.x !== s.x || p.y !== s.y) { evangelisationVerlassen(z, p); m.bew = gehen(z, { x: p.x, y: p.y }, s, t); p.x = s.x; p.y = s.y; geaendert = true; }
-        m.ruhe = true;
+        m.ruhe = true; m.wk = wk;
       }
     } else if (!p.daheim) {
       if (kaffeeBeschaeftigt(z, p.id)) continue;   // Schlange fertig bedienen bzw. Einkauf zu Ende bringen
@@ -492,7 +536,7 @@ export function dienstAktualisieren(z, raeume) {
       p.x = WEG; p.y = WEG; p.daheim = true; m.ruhe = null;   // Jugendpastor nach 23 Uhr: daheim
       geaendert = true;
     }
-    if ((p.daheim || ha) && !jetzt && aufbrechen(z, raeume, p, m, t)) geaendert = true;
+    if ((p.daheim || ha || wartet) && !jetzt && aufbrechen(z, raeume, p, m, t)) geaendert = true;
   }
   for (const id of Object.keys(M)) if (!z.personen.some(p => p.id === id)) delete M[id];
   return geaendert;
@@ -503,7 +547,7 @@ export function dienstSchritt(z, raeume) {
   const t = z.minuten, w = zeitpunkt(t).woche, zeiten = [];
   const benutzt = new Set(Object.values(z.dienst.plan).flatMap(o => Object.values(o)));
   const feste = mitarbeiter(z).filter(istHA).flatMap(p => festeVon(z, raeume, p, w));
-  const wechsel = mitarbeiter(z).filter(istHA).map(p => anwesendWechsel(p, t)).filter(x => x !== null && x !== undefined);
+  const wechsel = mitarbeiter(z).filter(istHA).map(p => anwesendWechsel(z, raeume, p, t)).filter(x => x !== null && x !== undefined);
   if (!benutzt.size && !feste.length && !wechsel.length && ehrenamtliche(z).every(p => p.daheim) && mitarbeiter(z).filter(istHA).every(p => { const m = z.dienst.ma[p.id]; return m && m.ruhe; })) return null;
   zeiten.push(...wechsel);   // Jugendpastor: kommt um 7 Uhr, geht um 23 Uhr heim
   for (const x of dienstTermine(z, raeume)) {
@@ -518,7 +562,10 @@ export function dienstSchritt(z, raeume) {
     else if ((p.daheim || istHA(p)) && !(m && m.hin)) { const n = naechsteSchicht(z, raeume, p, t); if (n && n.von - VORAUS > t + EPS) zeiten.push(n.von - VORAUS); }
   }
   // Wer ohne Schicht noch da ist (z. B. Schlange bedient), wird beim nächsten Schritt heimgeschickt (Hauptamtliche: zum Startplatz)
-  if (mitarbeiter(z).some(p => !aktiveSchicht(z, raeume, p, t) && !kaffeeBeschaeftigt(z, p.id) && (istHA(p) && anwesend(p, t) ? !(z.dienst.ma[p.id] && z.dienst.ma[p.id].ruhe) : !p.daheim))) zeiten.push(t + 1);
+  // Pastoren-Wohnung (0.1.28): ebenso, wer in die Wohnung (oder aus ihr heraus) muss
+  if (mitarbeiter(z).some(p => { if (aktiveSchicht(z, raeume, p, t) || kaffeeBeschaeftigt(z, p.id)) return false;
+    const m = z.dienst.ma[p.id];
+    return bleibtDa(z, raeume, p, t) ? !(m && m.ruhe && m.wk === wohnKey(z, raeume, p)) || p.daheim : !p.daheim; })) zeiten.push(t + 1);
   const n = Math.min(...zeiten);
   return Number.isFinite(n) ? { zeit: n, tun: (zz, rr) => dienstAktualisieren(zz, rr) } : null;
 }

@@ -569,6 +569,9 @@ export const TEXTE = {
     schliessen: 'Schließen',
     weiter: 'Weiter',
     keinGeld: 'Nicht genug Geld.',
+    // Pastoren-Wohnung (0.1.28): Boni der Einrichtung im Gespräch. ENTWURF von Claude
+    wohnung: boni => `Gespräch in der Pastoren-Wohnung: ${boni}`,
+    wohnungBonus: { chance: n => `Rat +${n} % Erfolg`, haltungGut: n => `+${n} Haltung bei gutem Rat`, erfahrung: n => `+${n} Erfahrung` },
     folgen: {
       haltung: n => `Haltung ${n > 0 ? '+' : '−'}${Math.abs(n)}`,
       bekanntheit: n => `Bekanntheit ${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString('de-DE')}`,
@@ -803,7 +806,7 @@ export const TEXTE = {
   // Spicker rechts im Bau-Modus: Mindestgröße je Raum. ENTWURF von Claude (27.11.) – Lukas formuliert selbst
   raumSpicker: { titel: 'Mindestgröße', groesse: (b, h) => `${b} × ${h}` },
   bauleiste: {
-    kategorien: { bauen: 'Bauen', gottesdienst: 'Gottesdienst', kirchkaffee: 'Kirchkaffee', gemeindesaal: 'Gemeindesaal', foyer: 'Foyer', toiletten: 'Toiletten', lager: 'Lager', buero: 'Büro', deko: 'Deko', aussen: 'Außen' },   // „Foyer“, „Toiletten“, „Büro“: ENTWURF
+    kategorien: { bauen: 'Bauen', gottesdienst: 'Gottesdienst', kirchkaffee: 'Kirchkaffee', gemeindesaal: 'Gemeindesaal', foyer: 'Foyer', toiletten: 'Toiletten', lager: 'Lager', buero: 'Büro', wohnung: 'Wohnung', deko: 'Deko', aussen: 'Außen' },   // „Wohnung“: ENTWURF 0.1.28   // „Foyer“, „Toiletten“, „Büro“: ENTWURF
     werkzeuge: { wand: 'Wand', tuer: 'Tür', fenster: 'Fenster', abriss: 'Abriss', bushaltestelle: 'Bushaltestelle', buehne: 'Bühne' },   // „Bühne“: 27.11., von Lukas freigegeben   // „Fenster“: ENTWURF
     jeStueck: preis => `${preis} je Stück`,   // Preis der Wand (ENTWURF von Claude, 25.11.)
     abBekanntheit: n => `ab Bekanntheit ${n}`,

@@ -85,5 +85,18 @@ export const RAUMTYPEN = [
     kosten: null,
     moebel: [],
     erweiterungen: []
+  },
+  {
+    // Pastoren-Wohnung (Lukas, Update-Auftrag 0.1.28): Pastor Harder und seine Frau wohnen auf dem Gelände. Er ist dann immer da
+    // und kann jederzeit Seelsorge machen; außerhalb der Schichten halten sich beide hier auf. Einrichtung bringt Boni (wohnung.js).
+    // Mindestgröße, Farbe und braucht Tür: Von Claude festgelegt.
+    id: 'wohnung',
+    name: 'Pastoren-Wohnung',
+    minGroesse: [3, 4],
+    farbe: '#e3b8a8',
+    einsatz: [],                    // niemand wird hierher gezogen – Pastor und Frau gehen von selbst hin
+    kosten: null,
+    moebel: [],
+    erweiterungen: []
   }
 ];

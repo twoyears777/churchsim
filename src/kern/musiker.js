@@ -33,7 +33,12 @@ function belegung(z, g, art, leitung) {
     const d = leitung && daten(leitung), klavier = moebelImRaum(z, g.raum, 'klavier')[0];
     return d && d.art === 'ehrenamt' && klavier ? [{ p: leitung, instrument: klavier }] : [];
   }
-  // Lobpreisteam: g.spieler ist schon nach Musik-Level sortiert (höchstes zuerst)
+  // Dienstplan (0.1.28): jeder geht an das Instrument, an dem er eingeteilt ist (g.plaetze[i] = Musiker am i. Instrument)
+  if (g.plaetze) {
+    const reihe = MOEBEL.filter(m => m.wirkung && m.wirkung.musik).flatMap(m => moebelImRaum(z, g.raum, m.id).slice(0, m.max || Infinity));
+    return g.plaetze.map((p, i) => p && reihe[i] ? { p, instrument: reihe[i] } : null).filter(Boolean);
+  }
+  // Ohne Dienstplan: g.spieler ist schon nach Musik-Level sortiert (höchstes zuerst)
   const instrumente = REIHENFOLGE.flatMap(id => moebelImRaum(z, g.raum, id));
   return g.spieler.slice(0, instrumente.length).map((p, i) => ({ p, instrument: instrumente[i] }));
 }

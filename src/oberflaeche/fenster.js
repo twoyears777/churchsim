@@ -837,9 +837,11 @@ function seelsorgeFenster(f) {
     const teile = [k.beste && T.beste, k.einschaetzung && T.einschaetzung[k.einschaetzung], k.prozent !== null && T.prozent(k.prozent)].filter(Boolean);
     return teile.length ? `<em class="urteil ${k.einschaetzung || (k.beste ? 'gut' : '')}">${teile.join(' · ')}</em>` : '';
   };
+  // Pastoren-Wohnung (0.1.28): welche Einrichtung beim Gespräch hilft
+  const W = a.wohnung, wohnungZeile = W ? `<p class="hinweis">${esc(T.wohnung([W.chance && T.wohnungBonus.chance(W.chance), W.haltungGut && T.wohnungBonus.haltungGut(W.haltungGut), W.erfahrung && T.wohnungBonus.erfahrung(W.erfahrung)].filter(Boolean).join(' · ')))}</p>` : '';
   let inhalt;
   if (a.phase === 'frage' && !f.angenommen) {
-    inhalt = `<p class="unter staerker">${T.anfrage(esc(a.voll), esc(a.seelsorger ? a.seelsorger.name : ''))}</p>${wer}<p>${sit.anfrage(name)}</p>
+    inhalt = `<p class="unter staerker">${T.anfrage(esc(a.voll), esc(a.seelsorger ? a.seelsorger.name : ''))}</p>${wer}<p>${sit.anfrage(name)}</p>${wohnungZeile}
       <div class="zeile"><button data-ablehnen>${T.ablehnen}</button><button class="haupt" data-annehmen>${T.annehmen}</button></div>`;
   } else if (a.phase === 'frage') {
     inhalt = `${wer}<p>${sit.anfrage(name)}</p><div class="typen">${sit.raete.map((r, i) => {

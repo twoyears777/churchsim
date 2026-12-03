@@ -133,7 +133,12 @@ console.log('Jugendpastor-Anwesenheit-Tests bestanden.');
   z.seelsorge.anfrage = { id: b.id, situation: 'nachbar', phase: 'frage', ergebnis: null };
   assert.equal(anfrageInfo(z).seelsorger.name, 'Pastor Harder');
   z.seelsorge.anfrage = null;
-  // Beide frei: Zufall entscheidet (erster Wurf < 0,5 → Pastor Harder, sonst Jimmy)
+  // Beide frei: Zufall entscheidet (erster Wurf < 0,5 → Pastor Harder, sonst Jimmy).
+  // Seit 0.1.28 geht Pastor Harder ohne Schicht heim – mit Pastoren-Wohnung ist er immer da.
+  wandRechteck(z, G.x + 2, G.y + 10, G.x + 8, G.y + 16); tuerUmschalten(z, G.x + 2, G.y + 13);
+  typZuweisen(z, aus().liste[aus().gruppe[G.x + 4 + (G.y + 12) * z.w]], 'wohnung');
+  bis(z, aus, z.minuten + 30);
+  assert.ok(!pastor.daheim, 'mit Wohnung da');
   const S = z.seelsorge, frage = wurf => {
     S.gang = null; S.anfrage = null; S.wartet = null; S.pruefungen = [z.minuten]; S.tag = Math.floor(z.minuten / TAG_MIN);
     if (z.ort) z.ort.leute = [];   // Würfe: Anfrage ja, Person, Situation, dann wer gefragt wird

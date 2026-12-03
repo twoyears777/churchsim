@@ -14,5 +14,8 @@ export const DIENST = {
   // Gezählt wird er für die Veranstaltung schon vorher, sobald er im Dienstplan steht.
   vorlauf: 0,
   // Gottesdienstbesuch ohne Schicht (Lukas, 27.11.): nur sonntagvormittags, egal welcher Gottesdienst im Gottesdienstraum
-  besuch: { chance: 0.9, tag: 6, slot: 'vormittag' }
+  besuch: { chance: 0.9, tag: 6, slot: 'vormittag' },
+  // Pastor Harder ohne Pastoren-Wohnung (Lukas, Update-Auftrag 0.1.28): kommt so viele Stunden vor seiner ersten Schicht
+  // des Tages und geht so viele nach der letzten heim. Mit Wohnung bleibt er immer auf dem Gelände (siehe inhalte/wohnung.js).
+  heimgehen: { vorher: 1, nachher: 1 }
 };

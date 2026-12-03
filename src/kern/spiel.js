@@ -67,7 +67,8 @@ import { ortAnlegen, passantenPositionen, ortMeldung, mensch, neugierChance, neu
 import { gelaende, aushaenge, aushangGilt, aushangSetzen } from './gelaende.js';
 import { GELAENDE, SCHAUKASTEN } from '../inhalte/gelaende.js';
 import { zieleAnlegen, zieleInfo, zielMeldung } from './ziele.js';
-import { seelsorgeAnlegen, anfrageOffen, anfrageInfo, ablehnen as seelsorgeAblehnen, raten as seelsorgeRaten,
+import { wohnungBoni } from './wohnung.js';
+import { seelsorgeAnlegen, anfrageOffen, anfrageInfo, anfrageSeelsorger, ablehnen as seelsorgeAblehnen, raten as seelsorgeRaten,
   schliessen as seelsorgeZu, seelsorgePositionen, seelsorgeUnterwegs } from './seelsorge.js';
 import { STAMMGAST_AB_BESUCHEN, PLAKAT, NEUGIER } from '../inhalte/ort.js';
 import { BEKANNTHEIT } from '../inhalte/besucher.js';
@@ -219,8 +220,8 @@ function neuesteMeldung(z) {
 }
 
 // Offene Seelsorge-Anfrage, dazu der Status der fragenden Person (Passant, Stammgast …)
-function seelsorgeLage(z) {
-  const a = anfrageInfo(z), p = a && mensch(z, a.id);
+function seelsorgeLage(z, raeume) {
+  const a = anfrageInfo(z, wohnungBoni(z, raeume, anfrageSeelsorger(z))), p = a && mensch(z, a.id);
   return a && p ? { ...a, status: statusVon(z, p) } : a;
 }
 
@@ -307,7 +308,9 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     // Pop-up „Jugendpastor ist da“ (27.11.) geschlossen: die Zeit läuft weiter
     jugendpastorWeiter() { return jugendpastorSchliessen(z); },
     tempoSetzen(t) { if (TEMPI.includes(t)) z.tempo = t; },
-    bauModus(an) { bauModus = !!an; },
+    // Entscheidung 0.1.28 (Prüfbericht 2.2, von Claude festgelegt): Beim Verlassen des Bau-Modus wird „Rückgängig“ geleert –
+    // sonst bekäme man nach Wochen per Rückgängig den vollen Preis zurück und könnte die Abriss-Regel umgehen.
+    bauModus(an) { if (bauModus && !an) verlauf.length = 0; bauModus = !!an; },
     zuruecksetzen() { z = neuesSpiel(zufall); raeume = raeumeAuswerten(z); verlauf.length = 0; wegSpeicher.clear(); },
 
     // Bauen: Wand-Rechteck (rückt an bestehende Wände heran) → 'ok' | 'konflikt' (Möbel im Weg) | 'geld' (Baukosten nicht bezahlbar)
@@ -557,7 +560,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     multiplikatorKaufen(personId) { return multiplikatorKaufen(z, personId); },
     // Seelsorge-Fenster → 'ok' | 'keine' | 'geld'
     seelsorgeAblehnen() { return seelsorgeAblehnen(z); },
-    seelsorgeRat(nr) { return seelsorgeRaten(z, nr, zufall); },
+    seelsorgeRat(nr) { return seelsorgeRaten(z, nr, zufall, wohnungBoni(z, raeume, anfrageSeelsorger(z))); },
     seelsorgeSchliessen() { return seelsorgeZu(z); },
     // Test-Werkzeug: beliebig viel Geld aufs Konto (ganze Euro, > 0). Zählt nicht in Finanzen/Prognose. → 'ok' | 'betrag'
     testGeld(betrag) {
@@ -647,7 +650,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
         schichtbetrieb: !!z.schichtbetrieb,   // 27.11.: Ehrenamtliche über den Dienstplan (Menü „Mitarbeiter“)
         status: spielStatus(z, raeume),
         beschaeftigt: z.laeufe.some(L => L.phase !== 'ende') || anfrageOffen(z) || z.kaffee.kunden.length > 0,
-        seelsorge: seelsorgeLage(z),   // offene Seelsorge-Anfrage mit Status der Person (sonst null)
+        seelsorge: seelsorgeLage(z, raeume),   // offene Seelsorge-Anfrage mit Status der Person (sonst null)
         festAnfrage: z.feste ? z.feste.anfrage : null,   // Fest-Menü steht an (Schlüssel des Fests; Zeit steht, bis beantwortet)
         zeitung: zeitungOffen(z),   // Zeitungsartikel vor dem ersten Gottesdienst ist offen (Zeit steht, bis weitergeklickt)
         wochenbericht: wochenberichtOffen(z),   // Wochenzusammenfassung ist offen (Zeit steht, bis sie geschlossen wird)
