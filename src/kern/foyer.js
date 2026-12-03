@@ -4,9 +4,9 @@
 import { FOYER } from '../inhalte/bau.js';
 import { MOEBEL } from '../inhalte/moebel.js';
 import { idx } from './karte.js';
-import { moebelImRaum, hindernisBei } from './moebel.js';
+import { moebelImRaum } from './moebel.js';
 import { eingesetztIn, daten } from './personen.js';
-import { weg } from './wege.js';
+import { weg, figurenHindernis } from './wege.js';
 
 // Was ein fertiges Foyer bringt → { haltung, begruessung (ja/nein), teile: [{ id, name, anzahl, haltung }] }
 // dienst: im Schichtbetrieb (27.11.) die Foyers (Raum-Nummern), für die laut Dienstplan jemand begrüßt; sonst null = wer dort steht
@@ -32,7 +32,7 @@ export function foyers(z, raeume, dienst = null) {
 // Der Weg ist derselbe kürzeste Weg um Wände und Möbel herum, den die Figuren gehen.
 export function foyerBonus(z, raeume, start, ziel, liste = foyers(z, raeume)) {
   if (!liste.length || !start || !ziel) return 0;
-  const blockiert = (x, y) => hindernisBei(z, x, y) || z.personen.some(p => p.x === x && p.y === y);
+  const blockiert = figurenHindernis(z);
   const pfad = weg(z, start, ziel, blockiert);
   if (!pfad) return 0;
   const durch = new Set(pfad.map(p => raeume.gruppe[idx(z, p.x, p.y)]));

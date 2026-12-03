@@ -8,8 +8,7 @@ import { kannBezahlen, buchen } from './finanzen.js';
 import { zufriedenheitAendern, bekanntheitAendern, kommChance } from './besucher.js';
 import { mensch } from './ort.js';
 import { LAUFTEMPO } from '../inhalte/zeit.js';
-import { hindernisBei } from './moebel.js';
-import { weg, glaetten } from './wege.js';
+import { weg, glaetten, figurenHindernis } from './wege.js';
 import { strasse, punktAufWeg, strecke } from './bewegung.js';
 import { gangOrt } from './toiletten.js';
 import { automatGangSeelsorge, nachherBesuch } from './automaten.js';
@@ -43,7 +42,7 @@ export function schub(anzahl) {
 // Weg vom Tor bis neben den Pastor (null, wenn er nicht erreichbar ist)
 function wegZumPastor(z, zufall, pastor = seelsorgerVon(z)) {
   if (!pastor) return null;
-  const blockiert = (x, y) => hindernisBei(z, x, y) || z.personen.some(p => p.x === x && p.y === y);
+  const blockiert = figurenHindernis(z);
   const start = strasse(Math.floor(zufall() * 4));
   const roh = weg(z, start, { x: pastor.x, y: pastor.y }, blockiert);
   if (!roh || roh.length < 3) return null;

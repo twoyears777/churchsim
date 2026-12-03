@@ -12,8 +12,8 @@
 // Ein Gang: { art, von, kabine, warte (Platz davor), nach, hinAb, anWarte, drinAb, drinBis, zurueckBis, lHin, lZurueck }.
 import { TOILETTE } from '../inhalte/toiletten.js';
 import { LAUFTEMPO, ABSTAND, ANKUNFT_SPIELRAUM } from '../inhalte/zeit.js';
-import { moebelImRaum, hindernisBei } from './moebel.js';
-import { weg, glaetten, wiesenKarte } from './wege.js';
+import { moebelImRaum } from './moebel.js';
+import { weg, glaetten, wiesenKarte, figurenHindernis } from './wege.js';
 import { zufriedenheitAendern } from './besucher.js';
 
 const EPS = 1e-6;
@@ -72,7 +72,7 @@ function zeitBis(g, ab, schwelle) {
 
 // Weglänge in Kästchen (wie die Figuren laufen) und das Kästchen direkt vor dem Ziel
 export function wegInfo(z, von, nach, wiese) {
-  const blockiert = (x, y) => hindernisBei(z, x, y) || z.personen.some(p => p.x === x && p.y === y);
+  const blockiert = figurenHindernis(z);
   const roh = weg(z, von, nach, blockiert, wiese);
   if (!roh) return null;
   const pfad = glaetten(z, roh, blockiert, wiese);

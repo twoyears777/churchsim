@@ -13,6 +13,7 @@ Schwerpunkt: Stabilität, Leistung, Sicherheit (Lukas, 03.12.2026: „ausführli
 
 - **Jahreslauf-Test** (`tests/jahreslauf.test.mjs`): spielt ein ganzes Spieljahr im echten Betrieb mit Ausbau, Forschung und Speichern/Laden; prüft jede Abfrage auf kaputte Zahlen. Ergebnis: 52 Wochen ohne Fehler (Ostern ersetzt den Gottesdienst – richtig so).
 - **Leistung:** Möbel-Verzeichnis ohne Textschlüssel, Wegsuche ohne Speicher-Müll, Dauer-Merkzettel für Wege/Wiesen-Karte/Parkplätze (`dauerhaftGemerkt` in `durchgang.js`), Zeichnen fragt pro Bild nur noch `uhr()` statt `lage()` ab. Jahreslauf 107 s → 41 s bei identischem Ergebnis, `lage()` 2,0 → 1,1 ms.
+- **Große Gemeinde (250 Menschen) geprüft:** läuft flüssig (0,6 ms je Bild). Wegsuche nutzt jetzt eine fertige Hindernis-Karte (`figurenHindernis` in `wege.js`) statt bei jedem Kästchen alle Personen durchzugehen – Ergebnis identisch. Bleibt: ein kurzer Ruckler (ca. 0,2 s) beim Auslosen der Gäste und zum Beginn, weil jeder Gast seinen Weg berechnet; schneller ginge es nur mit leicht anderen Laufwegen – von Claude festgelegt: so gelassen.
 - **Sicherheit:** geladene Spielstände werden gesäubert und geprüft (`src/kern/sicherheit.js`, Test `tests/sicherheit.test.mjs`): kein HTML-Code in Namen, keine gefährlichen Schlüssel, keine riesigen Karten, keine kaputten Zahlen.
 
 ## Offene Entscheidungen für Lukas

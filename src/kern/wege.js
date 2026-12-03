@@ -2,7 +2,7 @@
 // Jedes Kästchen hat einen „Preis“: Weg kostet 1, Wiese sehr viel (WEGFINDUNG.wiese). So laufen Figuren über Wege,
 // wann immer es möglich ist, und über so wenig Wiese wie nötig; bei gleich viel Wiese nehmen sie den kürzesten Weg.
 import { WAND, FENSTER, TUER, idx, aufGrundstueck, erkenneRaeume } from './karte.js';
-import { felder } from './moebel.js';
+import { felder, hindernisBei } from './moebel.js';
 import { GRUNDSTUECK, GEHWEGE } from '../inhalte/umgebung.js';
 import { WEGFINDUNG } from '../inhalte/gelaende.js';
 import { dauerhaftGemerkt } from './durchgang.js';
@@ -18,6 +18,26 @@ function wiesenKarteRechnen(z) {
   for (const g of GEHWEGE) for (let y = g.y; y < g.y + g.h; y++) for (let x = g.x; x < g.x + g.w; x++) frei(x, y);
   for (const m of z.moebel || []) if (WEGFINDUNG.wegTeile.includes(m.art)) for (const f of felder(m)) frei(f.x, f.y);
   return wiese;
+}
+
+// Wo darf eine Figur beim Wegesuchen nicht hin? Auf Hindernis-Möbel und auf Kästchen, auf denen gerade eine Person steht.
+// Leistung (0.1.29): die Möbel-Hindernisse als fertige Karte (gemerkt, bis gebaut wird), die Personen einmal je Wegsuche
+// aufgeschrieben – vorher wurde bei jedem geprüften Kästchen die ganze Personenliste durchgegangen. Ergebnis wie vorher.
+function hindernisKarte(z) {
+  return dauerhaftGemerkt(z, 'hindernisKarte', () => {
+    const k = new Uint8Array(z.w * z.h);
+    for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) if (hindernisBei(z, x, y)) k[x + y * z.w] = 1;
+    return k;
+  });
+}
+export function figurenHindernis(z) {
+  const karte = hindernisKarte(z), besetzt = new Set();
+  for (const p of z.personen) if (Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < z.w && p.y < z.h) besetzt.add(p.x + p.y * z.w);
+  return (x, y) => {
+    if (x < 0 || y < 0 || x >= z.w || y >= z.h) return hindernisBei(z, x, y);
+    const i = x + y * z.w;
+    return karte[i] === 1 || besetzt.has(i);
+  };
 }
 
 // Kleiner Haufen (Prioritätsschlange): holt immer das Kästchen mit den niedrigsten Kosten zuerst.
