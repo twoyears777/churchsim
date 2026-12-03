@@ -9,7 +9,11 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.29
 
-(noch nichts)
+Schwerpunkt: Stabilität, Leistung, Sicherheit (Lukas, 03.12.2026: „ausführliche Stabilitäts-, Performance- und Sicherheitsupdates … Qualität vor Tempo“).
+
+- **Jahreslauf-Test** (`tests/jahreslauf.test.mjs`): spielt ein ganzes Spieljahr im echten Betrieb mit Ausbau, Forschung und Speichern/Laden; prüft jede Abfrage auf kaputte Zahlen. Ergebnis: 52 Wochen ohne Fehler (Ostern ersetzt den Gottesdienst – richtig so).
+- **Leistung:** Möbel-Verzeichnis ohne Textschlüssel, Wegsuche ohne Speicher-Müll, Dauer-Merkzettel für Wege/Wiesen-Karte/Parkplätze (`dauerhaftGemerkt` in `durchgang.js`), Zeichnen fragt pro Bild nur noch `uhr()` statt `lage()` ab. Jahreslauf 107 s → 41 s bei identischem Ergebnis, `lage()` 2,0 → 1,1 ms.
+- **Sicherheit:** geladene Spielstände werden gesäubert und geprüft (`src/kern/sicherheit.js`, Test `tests/sicherheit.test.mjs`): kein HTML-Code in Namen, keine gefährlichen Schlüssel, keine riesigen Karten, keine kaputten Zahlen.
 
 ## Offene Entscheidungen für Lukas
 

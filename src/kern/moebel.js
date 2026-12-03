@@ -23,15 +23,16 @@ export function moebelBei(z, x, y) {
 }
 // Verzeichnis „Kästchen → Möbel“ (Leistung, 27.11.): statt bei jeder Frage alle Möbel durchzugehen, einmal pro Durchgang
 // aufschreiben. Ergebnis wie bisher: zuerst ein Möbel, das genau auf dem Kästchen steht, sonst ein großes, das es mit belegt.
-const fach = (x, y) => `${x},${y}`;
+// Leistung (0.1.29): je eine Liste mit einem Platz pro Kästchen statt Textschlüsseln – die Frage kommt sehr oft (Wegsuche).
 function moebelVerzeichnis(z) {
-  const genau = new Map(), gross = new Map();
+  const w = z.w, h = z.h, genau = new Array(w * h).fill(null), gross = new Array(w * h).fill(null);
+  const platz = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? x + y * w : -1);
   for (const m of z.moebel) {
-    const k = fach(m.x, m.y);
-    if (!genau.has(k)) genau.set(k, m);
-    if (typVon(m.art).groesse) for (const f of felder(m)) { const kf = fach(f.x, f.y); if (!gross.has(kf)) gross.set(kf, m); }
+    const i = platz(m.x, m.y);
+    if (i >= 0 && !genau[i]) genau[i] = m;
+    if (typVon(m.art).groesse) for (const f of felder(m)) { const j = platz(f.x, f.y); if (j >= 0 && !gross[j]) gross[j] = m; }
   }
-  return (x, y) => { const k = fach(x, y); return genau.get(k) || gross.get(k) || null; };
+  return (x, y) => { const i = platz(x, y); return i < 0 ? null : genau[i] || gross[i] || null; };
 }
 // Steht hier etwas, um das Figuren herumlaufen müssen? (Über Straße und Parkplatz kann man laufen.)
 // Außendeko wie Busch, Baum oder Bank ist ein Hindernis (hindernis: true); über Straße, Parkplatz und Weg läuft man.

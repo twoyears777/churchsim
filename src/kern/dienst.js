@@ -44,7 +44,7 @@ import { MOEBEL } from '../inhalte/moebel.js';
 import { GRUNDSTUECK, GEHWEGE } from '../inhalte/umgebung.js';
 import { LEER, idx } from './karte.js';
 import { moebelImRaum, hindernisBei } from './moebel.js';
-import { gemerkt } from './durchgang.js';
+import { gemerkt, dauerhaftGemerkt } from './durchgang.js';
 import { daten, startPlatz } from './personen.js';
 import { WOCHE_MIN, slotBeginn, zeitpunkt } from './zeit.js';
 import { programmVon, moeglicheVeranstaltungen, dauerVon, mitKirchkaffee } from './ablauf.js';
@@ -397,7 +397,7 @@ function laenge(pfad) { let l = 0; for (let i = 0; i < pfad.length - 1; i++) l +
 // nur einmal gesucht (vorher bei jedem Ereignis neu, bis zu 6 Stunden vor jeder Schicht).
 function gehen(z, von, nach, t) {
   const a = { x: Math.round(von.x), y: Math.round(von.y) }, blockiert = (x, y) => hindernisBei(z, x, y);
-  const gefunden = gemerkt(z, `dienstWeg:${a.x},${a.y}>${nach.x},${nach.y}`, () => glaetten(z, weg(z, a, nach, blockiert), blockiert) || [a, { x: nach.x, y: nach.y }]);
+  const gefunden = dauerhaftGemerkt(z, `dienstWeg:${a.x},${a.y}>${nach.x},${nach.y}`, () => glaetten(z, weg(z, a, nach, blockiert), blockiert) || [a, { x: nach.x, y: nach.y }]);
   let pfad = gefunden.map(q => ({ ...q }));
   if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
   return { pfad, laenge: laenge(pfad), t0: t };

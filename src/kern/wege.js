@@ -5,11 +5,12 @@ import { WAND, FENSTER, TUER, idx, aufGrundstueck, erkenneRaeume } from './karte
 import { felder } from './moebel.js';
 import { GRUNDSTUECK, GEHWEGE } from '../inhalte/umgebung.js';
 import { WEGFINDUNG } from '../inhalte/gelaende.js';
-import { gemerkt } from './durchgang.js';
+import { dauerhaftGemerkt } from './durchgang.js';
 
 // Welche Kästchen sind Wiese? (1 = Wiese, 0 = Weg) – Weg sind Wegteile, Gehweg, Türen und Boden in Räumen.
 // Leistung (27.11.): innerhalb eines Durchgangs nur einmal ausgerechnet (durchgang.js) – die Karte wird nur gelesen.
-export function wiesenKarte(z) { return gemerkt(z, 'wiesenKarte', () => wiesenKarteRechnen(z)); }
+// Leistung (0.1.29): über viele Bilder gemerkt, solange nichts gebaut wird (dauerhaftGemerkt) – niemand verändert die Karte.
+export function wiesenKarte(z) { return dauerhaftGemerkt(z, 'wiesenKarte', () => wiesenKarteRechnen(z)); }
 function wiesenKarteRechnen(z) {
   const wiese = new Uint8Array(z.w * z.h).fill(1), gruppe = erkenneRaeume(z).gruppe;
   for (let i = 0; i < wiese.length; i++) if (gruppe[i] >= 0 || z.zellen[i] === TUER) wiese[i] = 0;
@@ -22,11 +23,13 @@ function wiesenKarteRechnen(z) {
 // Kleiner Haufen (Prioritätsschlange): holt immer das Kästchen mit den niedrigsten Kosten zuerst.
 function haufen() {
   const k = [], v = [];
+  // Leistung (0.1.29): Tauschen ohne Zwischen-Listen (die erzeugten viel Speicher-Müll); Reihenfolge und Ergebnis wie vorher
+  const tausch = (a, b) => { const tk = k[a]; k[a] = k[b]; k[b] = tk; const tv = v[a]; v[a] = v[b]; v[b] = tv; };
   return {
     get leer() { return !k.length; },
     rein(kosten, wert) {
       let i = k.length; k.push(kosten); v.push(wert);
-      while (i > 0) { const e = (i - 1) >> 1; if (k[e] <= k[i]) break; [k[e], k[i]] = [k[i], k[e]]; [v[e], v[i]] = [v[i], v[e]]; i = e; }
+      while (i > 0) { const e = (i - 1) >> 1; if (k[e] <= k[i]) break; tausch(e, i); i = e; }
     },
     raus() {
       const wert = v[0], lk = k.pop(), lv = v.pop();
@@ -37,7 +40,7 @@ function haufen() {
           if (a < k.length && k[a] < k[m]) m = a;
           if (b < k.length && k[b] < k[m]) m = b;
           if (m === i) break;
-          [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]]; i = m;
+          tausch(m, i); i = m;
         }
       }
       return wert;
@@ -53,6 +56,7 @@ function durchZaun(x, y, nx, ny) {
   return x === nx && x >= g.tor.x && x < g.tor.x + g.tor.breite && Math.min(y, ny) === unten;
 }
 
+const RICHTUNG_X = [1, -1, 0, 0], RICHTUNG_Y = [0, 0, 1, -1];   // rechts, links, unten, oben (Reihenfolge wie vorher)
 export function weg(z, start, ziel, blockiert = () => false, wiese = wiesenKarte(z)) {
   const n = z.w * z.h, vorher = new Int32Array(n).fill(-1), kosten = new Float64Array(n).fill(Infinity);
   const s = idx(z, start.x, start.y), e = idx(z, ziel.x, ziel.y), fertig = new Uint8Array(n);
@@ -63,8 +67,8 @@ export function weg(z, start, ziel, blockiert = () => false, wiese = wiesenKarte
     fertig[i] = 1;
     if (i === e) break;
     const x = i % z.w, y = (i / z.w) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy;
+    for (let r = 0; r < 4; r++) {
+      const nx = x + RICHTUNG_X[r], ny = y + RICHTUNG_Y[r];
       if (nx < 0 || ny < 0 || nx >= z.w || ny >= z.h) continue;
       const j = idx(z, nx, ny);
       if (fertig[j] || z.zellen[j] === WAND || z.zellen[j] === FENSTER || !durchZaun(x, y, nx, ny) || (j !== e && blockiert(nx, ny))) continue;
@@ -83,6 +87,7 @@ export function weg(z, start, ziel, blockiert = () => false, wiese = wiesenKarte
 // entfernten Punkt zu, den sie ohne Hindernis erreichen – das wirkt natürlich und schräg.
 // Eine Abkürzung ist nur erlaubt, wenn sie über nicht mehr Wiesen-Kästchen führt als der Weg selbst an dieser Stelle:
 // auf freier Wiese geht man weiter schräg, vom Weg aus schneidet aber niemand übers Gras.
+const KOERPER_X = [0, 0.3, -0.3, 0.3, -0.3], KOERPER_Y = [0, 0.3, -0.3, -0.3, 0.3];   // „Körperbreite“ beim Glätten
 export function glaetten(z, pfad, blockiert = () => false, wiese = wiesenKarte(z)) {
   if (!pfad || pfad.length < 3) return pfad;
   const ziel = pfad[pfad.length - 1];
@@ -95,8 +100,8 @@ export function glaetten(z, pfad, blockiert = () => false, wiese = wiesenKarte(z
     for (let i = 1; i <= schritte; i++) {
       const t = i / schritte, px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t;
       // etwas „Körperbreite“ prüfen, damit niemand durch Wandecken schlüpft
-      for (const [ox, oy] of [[0, 0], [0.3, 0.3], [-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3]]) {
-        const cx = Math.round(px + ox), cy = Math.round(py + oy);
+      for (let o = 0; o < 5; o++) {
+        const cx = Math.round(px + KOERPER_X[o]), cy = Math.round(py + KOERPER_Y[o]);
         if (cx < 0 || cy < 0 || cx >= z.w || cy >= z.h) return false;
         const c = idx(z, cx, cy);
         if (z.zellen[c] === WAND || z.zellen[c] === FENSTER) return false;

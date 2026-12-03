@@ -1,6 +1,7 @@
 // Spiellogik des Einzugsgebiets: Wie viele Menschen kann die Gemeinde erreichen, und wie viele kennt sie schon?
 // Grenze = Start + angeschlossene Parkplätze + Bushaltestelle (Stufen) + Werbekampagne.
 // Kennt keine Grafik: liefert nur Zahlen und Zustände.
+import { dauerhaftGemerkt } from './durchgang.js';
 import { EINZUGSGEBIET, PARKPLATZ, BUSHALTESTELLE, WERBEKAMPAGNE } from '../inhalte/einzugsgebiet.js';
 import { GRUNDSTUECK } from '../inhalte/umgebung.js';
 import { erkenneRaeume } from './karte.js';
@@ -18,7 +19,11 @@ const draussen = (z, gruppe, x, y) => gruppe[y * z.w + x] < 0;
 // Parkplätze: Eine Straße, die (über andere Straßenstücke) bis ins Tor führt, ist angeschlossen.
 // Ein Parkplatz zählt, wenn er direkt an einem angeschlossenen Straßenstück liegt. Beides nur draußen, nicht in Räumen.
 // Rückgabe: Kennungen "x,y" der angeschlossenen Straßen- und Parkplatz-Stücke.
-export function parkplaetzeAuswerten(z, gruppe = erkenneRaeume(z).gruppe) {
+// Leistung (0.1.29): hängt nur vom Gebauten ab – gemerkt, bis wieder gebaut wird (dauerhaftGemerkt; das Ergebnis wird nur gelesen).
+export function parkplaetzeAuswerten(z, gruppe = null) {
+  return dauerhaftGemerkt(z, 'parkplaetze', () => parkplaetzeRechnen(z, gruppe || erkenneRaeume(z).gruppe));
+}
+function parkplaetzeRechnen(z, gruppe) {
   const g = GRUNDSTUECK, torY = g.y + g.h - 1, key = (x, y) => `${x},${y}`;
   const strassen = new Map(), angeschlossen = new Set(), parkplaetze = [];
   for (const m of z.moebel) {

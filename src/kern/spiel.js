@@ -6,6 +6,7 @@
 //   • Abfragen:  z. B. spiel.lage(), spiel.besucherInfo(id) → fertige Zahlen und Zustände (Codes, keine Texte).
 // Den Spielstand selbst bekommt die Oberfläche nie in die Hand – Abfragen liefern Kopien.
 // Texte, Farben und Formatierung macht die Oberfläche; Regeln, Zahlen und Berechnungen macht nur der Kern.
+import { spielstandSaeubern, spielstandGueltig } from './sicherheit.js';
 import { neuerZustand, LEER, WAND, TUER, FENSTER, idx, erkenneRaeume, pruefeRaum, raumTypVon, typZuweisen,
   abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck, wandRechteck, passtMasse } from './karte.js';
 import { BAUKOSTEN, STARTGELD_AUSGLEICH, FENSTER as FENSTER_WERT, FOYER } from '../inhalte/bau.js';
@@ -145,11 +146,13 @@ export function ausRundenSpielstand(alt) {
 // Gespeicherten Text in einen Spielstand verwandeln (null = nichts Brauchbares)
 export function spielstandLesen(text) {
   try {
-    const d = JSON.parse(text);
-    if (!d || !d.zustand || !Array.isArray(d.zustand.zellen)) return null;
+    const roh = JSON.parse(text);
+    if (!roh || typeof roh !== 'object') return null;
+    // Sicherheit (0.1.29): erst säubern (keine HTML-Zeichen, keine gefährlichen Schlüssel), dann Grundwerte prüfen (sicherheit.js)
+    const d = { version: roh.version, zustand: spielstandSaeubern(roh.zustand) };
+    if (!d.zustand || !Array.isArray(d.zustand.zellen)) return null;
     // Prüfung 01.12.: unstimmige Größe (z. B. von Hand veränderter Spielstand) würde die Uhr endlos laufen lassen und den Tab einfrieren
-    const { w, h, zellen } = d.zustand;
-    if (d.version === SPEICHER_VERSION && !(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && zellen.length === w * h)) return null;
+    if (d.version === SPEICHER_VERSION && !spielstandGueltig(d.zustand)) return null;
     if (d.version === SPEICHER_VERSION) return spielAnlegen(d.zustand);
     if (d.version === 2) return ausRundenSpielstand(d.zustand);
   } catch (e) {}
@@ -631,6 +634,8 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       };
     },
     // Anzeigen oben und in der Seitenleiste
+    // Nur die Uhrzeit (Leistung, 0.1.29): das Zeichnen braucht sie in jedem Bild – lage() rechnet viel mehr (Finanz-Vorschau u. a.)
+    uhr() { const zp = zeitpunkt(z.minuten); return { stunde: zp.stunde, minute: zp.minute }; },
     lage() {
       const zp = zeitpunkt(z.minuten), lg = z.letzterGottesdienst;
       // daheim/schichten (27.11.): im Schichtbetrieb ist ein Ehrenamtlicher ohne Schicht daheim; schichten = belegt/max pro Woche
