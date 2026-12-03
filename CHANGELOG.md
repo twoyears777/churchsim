@@ -3,6 +3,26 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.28
+
+**Bauen**
+- Neu: Beim Ziehen einer Wand leuchten im Spicker oben rechts die Räume grün, deren Mindestgröße schon erreicht ist
+- Neu: Raum „Pastoren-Wohnung“ (mind. 3 × 4) mit Sessel, Sofa und Bücherregal (neuer Menüpunkt „Wohnung“)
+
+**Mitarbeiter**
+- Neu: Pastor Harder kommt ohne Wohnung 1 Stunde vor seiner ersten Schicht des Tages und geht 1 Stunde nach der letzten heim – Seelsorge gibt es nur, wenn er da ist. Solange er noch keine Schicht hat, bleibt er da
+- Neu: Mit Pastoren-Wohnung sind Pastor und Frau immer auf dem Gelände; die Einrichtung verbessert seine Seelsorge-Gespräche
+- Musiker stehen an dem Instrument, für das sie im Dienstplan eingeteilt sind – der Bonus zählt je Instrument
+- Jugendpastor Jimmy leitet auch über die gemeinsame Stelle „Leitung“ nur seine Veranstaltungen
+
+**Spielregeln**
+- Fällt eine Veranstaltung aus, verlieren nur die Leute Haltung, für die sie gedacht war; unfertige Räume ziehen nichts mehr ab
+- „Rückgängig“ wird beim Verlassen des Bau-Modus geleert
+
+**Bedienung**
+- Behoben: Ein Tastendruck zum Überspringen des Intros löste im Spiel noch etwas aus
+- Hilfe ergänzt: Pastoren-Wohnung, grüner Spicker, Zoom und Verschieben
+
 ## 0.1.27
 
 **Start**

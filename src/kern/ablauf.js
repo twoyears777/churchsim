@@ -43,7 +43,7 @@ import { FESTE, ZEITEN } from '../inhalte/kirchenjahr.js';
 import { festSchritt, festPlaeneDerWoche, festeAufraeumen, festAusSchluessel } from './feste.js';
 import { festAktiv, konfiTeilnahme, konfirmieren, istJugend } from './konfi.js';
 import { foyers, foyerBonus } from './foyer.js';
-import { strasse } from './bewegung.js';
+import { gastStart } from './bewegung.js';
 import { evangelisationSchritt } from './evangelisation.js';
 import { gaengeBeimAnreisen, gaengeBeimHeimgehen, gaengeAbsagen, unfallSchritt, wegInfo } from './toiletten.js';
 import { wiesenKarte } from './wege.js';
@@ -52,7 +52,7 @@ import { jugendpastorSchritt, jugendpastorOffen } from './jugendpastor.js';
 import { zieleSchritt } from './ziele.js';
 import { ersterAnlegen, ersterOffen, zeitungOffen, zeitungSchritt, zusatzLeute, ehrenamtSicher } from './erster.js';
 import { automatenBeimAnreisen, automatenBeimHeimgehen, automatenSchritt } from './automaten.js';
-import { dienstAnlegen, dienstMerken, dienstVergessen, dienstAktualisieren, dienstSchritt, veranstaltungDienst, begruessungDienst, kaffeeNachBesetzt, naechsteKaffeeSchicht, besuchendeEhrenamtliche , darfLeiten } from './dienst.js';
+import { dienstAnlegen, dienstMerken, dienstVergessen, dienstAktualisieren, dienstSchritt, veranstaltungDienst, begruessungDienst, kaffeeNachBesetzt, naechsteKaffeeSchicht, besuchendeEhrenamtliche , darfLeiten, wohntInWohnung, wohnungVon } from './dienst.js';
 export { kirchkaffeeZustand, kirchkaffeeOffen };
 
 // Kollekte-Faktor für den Termin: am Sonntag doppelt, egal ob vormittags, nachmittags oder abends (Lukas, 26.11.)
@@ -496,17 +496,22 @@ function gaesteAuslosen(z, raeume, zufall, L, info) {
   L.ankunft = z.minuten;
   const platz = i => frei ? (sitze.length ? { ...sitze[i % sitze.length] } : { ...tuer }) : i < sitze.length ? sitze[i] : null;
   L.gaeste = kommen.map((b, i) => ({ id: b.id, name: b.vorname, voll: b.voll, sitz: platz(i), tuer, kaffee: null }));
+  // Pastoren-Wohnung (0.1.29): Wer dort wohnt und gerade da ist (Frau des Pastors), läuft aus der Wohnung los und geht dorthin zurück.
+  if (wohnungVon(z, raeume)) for (const g of L.gaeste) {
+    const p = z.personen.find(x => x.id === g.id);
+    if (p && !p.daheim && wohntInWohnung(p)) g.start = { x: Math.round(p.x), y: Math.round(p.y) };
+  }
   // Pünktlich (Lukas, 27.11.): Jeder läuft so los, dass er genau zum Beginn an seinem Platz sitzt (bzw. an der Tür steht,
   // wenn kein Platz frei ist). Wer unterwegs noch zur Toilette oder zum Automaten geht, läuft entsprechend früher los (unten).
   const wiese = wiesenKarte(z);
   L.gaeste.forEach((g, i) => {
-    const w = wegInfo(z, strasse(i), g.sitz || g.tuer, wiese);
+    const w = wegInfo(z, gastStart(L)(i), g.sitz || g.tuer, wiese);
     g.los = Math.max(L.ankunft, L.beginn - (w ? w.laenge : 0) / LAUFTEMPO);
   });
   // Bedürfnis Toilette (26.11.): Startwerte und geplante Toilettengänge (toiletten.js)
-  gaengeBeimAnreisen(z, raeume, L, strasse, L.beginn, L.beginn + dauerVon(L.art));
+  gaengeBeimAnreisen(z, raeume, L, gastStart(L), L.beginn, L.beginn + dauerVon(L.art));
   // Automaten (26.11.; 27.11.: auf dem Weg zum Platz, pünktlich zum Beginn): Wer etwas kauft, geht vorher über den Automaten (automaten.js)
-  automatenBeimAnreisen(z, raeume, L, strasse, L.beginn);
+  automatenBeimAnreisen(z, raeume, L, gastStart(L), L.beginn);
 }
 // Freie Kästchen im Raum (ohne Möbel)
 function freieFelder(z, raum) {
@@ -595,8 +600,8 @@ function gottesdienstEnde(z, raeume, L, zufall = Math.random) {
   });
   if (!gottesdienstKunden(z, raeume, L, wollen)) for (const { g } of wollen) g.kaffee.ergebnis = 'keinPlatz';
   L.gottesdienstEnde = z.minuten;   // wer keinen Kaffee will, geht ab jetzt nach Hause (bewegung.js)
-  gaengeBeimHeimgehen(z, raeume, L, strasse);   // ab 80 % vorher noch zur Toilette
-  automatenBeimHeimgehen(z, raeume, L, strasse);   // wer vorher keine Zeit hatte: über den Automaten nach Hause (26.11.)
+  gaengeBeimHeimgehen(z, raeume, L, gastStart(L));   // ab 80 % vorher noch zur Toilette
+  automatenBeimHeimgehen(z, raeume, L, gastStart(L));   // wer vorher keine Zeit hatte: über den Automaten nach Hause (26.11.)
   L.phase = 'kirchkaffee';
 }
 
@@ -624,8 +629,8 @@ function saalEnde(z, raeume, L, v, zufall) {
   if (info && v.musikLevelMin && info.p.leitung) musikErfahrungDazu(info.p.leitung);
   if (v.bekanntheit !== false) bekanntheitMitBericht(z, L, BEKANNTHEIT.proGottesdienst, 'gottesdienst');   // Konfirmandenunterricht: nur Haltung
   L.gottesdienstEnde = z.minuten;
-  gaengeBeimHeimgehen(z, raeume, L, strasse);   // ab 80 % vorher noch zur Toilette
-  automatenBeimHeimgehen(z, raeume, L, strasse);   // wer vorher keine Zeit hatte: über den Automaten nach Hause (26.11.)
+  gaengeBeimHeimgehen(z, raeume, L, gastStart(L));   // ab 80 % vorher noch zur Toilette
+  automatenBeimHeimgehen(z, raeume, L, gastStart(L));   // wer vorher keine Zeit hatte: über den Automaten nach Hause (26.11.)
   abschliessen(z, raeume, zufall, L);
 }
 
@@ -651,7 +656,7 @@ function abschliessen(z, raeume, zufall = Math.random, L) {
   const leitung = L.leitung ? z.personen.find(p => p.id === L.leitung) || null : null;   // für den Haltungs-Multiplikator
   // Foyer (25.11.): wer auf dem Weg hindurchgelaufen ist, bekommt Haltung. Begrüßungsdienst im Schichtbetrieb: laut Dienstplan (27.11.)
   const foyerListe = foyers(z, raeume, z.schichtbetrieb && !L.fest && L.raum !== null ? begruessungDienst(z, raeume, L.raum, L.platz) : z.schichtbetrieb ? new Set() : null);
-  L.gaeste.forEach((g, i) => { if (g.sitz) g.foyer = foyerBonus(z, raeume, strasse(i), g.sitz, foyerListe); });
+  L.gaeste.forEach((g, i) => { if (g.sitz) g.foyer = foyerBonus(z, raeume, gastStart(L)(i), g.sitz, foyerListe); });
   for (const g of L.gaeste) {
     const b = z.besucher.find(x => x.id === g.id);
     if (!b) continue;

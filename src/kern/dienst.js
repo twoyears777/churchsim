@@ -107,6 +107,7 @@ export function anwesend(p, t, z = null, raeume = null) {
   if (!anwesendUhr(p, t)) return false;
   if (!(daten(p) || {}).heimgehen || !z || !raeume || !schichtbetrieb(z)) return true;
   if (wohnungVon(z, raeume)) return true;
+  if (!termineVon(z, raeume, p).length) return true; // noch keine Schicht eingeplant (z. B. neues Spiel): bleibt da
   return heimFenster(z, raeume, p, t).some(f => t >= f.von - EPS && t < f.bis - EPS);
 }
 // Nächster Wechsel der Anwesenheit nach t (absolute Minuten) oder null
@@ -116,7 +117,7 @@ function anwesendWechsel(z, raeume, p, t) {
     const tag = Math.floor(t / TAG) * TAG;
     aus.push(...[0, 1].flatMap(d => [a.von, a.bis].map(h => tag + d * TAG + h * STUNDE)));
   }
-  if ((daten(p) || {}).heimgehen && schichtbetrieb(z) && !wohnungVon(z, raeume)) for (const f of heimFenster(z, raeume, p, t)) aus.push(f.von, f.bis);
+  if ((daten(p) || {}).heimgehen && schichtbetrieb(z) && !wohnungVon(z, raeume) && termineVon(z, raeume, p).length) for (const f of heimFenster(z, raeume, p, t)) aus.push(f.von, f.bis);
   return aus.filter(x => x > t + EPS).sort((x, y) => x - y)[0] ?? null;
 }
 // Schichten pro Woche: aus den Daten der Person (Frau des Pastors 5), sonst DIENST.schichten bzw. DIENST.schichtenHauptamt.

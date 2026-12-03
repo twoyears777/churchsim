@@ -1,28 +1,15 @@
 # Nächstes Update
 
 Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt werden und noch nicht veröffentlicht sind.
-Auf `main` kommt alles erst, wenn Lukas es sagt. Vorher wird diese Liste gezeigt und gefragt: „Soll ich veröffentlichen?“
+Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.27 (02.12.2026)
-**Nächste Version:** 0.1.28
+**Live im Spiel:** 0.1.28 (03.12.2026)
+**Nächste Version:** 0.1.29
 
-## Gesammelt für 0.1.28
+## Gesammelt für 0.1.29
 
-Seit 03.12.2026 arbeitet Claude als „Gamestudio“ selbstständig auf ein Steam-reifes Spiel hin (Fahrplan: `claude/fahrplan-steam.md`).
-Was „Von Claude festgelegt“ ist, kann Lukas jederzeit ändern.
-
-- **Spicker leuchtet grün** (Update-Auftrag Zeile 2): Beim Ziehen einer Wand leuchten im Spicker oben rechts alle Räume grün, deren Mindestgröße der Innenraum schon erreicht (`wandVorschau().erreicht`, `passtMasse` in `karte.js`, `spickerMarkieren` in `bauleiste.js`). Test: `tests/spicker.test.mjs`. Farbton: Von Claude festgelegt.
-- **Pastor geht heim** (Zeile 1, Teil 1): Ohne Pastoren-Wohnung kommt Pastor Harder 1 Stunde vor seiner ersten Schicht des Tages (Feste zählen mit) und geht 1 Stunde nach der letzten heim; an Tagen ohne Schicht bleibt er daheim. Seelsorge nur, wenn er da ist – Anfragen warten so lange (`DIENST.heimgehen`, `anwesend`/`heimFenster` in `dienst.js`).
-- **Pastoren-Wohnung** (Zeile 1, Teil 2): neuer Raum (mind. 3 × 4, braucht Tür). Pastor und Frau wohnen auf dem Gelände: Er ist immer da (jederzeit Seelsorge) und wartet in der Wohnung, sie hält sich außerhalb ihrer Schichten dort auf und besucht trotzdem Gottesdienste. Einrichtung (neuer Menüpunkt „Wohnung“): Sessel 30 € (Ratschläge +5 % Erfolg), Sofa 60 € (+5 Haltung bei gutem Rat), Bücherregal 40 € (+1 Seelsorge-Erfahrung je Gespräch); jedes Möbel zählt einmal. Hinweis im Seelsorge-Fenster. Zahlen in `src/inhalte/wohnung.js`, Logik `src/kern/wohnung.js`. Test: `tests/wohnung.test.mjs`. **Von Claude festgelegt:** Größe, Farbe, Möbelauswahl, Preise, Boni, Teppich-Boden in der Grafik.
-- **Hilfe:** Pastoren-Wohnung, grüner Spicker, Zoom/Verschieben (Thema „Zeit“). Texte: Entwurf von Claude.
-- **Entscheidungen aus der Code-Prüfung** (Von Claude festgelegt, Test `tests/entscheidungen.test.mjs`):
-  - 2.1 Ausfall: −5 Haltung nur für die, für die die Veranstaltung gedacht war (Faktor ≥ `AENDERUNG.ausfallAb`); unfertige Räume ziehen keine Haltung mehr ab
-  - 2.2 „Rückgängig“ wird beim Verlassen des Bau-Modus geleert (Abriss-Regel lässt sich nicht mehr umgehen)
-  - 2.3 Jugendpastor Jimmy leitet keinen Spielenachmittag (auch nicht über die gemeinsame Stelle „Leitung“)
-  - 2.5 Tasten in den ersten 0,6 Sekunden nach dem Intro starten das Spiel nicht mehr
-  - 2.4 Im Dienstplan gilt, wer an welchem Instrument eingeteilt ist: Bonus je Instrument (Stufe, Bühne), Figuren gehen an ihr Instrument, Lobpreis braucht jemanden an der Gitarre. Ohne Dienstplan (alte Tests) bleibt „höchstes Level zuerst“ (`plaetze` in `gottesdienstRaeume`, `musikPlaetze` in `veranstaltungDienst`, `raumAusstattung(…, festePlaetze)`)
-- **Grafik-Anschluss:** Bodenbelag für die Wohnung (im Projekt `twoyears-grafik` geändert und herüberkopiert).
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -45,6 +32,22 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.28 (03.12.2026)
+Seit 03.12.2026 arbeitet Claude als „Gamestudio“ selbstständig auf ein Steam-reifes Spiel hin (Fahrplan: `claude/fahrplan-steam.md`).
+Was „Von Claude festgelegt“ ist, kann Lukas jederzeit ändern.
+
+- **Spicker leuchtet grün** (Update-Auftrag Zeile 2): Beim Ziehen einer Wand leuchten im Spicker oben rechts alle Räume grün, deren Mindestgröße der Innenraum schon erreicht (`wandVorschau().erreicht`, `passtMasse` in `karte.js`, `spickerMarkieren` in `bauleiste.js`). Test: `tests/spicker.test.mjs`. Farbton: Von Claude festgelegt.
+- **Pastor geht heim** (Zeile 1, Teil 1): Ohne Pastoren-Wohnung kommt Pastor Harder 1 Stunde vor seiner ersten Schicht des Tages (Feste zählen mit) und geht 1 Stunde nach der letzten heim; an Tagen ohne Schicht bleibt er daheim; solange er noch gar keine Schicht im Dienstplan hat (neues Spiel), bleibt er da. Seelsorge nur, wenn er da ist – Anfragen warten so lange (`DIENST.heimgehen`, `anwesend`/`heimFenster` in `dienst.js`).
+- **Pastoren-Wohnung** (Zeile 1, Teil 2): neuer Raum (mind. 3 × 4, braucht Tür). Pastor und Frau wohnen auf dem Gelände: Er ist immer da (jederzeit Seelsorge) und wartet in der Wohnung, sie hält sich außerhalb ihrer Schichten dort auf und besucht trotzdem Gottesdienste – dann läuft sie aus der Wohnung los (`g.start`, `gastStart` in `bewegung.js`). Einrichtung (neuer Menüpunkt „Wohnung“): Sessel 30 € (Ratschläge +5 % Erfolg), Sofa 60 € (+5 Haltung bei gutem Rat), Bücherregal 40 € (+1 Seelsorge-Erfahrung je Gespräch); jedes Möbel zählt einmal. Hinweis im Seelsorge-Fenster. Zahlen in `src/inhalte/wohnung.js`, Logik `src/kern/wohnung.js`. Test: `tests/wohnung.test.mjs`. **Von Claude festgelegt:** Größe, Farbe, Möbelauswahl, Preise, Boni, Teppich-Boden in der Grafik.
+- **Hilfe:** Pastoren-Wohnung, grüner Spicker, Zoom/Verschieben (Thema „Zeit“). Texte: Entwurf von Claude.
+- **Entscheidungen aus der Code-Prüfung** (Von Claude festgelegt, Test `tests/entscheidungen.test.mjs`):
+  - 2.1 Ausfall: −5 Haltung nur für die, für die die Veranstaltung gedacht war (Faktor ≥ `AENDERUNG.ausfallAb`); unfertige Räume ziehen keine Haltung mehr ab
+  - 2.2 „Rückgängig“ wird beim Verlassen des Bau-Modus geleert (Abriss-Regel lässt sich nicht mehr umgehen)
+  - 2.3 Jugendpastor Jimmy leitet keinen Spielenachmittag (auch nicht über die gemeinsame Stelle „Leitung“)
+  - 2.5 Tasten in den ersten 0,6 Sekunden nach dem Intro starten das Spiel nicht mehr
+  - 2.4 Im Dienstplan gilt, wer an welchem Instrument eingeteilt ist: Bonus je Instrument (Stufe, Bühne), Figuren gehen an ihr Instrument, Lobpreis braucht jemanden an der Gitarre. Ohne Dienstplan (alte Tests) bleibt „höchstes Level zuerst“ (`plaetze` in `gottesdienstRaeume`, `musikPlaetze` in `veranstaltungDienst`, `raumAusstattung(…, festePlaetze)`)
+- **Grafik-Anschluss:** Bodenbelag für die Wohnung (im Projekt `twoyears-grafik` geändert und herüberkopiert).
 
 ### 0.1.27 (02.12.2026, Hotfix)
 - Start bricht nicht mehr ab, wenn der Browser nach einem Update noch die alte Seite ohne die neue Zeichenfläche zeigt (`start.js` legt `#karteGrafik` selbst an)

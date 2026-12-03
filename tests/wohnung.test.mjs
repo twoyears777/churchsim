@@ -1,6 +1,6 @@
 // Pastoren-Wohnung und Heimgehen (Lukas, Update-Auftrag 0.1.28):
 // - Ohne Wohnung kommt Pastor Harder 1 Stunde vor seiner ersten Schicht des Tages und geht 1 Stunde nach der letzten heim;
-//   an Tagen ohne Schicht bleibt er daheim. Seelsorge nur, wenn er da ist.
+//   an Tagen ohne Schicht bleibt er daheim. Hat er noch gar keine Schicht im Dienstplan (neues Spiel), bleibt er da. Seelsorge nur, wenn er da ist.
 // - Mit Wohnung (Raum „Pastoren-Wohnung“) ist er immer auf dem Gelände, wartet in der Wohnung und kann jederzeit Seelsorge machen.
 //   Auch die Frau des Pastors bleibt dann außerhalb ihrer Schichten in der Wohnung.
 // - Einrichtung (Sessel, Sofa, Bücherregal) bringt Boni für seine Seelsorge-Gespräche (inhalte/wohnung.js).
@@ -66,7 +66,8 @@ const drin = (z, aus, p, r) => !p.daheim && aus().gruppe[p.x + p.y * z.w] === r.
   const { z, aus, pastor, frau, wohnungBauen, wohnung } = gemeinde();
   assert.ok(frau, 'neues Spiel hat die Frau des Pastors');
   bis(z, aus, z.minuten + 10);                             // Spiel beginnt Montag 8 Uhr
-  assert.ok(pastor.daheim && frau.daheim, 'ohne Wohnung beide daheim');
+  assert.ok(!pastor.daheim, 'ohne eingeplante Schicht bleibt der Pastor da (neues Spiel)');
+  assert.ok(frau.daheim, 'Frau des Pastors ohne Wohnung daheim');
   wohnungBauen();
   assert.ok(wohnungVon(z, aus()), 'Wohnung ist fertig');
   bis(z, aus, TAG_MIN + 3 * 60);                           // Dienstag 3 Uhr nachts
@@ -78,7 +79,7 @@ const drin = (z, aus, p, r) => !p.daheim && aus().gruppe[p.x + p.y * z.w] === r.
   abriss(z, Math.min(...xs) - 1, Math.max(...ys) + 1, Math.max(...xs) + 1, Math.max(...ys) + 1);
   assert.equal(wohnungVon(z, aus()), null, 'Wohnung ist weg');
   bis(z, aus, TAG_MIN + 4 * 60);
-  assert.ok(pastor.daheim && frau.daheim, 'nach dem Abriss wieder daheim');
+  assert.ok(frau.daheim, 'nach dem Abriss wieder daheim');
 }
 // 3) Einrichtung: Boni nur für Pastor Harder und nur mit Wohnung; jedes Möbel zählt einmal
 {
@@ -112,5 +113,17 @@ const drin = (z, aus, p, r) => !p.daheim && aus().gruppe[p.x + p.y * z.w] === r.
   const s = spielStarten(null, () => 0.5);
   assert.ok(s.raumtypen().some(t => t.id === 'wohnung'));
   for (const id of Object.keys(WOHNUNG.moebel)) assert.equal(s.moebelArten().find(m => m.id === id).kategorie, 'wohnung', id);
+}
+// 5) Frau des Pastors (0.1.29): kommt sie als Gast in den Gottesdienst, läuft sie aus der Wohnung los, nicht vom Tor
+{
+  const { z, aus, pastor, frau, wohnungBauen, wohnung } = gemeinde();
+  wohnungBauen();
+  const v = dienstTermine(z, aus()).find(t => t.art === 'veranstaltung');
+  assert.equal(stelleSetzen(z, aus(), v.key, 'hauptamt', pastor.id), 'ok');
+  bis(z, aus, v.von - 30);
+  const L = z.laeufe.find(x => (x.gaeste || []).some(g => g.id === frau.id));
+  assert.ok(L, 'Frau des Pastors kommt als Gast');
+  const g = L.gaeste.find(x => x.id === frau.id);
+  assert.ok(g.start && aus().gruppe[g.start.x + g.start.y * z.w] === wohnung().nr, 'startet in der Wohnung');
 }
 console.log('Wohnungs-Tests bestanden.');

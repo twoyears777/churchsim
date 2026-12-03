@@ -32,6 +32,10 @@ export function strasse(i) {
   return { x: g.tor.x + (i % g.tor.breite), y: gehweg ? gehweg.y : g.y + g.h + 1 };
 }
 
+// Wo Gast i eines Ablaufs losläuft (und wohin er heimgeht): sonst vor dem Tor; wer in der Pastoren-Wohnung wohnt,
+// startet dort (g.start, gesetzt beim Auslosen in ablauf.js).
+export const gastStart = L => i => { const g = L.gaeste && L.gaeste[i]; return g && g.start ? { ...g.start } : strasse(i); };
+
 // Ein Besucher geht nacheinander Wegstücke: von der Straße zum Stuhl (oder bis zur Tür und wieder heim)
 // und am Ende nach Hause. Wer nach dem Gottesdienst Kaffee will, wird ab dann vom Kirchkaffee gezeigt (kirchkaffee.js).
 // Bei mehreren Abläufen zählt der jüngste: Wer schon zur nächsten Veranstaltung unterwegs ist, wird nur dort gezeigt.
@@ -47,7 +51,7 @@ function laufPositionen(z, speicher, L) {
   if (!L.gaeste) return [];
   const st = (s, a, b) => strecke(z, speicher, s, a, b);
   return L.gaeste.map((g, i) => {
-    const s = `${L.id}:${i}:`, start = strasse(i), t0 = losZeit(L, g, i);
+    const s = `${L.id}:${i}:`, start = gastStart(L)(i), t0 = losZeit(L, g, i);
     if (t < t0) return null;
     const hin = st(s + 'hin', start, g.sitz || g.tuer);
     let ort = punktAufWeg(hin, (t - t0) * LAUFTEMPO), sitzt = !!g.sitz && !ort.unterwegs, ziel = g.sitz;

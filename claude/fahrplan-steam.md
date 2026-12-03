@@ -14,20 +14,26 @@ Grundsatz: erst rund machen, dann ergänzen. Jede Etappe endet mit grünen Tests
 - [x] Entscheidungen 1, 2, 3, 5 aus der Code-Prüfung festgelegt und gebaut
 - [x] Entscheidung 4: Instrument laut Dienstplan (Umbau Musiker-Zuordnung)
 
-## Etappe B – Steam-Grundlagen (0.2.x)
-- [ ] Einstellungen: Vollbild, Lautstärke, automatisches Speichern, Kanten-Scrollen
-- [ ] Mehrere Spielstände (Plätze), Export/Import als Datei
-- [ ] Ton: Klicks, Glocke zum Gottesdienst, ruhige Hintergrundmusik (selbst erzeugt, keine fremden Dateien)
-- [ ] Pausemenü mit Speichern/Laden/Einstellungen/Beenden
-- [ ] Desktop-Hülle für Steam (eigener Ordner, berührt das Browser-Spiel nicht)
+Ziel präzisiert von Lukas (03.12.2026): „Steam-Release fertig nicht mit einer Steam-Version, sondern vom Content her. Und Bugs, Stabilität usw.“ – keine Desktop-Hülle, keine Steam-Technik.
+Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-Updates, Struktur und Ordnung im Code, vor jedem Feature prüfen, ob erst Bestehendes ausgefeilt werden muss. Qualität vor Tempo. Claude veröffentlicht selbstständig.
 
-## Etappe C – Spieltiefe (0.3.x)
-- [ ] Wirtschaft im mittleren/späten Spiel (Vorschläge in `vorschlag-wirtschaft.md`)
-- [ ] Einführung/Tutorial für die erste Spielstunde
+## Etappe B – Bugs und Stabilität (0.1.29 ff.)
+- [x] Offene Punkte aus 0.1.28: Pastor am ersten Montag, Frau des Pastors läuft aus der Wohnung los (in 0.1.28 mit veröffentlicht)
+- [ ] Langer Dauerlauf (ein Spieljahr) mit Prüfungen: keine Abstürze, keine kaputten Zahlen (NaN/negativ), Figuren hängen nicht, Speichern/Laden unterwegs
+- [ ] Gefundene Fehler beheben
+- [ ] Leistung bei großen Gemeinden messen und verbessern
+- [ ] Sicherheit: Spielstand-Laden gegen kaputte/manipulierte Daten absichern, keine ungeprüften Texte ins HTML (innerHTML prüfen)
+- [ ] Ordnung im Code: große Dateien (ablauf.js, spiel.js, fenster.js, dienst.js) prüfen, doppelte Hilfsfunktionen zusammenführen, tote Teile entfernen
+
+## Etappe C – Inhalt: Wirtschaft im späten Spiel (0.1.3x)
+- [ ] Dauerspenden deckeln (Vorschlag C in `vorschlag-wirtschaft.md`)
+- [ ] Große Anschaffungen als Ziel für das Geld (Vorschlag A)
+- [ ] Kirchkaffee wächst mit der Gemeinde (Vorschlag D)
+
+## Etappe D – Inhalt: Einstieg und Ziele
+- [ ] Einführung für die erste Spielstunde (Schritt für Schritt)
 - [ ] Etappenziele ausbauen, Abschluss-Ziel („Gemeinde fertig“)
 
-## Etappe D – Release-Vorbereitung (1.0)
-- [ ] Steam-Errungenschaften aus den Etappenzielen
-- [ ] Leistung bei großen Gemeinden (Messung, Merkzettel)
-- [ ] Englische Sprache (Texte stehen schon alle in `texte.js`)
-- [ ] Store-Bilder, Trailer-Szenen, Beschreibung
+## Etappe E – Abrunden
+- [ ] Balancing-Durchlauf über ein ganzes Spieljahr
+- [ ] Ton (Klicks, Glocke) – nur wenn Zeit bleibt

@@ -24,7 +24,7 @@ import { eingesetztIn, daten } from './personen.js';
 import { buchen, kannBezahlen } from './finanzen.js';
 import { zufriedenheitAendern, beduerfnisErfuellt } from './besucher.js';
 import { weg, glaetten } from './wege.js';
-import { punktAufWeg, strasse, strecke } from './bewegung.js';
+import { punktAufWeg, strasse, gastStart, strecke } from './bewegung.js';
 import { gibtToiletten, wertMitnehmen, mussZurToilette, wannZurToilette, gangJetzt, gangOrt, naechsteFreieKabine } from './toiletten.js';
 import { umherPosition } from './umherlaufen.js';
 import { slotBeginn, zeitpunkt } from './zeit.js';
@@ -389,7 +389,7 @@ export function gottesdienstKunden(z, raeume, L, gaeste) {
   gaeste.forEach(({ g, i }) => {
     // Wer gerade noch auf der Toilette ist, kommt erst danach
     const ab = Math.max(S + i * 0.5, ...(g.gaenge || []).map(s => s.zurueckBis));
-    if (kundeAnlegen(z, stationen, { id: g.id, name: g.name }, g.sitz, ab, L.id, strasse(i))) {
+    if (kundeAnlegen(z, stationen, { id: g.id, name: g.name }, g.sitz, ab, L.id, gastStart(L)(i))) {
       g.kaffee.ab = ab;
       const k = z.kaffee.kunden[z.kaffee.kunden.length - 1], wc0 = wertMitnehmen(g, ab);
       if (wc0) { k.wc0 = wc0; k.gaenge = []; k.gang = null; k.unfaelle = 0; }   // Toilettenwert läuft im Kirchkaffee weiter
