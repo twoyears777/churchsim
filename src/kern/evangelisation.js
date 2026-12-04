@@ -21,11 +21,11 @@
 // Der Gang zum Laden ist eine eigene „Bewegung“ { pfad, laenge, t0 } wie beim Kaffee-Einkauf.
 import { EVANGELISATION as E } from '../inhalte/evangelisation.js';
 import { LAUFTEMPO } from '../inhalte/zeit.js';
-import { daten, eingesetztIn } from './personen.js';
+import { daten, eingesetztIn, ehrenamtliche } from './personen.js';
 import { evangelisationLevel, evangelisationErfahrungDazu, evangelisationStand } from './skills.js';
 import { zaehlen, statistik } from './evangelisationStatistik.js';
 import { hindernisBei, fassung, fassungVon } from './moebel.js';
-import { weg, glaetten } from './wege.js';
+import { weg, glaetten, pfadLaenge } from './wege.js';
 import { punktAufWeg } from './bewegung.js';
 import { TAG_MIN, zeitpunkt } from './zeit.js';
 import { termineDerWoche, naechsteKaffeeOeffnung, dauerVon, gottesdienstRaeume } from './ablauf.js';
@@ -44,17 +44,15 @@ export function evangelisationAnlegen(z) {
 
 // Ist dieser Ehrenamtliche jugendlich? (Wer als Jugendlicher Ehrenamtlicher wurde – seit 26.11. gemerkt in herkunft.jugend)
 export const istJugendEA = p => { const d = daten(p); return !!(d && d.herkunft && d.herkunft.jugend); };
-const ehrenamtliche = z => z.personen.filter(p => { const d = daten(p); return d && d.art === 'ehrenamt'; });
 // Schichtbetrieb (27.11.): auch Hauptamtliche können für die Evangelisation eingeteilt werden
 const imDienstplan = z => z.personen.filter(p => { const d = daten(p); return d && (d.art === 'ehrenamt' || (z.schichtbetrieb && d.art === 'hauptamt')); });
 
 // ---- Bewegung ----
-function laenge(pfad) { let l = 0; for (let i = 0; i < pfad.length - 1; i++) l += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y); return l; }
 function gehen(z, von, nach, t) {
   const a = { x: Math.round(von.x), y: Math.round(von.y) }, blockiert = (x, y) => hindernisBei(z, x, y);
   let pfad = glaetten(z, weg(z, a, nach, blockiert), blockiert) || [a, { x: nach.x, y: nach.y }];
   if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
-  return { pfad, laenge: laenge(pfad), t0: t };
+  return { pfad, laenge: pfadLaenge(pfad), t0: t };
 }
 const posBei = (b, t) => punktAufWeg(b, Math.max(0, t - b.t0) * LAUFTEMPO);
 const ankunft = b => b.t0 + b.laenge / LAUFTEMPO;

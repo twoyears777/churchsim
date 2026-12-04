@@ -20,10 +20,10 @@
 // immer, bis sie wirklich angekommen ist – so stimmen Geld und Haltung mit dem überein, was man sieht.
 import { LEER, idx } from './karte.js';
 import { moebelImRaum, moebelBei, hindernisBei, fassung, fassungVon, ladenVon, stuhlStufe } from './moebel.js';
-import { eingesetztIn, daten } from './personen.js';
+import { eingesetztIn, daten, menschVon } from './personen.js';
 import { buchen, kannBezahlen } from './finanzen.js';
 import { zufriedenheitAendern, beduerfnisErfuellt } from './besucher.js';
-import { weg, glaetten } from './wege.js';
+import { weg, glaetten, pfadLaenge } from './wege.js';
 import { punktAufWeg, strasse, gastStart, strecke } from './bewegung.js';
 import { gibtToiletten, wertMitnehmen, mussZurToilette, wannZurToilette, gangJetzt, gangOrt, naechsteFreieKabine } from './toiletten.js';
 import { umherPosition } from './umherlaufen.js';
@@ -197,7 +197,6 @@ export function naechsteSchicht(z, raum, t = z.minuten) {
 }
 
 // ---- Bewegung ----
-function laenge(pfad) { let l = 0; for (let i = 0; i < pfad.length - 1; i++) l += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y); return l; }
 const stehen = (p, t) => ({ pfad: [{ x: p.x, y: p.y }], laenge: 0, t0: t });
 const posBei = (b, t) => punktAufWeg(b, Math.max(0, t - b.t0) * LAUFTEMPO);
 const ankunft = b => b.t0 + b.laenge / LAUFTEMPO;
@@ -213,7 +212,7 @@ function gehen(z, von, nach, t, gerade = false) {
     pfad = glaetten(z, weg(z, a, ziel, blockiert), blockiert) || [a, ziel];
     if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
   }
-  return { pfad, laenge: laenge(pfad), t0: t };
+  return { pfad, laenge: pfadLaenge(pfad), t0: t };
 }
 const TOR = () => {
   const g = GRUNDSTUECK, gw = GEHWEGE.find(w => w.w > w.h && w.y >= g.y + g.h);
@@ -221,7 +220,6 @@ const TOR = () => {
 };
 
 // ---- Menschen finden, Geld und Haltung ----
-const menschVon = (z, id) => z.besucher.find(b => b.id === id) || (z.ort ? z.ort.leute.find(p => p.id === id) : null) || null;
 // Geld-Zahl über einem Kopf (Kaffee, Einkauf, Kollekte nach dem Gottesdienst)
 export function zahlZeigen(z, ort, betrag, art = null) {
   kaffeeAnlegen(z);

@@ -9,6 +9,7 @@ import { buchen } from './finanzen.js';
 import { istJugend } from './konfi.js';
 import { levelVon } from './besucher.js';
 import { MELDUNG_DAUER } from '../inhalte/zeit.js';
+import { alleMenschen } from './personen.js';
 
 // Einblendung „neuer Dauerspender“ noch aktuell? → { code, name, zeit } oder null
 export function dauerspenderMeldung(z) {
@@ -26,7 +27,6 @@ export function dauerspenderAnlegen(z) {
 }
 
 // Alle Menschen mit Haltung (Besucher und Passanten im Ort)
-const alleMenschen = z => [...(z.besucher || []), ...(z.ort ? z.ort.leute : [])];
 // Dauerspender werden können nur Erwachsene (Lukas, 25.11.: Jugendliche erst nach der Konfirmation)
 const erwachsene = z => alleMenschen(z).filter(p => !istJugend(p));
 

@@ -19,6 +19,13 @@ export function personenAnlegen(z) {
 
 // Daten einer Person: Startmitarbeiter aus der Inhaltsdatei, im Spiel dazugekommene (z. B. Ehrenamtliche) tragen sie selbst.
 export function daten(person) { return START_MITARBEITER.find(m => m.id === person.id) || person.daten; }
+// Ordnung (0.1.31): gemeinsame Helfer, vorher in mehreren Dateien je einmal abgeschrieben.
+// Alle Ehrenamtlichen unter den Mitarbeitern
+export const ehrenamtliche = z => z.personen.filter(p => { const d = daten(p); return d && d.art === 'ehrenamt'; });
+// Alle Menschen, die das Spiel kennt: Besucher und Leute im Ort (Passanten)
+export const alleMenschen = z => [...(z.besucher || []), ...(z.ort ? z.ort.leute : [])];
+// Einen Menschen über seine Kennung finden (Besucher zuerst, dann Leute im Ort)
+export const menschVon = (z, id) => z.besucher.find(b => b.id === id) || (z.ort ? z.ort.leute.find(p => p.id === id) : null) || null;
 
 // Neue Person (z. B. Ehrenamtlicher aus einem Besucher) am Tor aufstellen, auf dem nächsten freien Platz.
 export function personHinzufuegen(z, daten, festeId = null) {

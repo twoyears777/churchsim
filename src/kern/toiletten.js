@@ -15,6 +15,7 @@ import { LAUFTEMPO, ABSTAND, ANKUNFT_SPIELRAUM } from '../inhalte/zeit.js';
 import { moebelImRaum } from './moebel.js';
 import { weg, glaetten, wiesenKarte, figurenHindernis, pfadLaenge } from './wege.js';
 import { zufriedenheitAendern } from './besucher.js';
+import { menschVon } from './personen.js';
 
 const EPS = 1e-6;
 export function wcAnlegen(z) { if (!z.wc || !Array.isArray(z.wc.belegt)) z.wc = { belegt: [] }; }
@@ -324,7 +325,6 @@ export function toiletteAktuell(z, id) {
 // ── Unfall bei 100 % (Lukas, 27.11.) ──
 // Wer 100 % erreicht, ohne unterwegs zur Toilette zu sein, verliert Haltung (TOILETTE.unfall). Der Wert springt im Verlauf selbst
 // auf 50 % (verlauf); hier wird nur die Haltung abgezogen – für jeden Unfall genau einmal (gezählt in g.unfaelle).
-const menschVon = (z, id) => z.besucher.find(b => b.id === id) || (z.ort ? z.ort.leute.find(p => p.id === id) : null) || null;
 // Alle, deren Wert gerade zählt: Gäste der Veranstaltungen und Kunden im Kirchkaffee → [{ g, bis }]
 function wcPersonen(z) {
   const liste = [];

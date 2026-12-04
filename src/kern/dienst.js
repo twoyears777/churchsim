@@ -45,12 +45,12 @@ import { GRUNDSTUECK, GEHWEGE } from '../inhalte/umgebung.js';
 import { LEER, idx } from './karte.js';
 import { moebelImRaum, hindernisBei } from './moebel.js';
 import { gemerkt, dauerhaftGemerkt } from './durchgang.js';
-import { daten, startPlatz } from './personen.js';
+import { daten, startPlatz, ehrenamtliche } from './personen.js';
 import { WOCHE_MIN, slotBeginn, zeitpunkt } from './zeit.js';
 import { programmVon, moeglicheVeranstaltungen, dauerVon, mitKirchkaffee } from './ablauf.js';
 import { schichtenVon, schichtZeit, kaffeeBeschaeftigt } from './kirchkaffee.js';
 import { lagerZeitenVon } from './lager.js';
-import { weg, glaetten } from './wege.js';
+import { weg, glaetten, pfadLaenge } from './wege.js';
 import { punktAufWeg } from './bewegung.js';
 import { musikLevel } from './skills.js';
 import { evangelisationVerlassen } from './evangelisation.js';
@@ -68,7 +68,6 @@ export function dienstAnlegen(z) {
 }
 export const schichtbetrieb = z => !!z.schichtbetrieb;
 
-const ehrenamtliche = z => z.personen.filter(p => { const d = daten(p); return d && d.art === 'ehrenamt'; });
 // Alle Mitarbeiter im Dienstplan: Ehrenamtliche und Hauptamtliche
 const mitarbeiter = z => z.personen.filter(p => { const d = daten(p); return d && (d.art === 'ehrenamt' || d.art === 'hauptamt'); });
 const istHA = p => { const d = daten(p); return !!d && d.art === 'hauptamt'; };
@@ -392,7 +391,6 @@ const TOR = () => {
   const g = GRUNDSTUECK, gw = GEHWEGE.find(w => w.w > w.h && w.y >= g.y + g.h);
   return { x: g.tor.x + Math.floor(g.tor.breite / 2), y: gw ? gw.y : g.y + g.h + 1 };
 };
-function laenge(pfad) { let l = 0; for (let i = 0; i < pfad.length - 1; i++) l += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y); return l; }
 // Leistung (27.11.): Der Weg hängt nur von Wänden und Möbeln ab – innerhalb eines Durchgangs wird er je Start und Ziel
 // nur einmal gesucht (vorher bei jedem Ereignis neu, bis zu 6 Stunden vor jeder Schicht).
 function gehen(z, von, nach, t) {
@@ -400,7 +398,7 @@ function gehen(z, von, nach, t) {
   const gefunden = dauerhaftGemerkt(z, `dienstWeg:${a.x},${a.y}>${nach.x},${nach.y}`, () => glaetten(z, weg(z, a, nach, blockiert), blockiert) || [a, { x: nach.x, y: nach.y }]);
   let pfad = gefunden.map(q => ({ ...q }));
   if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
-  return { pfad, laenge: laenge(pfad), t0: t };
+  return { pfad, laenge: pfadLaenge(pfad), t0: t };
 }
 const ankunft = b => b.t0 + b.laenge / LAUFTEMPO;
 // Freies Kästchen im Raum, möglichst nah an ort (sonst nah an der Mitte)

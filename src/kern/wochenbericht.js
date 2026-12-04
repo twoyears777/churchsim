@@ -14,11 +14,11 @@ import { summe, kaffeeBilanz } from './finanzen.js';
 import { berichteDerWoche } from './berichte.js';
 import { mitgliederVon } from './mitglieder.js';
 import { levelVon } from './besucher.js';
+import { alleMenschen } from './personen.js';
 
 const montag = woche => woche * WOCHE_MIN + W.stunde * 60;   // Montag 8:00 dieser Woche (Spielminuten)
 const rund1 = n => Math.round(n * 10) / 10;
 const cent = n => Math.round(n * 100) / 100;
-const alleMenschen = z => [...(z.besucher || []), ...(z.ort ? z.ort.leute : [])];
 const SLOT_FOLGE = { vormittag: 0, nachmittag: 1, abend: 2 };
 
 // „Foto“ vom Stand der Gemeinde

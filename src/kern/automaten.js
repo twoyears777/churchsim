@@ -21,6 +21,7 @@ import { zufriedenheitAendern } from './besucher.js';
 import { gangZu, gangAufDemWeg } from './toiletten.js';
 import { wiesenKarte } from './wege.js';
 import { zahlZeigen } from './kirchkaffee.js';
+import { menschVon } from './personen.js';
 
 const EPS = 1e-6;
 const NACHBARN = [[0, 1], [1, 0], [-1, 0], [0, -1]];
@@ -150,7 +151,6 @@ export function automatGangSeelsorge(z, raeume, besuch, personId, von, nach, ab)
 }
 
 // ---- Bezahlen ----
-const menschVon = (z, id) => z.besucher.find(b => b.id === id) || (z.ort ? z.ort.leute.find(p => p.id === id) : null) || null;
 function offeneKaeufe(z) {
   const liste = [];
   for (const L of z.laeufe || []) for (const g of L.gaeste || []) for (const s of g.gaenge || []) if (s.ware && !s.ergebnis) liste.push({ s, id: g.id });
