@@ -15,6 +15,8 @@ export function strecke(z, speicher, schluessel, von, nach) {
   }
   return speicher.get(schluessel);
 }
+// Wo steht jemand auf seinem Weg b zur Zeit t? (gemeinsam für Kirchkaffee und Evangelisation, 0.1.44)
+export const posBei = (b, t) => punktAufWeg(b, Math.max(0, t - b.t0) * LAUFTEMPO);
 export function punktAufWeg({ pfad }, d) {
   for (let i = 0; i < pfad.length - 1; i++) {
     const a = pfad[i], c = pfad[i + 1], len = Math.hypot(c.x - a.x, c.y - a.y);

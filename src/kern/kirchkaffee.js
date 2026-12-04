@@ -19,12 +19,12 @@
 // Jede Figur hat eine „Bewegung“ { pfad, laenge, t0 }: Ab Zeit t0 läuft sie den Pfad entlang. Die Spiellogik wartet
 // immer, bis sie wirklich angekommen ist – so stimmen Geld und Haltung mit dem überein, was man sieht.
 import { LEER, idx } from './karte.js';
-import { moebelImRaum, moebelBei, hindernisBei, fassung, fassungVon, ladenVon, stuhlStufe } from './moebel.js';
+import { moebelImRaum, moebelBei, fassung, fassungVon, ladenVon, stuhlStufe } from './moebel.js';
 import { eingesetztIn, daten, menschVon } from './personen.js';
 import { buchen, kannBezahlen } from './finanzen.js';
 import { zufriedenheitAendern, beduerfnisErfuellt } from './besucher.js';
-import { weg, glaetten, pfadLaenge } from './wege.js';
-import { punktAufWeg, strasse, gastStart, strecke } from './bewegung.js';
+import { fussweg, torPunkt } from './wege.js';
+import { punktAufWeg, posBei, strasse, gastStart, strecke } from './bewegung.js';
 import { gibtToiletten, wertMitnehmen, mussZurToilette, wannZurToilette, gangJetzt, gangOrt, naechsteFreieKabine } from './toiletten.js';
 import { umherPosition } from './umherlaufen.js';
 import { slotBeginn, zeitpunkt } from './zeit.js';
@@ -34,10 +34,10 @@ import { PREIS_TASSE, MAX_SCHICHTEN, SCHICHT_ENDE, LADEN_MINUTEN, EINKAUF, STEHE
 import { ORT } from '../inhalte/ort.js';
 import { neuePerson } from './besucher.js';
 import { platzImGebiet } from './einzugsgebiet.js';
-import { GRUNDSTUECK, GEHWEGE, LADEN } from '../inhalte/umgebung.js';
+import { LADEN } from '../inhalte/umgebung.js';
 import { AUTOMAT, AUTOMATEN } from '../inhalte/automaten.js';
 import { aktiveSchicht } from './dienst.js';
-import { kaufzeitenImKirchkaffee, gangJetztZumAutomaten, automatZumAuffuellen, auffuellen, auffuellPlatz } from './automaten.js';
+import { festerWuerfel as fest, kaufzeitenImKirchkaffee, gangJetztZumAutomaten, automatZumAuffuellen, auffuellen, auffuellPlatz } from './automaten.js';
 
 const EPS = 1e-6;
 const NACHBARN = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -198,26 +198,12 @@ export function naechsteSchicht(z, raum, t = z.minuten) {
 
 // ---- Bewegung ----
 const stehen = (p, t) => ({ pfad: [{ x: p.x, y: p.y }], laenge: 0, t0: t });
-const posBei = (b, t) => punktAufWeg(b, Math.max(0, t - b.t0) * LAUFTEMPO);
 const ankunft = b => b.t0 + b.laenge / LAUFTEMPO;
 const angekommen = (b, t) => t >= ankunft(b) - EPS;
 const istBei = (b, p, t) => { const e = b.pfad[b.pfad.length - 1]; return angekommen(b, t) && e.x === p.x && e.y === p.y; };
 // Weg von a nach b ab Zeit t. gerade: direkt (z. B. Theke ↔ Maschine), sonst um Wände und Möbel herum.
-function gehen(z, von, nach, t, gerade = false) {
-  const a = { x: Math.round(von.x), y: Math.round(von.y) }, ziel = { x: nach.x, y: nach.y };
-  let pfad;
-  if (gerade) pfad = [{ x: von.x, y: von.y }, ziel];
-  else {
-    const blockiert = (x, y) => hindernisBei(z, x, y);
-    pfad = glaetten(z, weg(z, a, ziel, blockiert), blockiert) || [a, ziel];
-    if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
-  }
-  return { pfad, laenge: pfadLaenge(pfad), t0: t };
-}
-const TOR = () => {
-  const g = GRUNDSTUECK, gw = GEHWEGE.find(w => w.w > w.h && w.y >= g.y + g.h);
-  return { x: g.tor.x + Math.floor(g.tor.breite / 2), y: gw ? gw.y : g.y + g.h + 1 };
-};
+const gehen = (z, von, nach, t, gerade = false) => fussweg(z, von, nach, t, { gerade });
+const TOR = torPunkt;
 
 // ---- Menschen finden, Geld und Haltung ----
 // Geld-Zahl über einem Kopf (Kaffee, Einkauf, Kollekte nach dem Gottesdienst)
@@ -525,12 +511,7 @@ function maschineFuellen(z, pos, menge) {
   const mm = moebelBei(z, pos.x, pos.y);
   if (mm && istMaschine(mm)) mm.fuellung = Math.min(fassungVon(mm), (mm.fuellung || 0) + menge);
 }
-// „Würfel“ 0–1, fest aus einem Schlüssel gerechnet (wie beim Automaten) – will dieser Kunde ein Sandwich? (27.11.)
-function fest(schluessel) {
-  let h = 2166136261;
-  for (const c of schluessel) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return ((h >>> 0) % 10000) / 10000;
-}
+// Will dieser Kunde ein Sandwich? (27.11.) – fester „Würfel“ wie beim Automaten
 export const willSandwich = k => fest(`sandwich:${k.lauf || k.besuch || ''}:${k.id}`) < SANDWICH.chance;
 
 // Ein Schritt für eine Station → true, wenn sich etwas geändert hat

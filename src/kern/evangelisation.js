@@ -24,9 +24,9 @@ import { LAUFTEMPO } from '../inhalte/zeit.js';
 import { daten, eingesetztIn, ehrenamtliche } from './personen.js';
 import { evangelisationLevel, evangelisationErfahrungDazu, evangelisationStand } from './skills.js';
 import { zaehlen, statistik } from './evangelisationStatistik.js';
-import { hindernisBei, fassung, fassungVon } from './moebel.js';
-import { weg, glaetten, pfadLaenge } from './wege.js';
-import { punktAufWeg } from './bewegung.js';
+import { fassung, fassungVon } from './moebel.js';
+import { fussweg } from './wege.js';
+import { posBei } from './bewegung.js';
 import { TAG_MIN, zeitpunkt } from './zeit.js';
 import { termineDerWoche, naechsteKaffeeOeffnung, dauerVon, gottesdienstRaeume } from './ablauf.js';
 import { offenBei, kirchkaffeeZustand } from './kirchkaffee.js';
@@ -48,13 +48,7 @@ export const istJugendEA = p => { const d = daten(p); return !!(d && d.herkunft 
 const imDienstplan = z => z.personen.filter(p => { const d = daten(p); return d && (d.art === 'ehrenamt' || (z.schichtbetrieb && d.art === 'hauptamt')); });
 
 // ---- Bewegung ----
-function gehen(z, von, nach, t) {
-  const a = { x: Math.round(von.x), y: Math.round(von.y) }, blockiert = (x, y) => hindernisBei(z, x, y);
-  let pfad = glaetten(z, weg(z, a, nach, blockiert), blockiert) || [a, { x: nach.x, y: nach.y }];
-  if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
-  return { pfad, laenge: pfadLaenge(pfad), t0: t };
-}
-const posBei = (b, t) => punktAufWeg(b, Math.max(0, t - b.t0) * LAUFTEMPO);
+const gehen = (z, von, nach, t) => fussweg(z, von, nach, t);
 const ankunft = b => b.t0 + b.laenge / LAUFTEMPO;
 const dauer = b => b.laenge / LAUFTEMPO;
 

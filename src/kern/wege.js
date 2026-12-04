@@ -152,3 +152,21 @@ export function glaetten(z, pfad, blockiert = () => false, wiese = wiesenKarte(z
   if (ergebnis[ergebnis.length - 1] !== ziel) ergebnis.push(ziel);
   return ergebnis;
 }
+
+// ---- Gemeinsame Laufwege (Ordnung im Code, 0.1.44): vorher fast gleich in kirchkaffee.js, dienst.js und evangelisation.js ----
+// Weg von „von“ nach „nach“ ab Zeit t, um Wände und Möbel herum. gerade: direkt (z. B. Theke ↔ Maschine).
+// merken: Name für den Dauer-Merkzettel (nur, wenn der Weg allein von Wänden und Möbeln abhängt).
+export function fussweg(z, von, nach, t, { gerade = false, merken = null } = {}) {
+  const a = { x: Math.round(von.x), y: Math.round(von.y) }, ziel = { x: nach.x, y: nach.y };
+  if (gerade) { const pfad = [{ x: von.x, y: von.y }, ziel]; return { pfad, laenge: pfadLaenge(pfad), t0: t }; }
+  const blockiert = (x, y) => hindernisBei(z, x, y);
+  const suchen = () => glaetten(z, weg(z, a, ziel, blockiert), blockiert) || [a, ziel];
+  let pfad = merken ? dauerhaftGemerkt(z, `${merken}:${a.x},${a.y}>${ziel.x},${ziel.y}`, suchen).map(q => ({ ...q })) : suchen();
+  if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
+  return { pfad, laenge: pfadLaenge(pfad), t0: t };
+}
+// Das Kästchen auf dem Gehweg vor dem Tor (dort kommen Ehrenamtliche und Kirchkaffee-Einkäufer an und gehen)
+export function torPunkt() {
+  const g = GRUNDSTUECK, gw = GEHWEGE.find(w => w.w > w.h && w.y >= g.y + g.h);
+  return { x: g.tor.x + Math.floor(g.tor.breite / 2), y: gw ? gw.y : g.y + g.h + 1 };
+}

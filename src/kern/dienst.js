@@ -41,16 +41,15 @@ import { VERANSTALTUNGEN } from '../inhalte/veranstaltungen.js';
 import { EVANGELISATION } from '../inhalte/evangelisation.js';
 import { BUERO } from '../inhalte/buero.js';
 import { MOEBEL } from '../inhalte/moebel.js';
-import { GRUNDSTUECK, GEHWEGE } from '../inhalte/umgebung.js';
 import { LEER, idx } from './karte.js';
 import { moebelImRaum, hindernisBei } from './moebel.js';
-import { gemerkt, dauerhaftGemerkt } from './durchgang.js';
+import { gemerkt } from './durchgang.js';
 import { daten, startPlatz, ehrenamtliche } from './personen.js';
 import { WOCHE_MIN, slotBeginn, zeitpunkt } from './zeit.js';
 import { programmVon, moeglicheVeranstaltungen, dauerVon, mitKirchkaffee } from './ablauf.js';
 import { schichtenVon, schichtZeit, kaffeeBeschaeftigt } from './kirchkaffee.js';
 import { lagerZeitenVon } from './lager.js';
-import { weg, glaetten, pfadLaenge } from './wege.js';
+import { fussweg, torPunkt } from './wege.js';
 import { punktAufWeg } from './bewegung.js';
 import { musikLevel } from './skills.js';
 import { evangelisationVerlassen } from './evangelisation.js';
@@ -396,19 +395,10 @@ export function besuchendeEhrenamtliche(z, raeume, L, g, zufall = Math.random) {
 }
 
 // ---- Wo steht ein Ehrenamtlicher in seiner Schicht? ----
-const TOR = () => {
-  const g = GRUNDSTUECK, gw = GEHWEGE.find(w => w.w > w.h && w.y >= g.y + g.h);
-  return { x: g.tor.x + Math.floor(g.tor.breite / 2), y: gw ? gw.y : g.y + g.h + 1 };
-};
+const TOR = torPunkt;
 // Leistung (27.11.): Der Weg hängt nur von Wänden und Möbeln ab – innerhalb eines Durchgangs wird er je Start und Ziel
 // nur einmal gesucht (vorher bei jedem Ereignis neu, bis zu 6 Stunden vor jeder Schicht).
-function gehen(z, von, nach, t) {
-  const a = { x: Math.round(von.x), y: Math.round(von.y) }, blockiert = (x, y) => hindernisBei(z, x, y);
-  const gefunden = dauerhaftGemerkt(z, `dienstWeg:${a.x},${a.y}>${nach.x},${nach.y}`, () => glaetten(z, weg(z, a, nach, blockiert), blockiert) || [a, { x: nach.x, y: nach.y }]);
-  let pfad = gefunden.map(q => ({ ...q }));
-  if (pfad[0].x !== von.x || pfad[0].y !== von.y) pfad = [{ x: von.x, y: von.y }, ...pfad];
-  return { pfad, laenge: pfadLaenge(pfad), t0: t };
-}
+const gehen = (z, von, nach, t) => fussweg(z, von, nach, t, { merken: 'dienstWeg' });
 const ankunft = b => b.t0 + b.laenge / LAUFTEMPO;
 // Freies Kästchen im Raum, möglichst nah an ort (sonst nah an der Mitte)
 function platzImRaum(z, raum, ort, p) {

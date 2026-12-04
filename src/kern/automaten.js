@@ -36,20 +36,20 @@ export function automatStufe(m) { const a = automatTyp(m.art); return a.stufen[M
 export function lagerVon(m) { return automatStufe(m).lager; }
 
 // „Würfel“ 0–1, fest aus einem Schlüssel gerechnet (wie startWert in toiletten.js)
-function fest(schluessel) {
+export function festerWuerfel(schluessel) {
   let h = 2166136261;
   for (const c of schluessel) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return ((h >>> 0) % 10000) / 10000;
 }
 // Will diese Person bei diesem Besuch etwas aus diesem Automaten? (besuch: Kennung des Besuchs)
 // chance: Kaufchance (Stufen, 27.11.: der beste Automat dieser Art, der verkauft – chanceVon); ohne Angabe die Grundchance
-export function willKaufen(a, besuch, personId, chance = a.chance) { return fest(`${a.id}:${besuch}:${personId}`) < chance; }
+export function willKaufen(a, besuch, personId, chance = a.chance) { return festerWuerfel(`${a.id}:${besuch}:${personId}`) < chance; }
 export function chanceVon(z, raeume, a) {
   return automatenImBetrieb(z, raeume, a.id).reduce((c, x) => Math.max(c, automatStufe(x.m).chance || a.chance), a.chance);
 }
 // Zweite Chance nach der Veranstaltung bzw. dem Gespräch (Lukas, 27.11.): eigener Besuchs-Schlüssel „…:nachher“
 export const nachherBesuch = besuch => `${besuch}:nachher`;
-const zeitpunktAnteil = (a, besuch, personId) => fest(`${a.id}:${besuch}:${personId}:wann`);
+const zeitpunktAnteil = (a, besuch, personId) => festerWuerfel(`${a.id}:${besuch}:${personId}:wann`);
 
 // Alle Automaten dieser Art, an denen verkauft wird (fertiger Raum des richtigen Typs), mit dem Platz davor
 function stellplatz(z, raum, m) {
