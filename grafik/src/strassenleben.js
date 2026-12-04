@@ -3,6 +3,7 @@
 //
 //   const leben = strassenleben(engine, { strassen: [{ x, y, w, h, richtung: 'waagrecht' }], gehwege: [{ x, y, w, h }], frei: [{ x, y, w, h }] });
 //   leben.aus() / leben.an()   ·   leben.entferne()
+//   passanten: false lässt die Fußgänger weg (z. B. wenn das Spiel eigene Figuren auf die Gehwege schickt); radAnteil: wie viele Fahrzeuge Fahrräder sind
 //
 // Regeln, damit es echt wirkt:
 //   - Rechtsverkehr: wer nach rechts fährt, fährt unten; wer nach unten fährt, fährt links.
@@ -17,7 +18,7 @@ const FARBEN = ['rot', 'blau', 'weiss', 'gruen', 'gelb', 'grau'];
 const SCHIRME = ['schirm_rot', 'schirm_blau', 'schirm_gelb', 'schirm_dunkel', 'schirm_dunkel'];
 const DINGE_IN_DER_HAND = [null, null, null, 'einkaufstuete', 'becher', null, 'regenschirm'];
 
-export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autosJe = 13, passantenJe = 9, laternenAbstand = 8, saat = 31 } = {}) {
+export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autosJe = 13, passanten: mitPassanten = true, passantenJe = 9, radAnteil = 0.25, laternenAbstand = 8, saat = 31 } = {}) {
   const z = zufall(saat), dinge = [], autos = [], passanten = [];
   const waag = s => (s.richtung || (s.w >= s.h ? 'waagrecht' : 'senkrecht')) === 'waagrecht';
   const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -51,10 +52,10 @@ export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autos
   for (const sp of spuren) {
     const n = Math.max(1, Math.round((sp.bis - sp.von) / autosJe));
     for (let i = 0; i < n; i++) {
-      const art = sp.wg && z() < 0.15 ? 'kleinbus' : 'auto', lang = art === 'kleinbus' ? 3 : 2;
+      const art = z() < radAnteil && e.katalog.has('radfahrer') ? 'radfahrer' : sp.wg && z() < 0.15 ? 'kleinbus' : 'auto', lang = art === 'kleinbus' ? 3 : art === 'radfahrer' ? 1 : 2;
       const v = { farbe: z.wahl(FARBEN) }; if (!sp.wg) v.sicht = sp.vor > 0 ? 'vorn' : 'hinten';
       const d = e.welt.ding(art, { v, spiegel: sp.wg && sp.vor < 0 }); d.z.faehrt = true;
-      const a = { d, sp, lang: sp.wg ? lang : 2, pos: sp.von + (sp.bis - sp.von) * (i + z() * 0.5) / n, tempo: 0, ziel: 2.4 + z() * 1.2, pause: 0, nachts: z() < 0.35 };
+      const a = { d, sp, lang: sp.wg || art === 'radfahrer' ? lang : 2, pos: sp.von + (sp.bis - sp.von) * (i + z() * 0.5) / n, tempo: 0, ziel: art === 'radfahrer' ? 1.2 + z() * 0.5 : 2.4 + z() * 1.2, pause: 0, nachts: z() < 0.35 };
       sp.autos.push(a); autos.push(a); dinge.push(d);
     }
   }
@@ -72,7 +73,7 @@ export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autos
 
   // ---- Passanten ----
   const wege = gehwege.map(g => ({ g, wg: g.w >= g.h, von: (g.w >= g.h ? g.x : g.y) - 3, bis: (g.w >= g.h ? g.x + g.w : g.y + g.h) + 3 }));
-  for (const w of wege) {
+  for (const w of mitPassanten ? wege : []) {
     const n = Math.max(1, Math.round((w.bis - w.von) / passantenJe));
     for (let i = 0; i < n; i++) {
       const art = z() < 0.12 ? 'kind' : z() < 0.25 ? 'senior' : z() < 0.4 ? 'jugend' : 'erwachsen';
@@ -131,9 +132,10 @@ export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autos
       const soll = frei < 0.05 ? 0 : Math.min(a.ziel, frei * 1.6);
       a.tempo += Math.max(-6 * dt, Math.min(2.2 * dt, soll - a.tempo)); if (a.tempo < 0) a.tempo = 0;
       a.pos += sp.vor * a.tempo * dt;
-      if ((a.pos - sp.bis) * sp.vor > 0) { a.pos = sp.vor > 0 ? sp.von : sp.bis; a.d.v.farbe = z.wahl(FARBEN); a.d.aendere && a.d.aendere({ farbe: a.d.v.farbe }); }
+      if ((a.pos - sp.bis) * sp.vor > 0 && !sp.autos.some(b => b !== a && Math.abs(b.pos - (sp.vor > 0 ? sp.von : sp.bis)) < (a.lang + b.lang) / 2 + 1.5)) { a.pos = sp.vor > 0 ? sp.von : sp.bis;   // nur neu einsetzen, wenn der Anfang frei ist (sonst wartet es unsichtbar)
+        a.d.v.farbe = z.wahl(FARBEN); a.d.aendere && a.d.aendere({ farbe: a.d.v.farbe }); }
       a.d.z.faehrt = a.tempo > 0.15;
-      if (sp.wg) { a.d.x = a.pos; a.d.y = sp.quer + 0.38; } else { a.d.x = sp.quer; a.d.y = a.pos + 1; /* Fuß des senkrecht fahrenden Autos liegt unten */ }
+      if (sp.wg) { a.d.x = a.pos; a.d.y = sp.quer + 0.38; } else { a.d.x = sp.quer; a.d.y = a.pos + a.lang / 2; /* Fuß des senkrecht fahrenden Fahrzeugs liegt unten */ }
     }
   };
   e.vorBild.push(schritt);

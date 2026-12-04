@@ -3,6 +3,12 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.40
+
+**Grafik**
+- Auf den Gehwegen laufen keine ausgedachten Passanten mehr – so verwechselt man sie nicht mit den Menschen des Spiels
+- Dafür fahren zwischen den Autos jetzt auch Radfahrer
+
 ## 0.1.39
 
 **Bedienung (neues Spiel-Design)**

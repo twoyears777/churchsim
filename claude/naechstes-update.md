@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.39 (04.12.2026)
-**Nächste Version:** 0.1.40
+**Live im Spiel:** 0.1.40 (04.12.2026)
+**Nächste Version:** 0.1.41
 
-## Gesammelt für 0.1.40
+## Gesammelt für 0.1.41
 
 (noch nichts)
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.40 (04.12.2026)
+- **Keine Passanten mehr, dafür Radfahrer (Wunsch von Lukas: Passanten kollidieren mit dem Spiel):** `grafik/` aus `twoyears-grafik` neu kopiert. Der Anschluss startet das Straßenleben mit `passanten: false` (Fußgänger gibt es in der Engine weiter, Church-Sim schaltet sie nur ab); etwa jedes vierte Fahrzeug ist ein Radfahrer mit Helm (Katalog `radfahrer`). Fahrzeuge tauchen am Straßenanfang erst auf, wenn dort Platz ist. Aussehen ist Entwurf.
 
 ### 0.1.39 (04.12.2026)
 - **Grafik-Engine Update 3 + 4 (Auftrag an Claude als Entwicklungsstudio, 04.12.2026):** `grafik/` aus `twoyears-grafik` neu kopiert. Jahreszeiten nach dem Spieldatum (`spiel.uhr()` liefert dafür zusätzlich den Monat, nur lesend; `start.js` reicht ihn an `zeige()` weiter), Schnee von Dezember bis Februar, Tierleben (Spatzen, Schmetterlinge, Glühwürmchen – nur Deko), Passanten mit Mütze/Schal im Winter und Schirm bei Regen, Lichtschein nachts, Bildrand-Abdunklung, Pfützen. Aussehen und Schneemonate sind Entwurf. Vorschlag für den Changelog: „Jahreszeiten nach dem Spieldatum (blühende, bunte und kahle Bäume, Schnee im Winter), Tiere auf den Wiesen, Passanten mit Mütze und Schirm, warmer Lichtschein nachts, Pfützen nach Regen“.

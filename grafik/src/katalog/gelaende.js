@@ -14,6 +14,36 @@ const KUEHL = mische(F.glas, F.papier, 0.5);             // kühleres Licht der 
 const FEUER = mische(F.flamme, F.orange, 0.4), STUBE = mische(WARM, F.orange, 0.3);   // Feuerschein, Licht hinter Fenstern
 const SAND = heller(F.holzBlass, 0.3), SCHNEE = mische(F.papier, F.glas, 0.16), SCHWARZ = mische(F.schwarz, F.metallDunkel, 0.5);
 const LACK = { rot: F.rot, blau: F.blau, weiss: F.kunststoff, gruen: F.stoffGruen, gelb: F.gelb, grau: F.stoffGrau, orange: F.orange };
+// Fahrrad mit Fahrer: Die Beine treten in 6 Bildern (Kurbel einmal herum), die einmal gerastert und dann der Reihe nach gezeigt werden.
+const HEMD = ['#5a8fc4', '#e08a3c', '#6f9f52', '#b6463f', '#7a5aa6', '#e0a020', '#3d4552'], HAUT_RAD = ['#f1c7a5', '#d9a07a', '#a8714f', '#7a4e34'];
+// Knie zwischen Hüfte h und Fuß f finden (zwei gleich lange Beinteile, Knie nach vorn)
+function knie(h, f, l, vorn) { const dx = f[0] - h[0], dy = f[1] - h[1], d = Math.min(Math.hypot(dx, dy), l * 1.98), m = [(h[0] + f[0]) / 2, (h[1] + f[1]) / 2], q = Math.sqrt(Math.max(0, l * l - d * d / 4)) / (Math.hypot(dx, dy) || 1); return [m[0] - dy * q * vorn, m[1] + dx * q * vorn]; }
+function radSeite(s, v, k) {
+  const rahmen = LACK[v.farbe || 'blau'], hemd = HEMD[v.hemd || 0], haut = HAUT_RAD[v.haut || 0], hose = '#3d4552';
+  const a = k / 6 * 6.2832, C = [0, -18], H = [-9, -60], P1 = [C[0] + Math.cos(a) * 8, C[1] + Math.sin(a) * 8], P2 = [C[0] - Math.cos(a) * 8, C[1] - Math.sin(a) * 8];
+  const bein = (P, f) => { const K = knie(H, P, 26, -1); s.zug([H, K, P]).ziehe(f, 9); s.rund(P[0] - 5, P[1] - 3, 13, 6, 3).male('#4a3a30', { breite: 1.8 }); };
+  bein(P2, dunkler(hose, 0.25));
+  s.zug([[-30, -17], [0, -18], [-9, -50], [-30, -17]]).zug([[0, -18], [22, -50], [-9, -50]]).zug([[22, -50], [30, -17]]).ziehe(rahmen, 4.5);
+  s.zug([[22, -50], [25, -60], [18, -63]]).ziehe(STIL.linie, 3.5); s.rund(-17, -55, 16, 5, 2.5).male('#4a3a30', { breite: 1.8 });
+  s.kreis(0, -18, 4).male(F.metallHell, { breite: 1.5 });
+  bein(P1, hose);
+  s.zug([H, [6, -90]]).ziehe(hemd, 16); s.zug([[5, -86], [19, -63]]).ziehe(hemd, 7); s.kreis(19, -63, 3.5).male(haut, { breite: 1.6 });
+  s.kreis(13, -104, 11).male(haut, { breite: 2.2 }); s.punkt(19, -105, 1.6, STIL.linie);
+  s.pfad(p => { p.moveTo(1, -104); p.bezierCurveTo(1, -122, 26, -122, 26, -106); p.closePath(); }, [1, -118, 26, -104]).male(v.helm || '#e9636a', { breite: 2 });
+}
+function radVorn(s, v, k, hinten) {
+  const rahmen = LACK[v.farbe || 'blau'], hemd = HEMD[v.hemd || 0], haut = HAUT_RAD[v.haut || 0], hose = '#3d4552', u = Math.sin(k / 6 * 6.2832) * 7;
+  s.rund(-4, -38, 8, 38, 4).male(F.gummi, { breite: 2 });                                         // Reifen (von vorn ganz schmal)
+  for (const [x, dy] of [[-8, u], [8, -u]]) { s.zug([[x * 0.8, -58], [x * 1.3, -36 + dy], [x * 0.9, -14 + dy]]).ziehe(hose, 9); s.rund(x * 0.9 - 5, -16 + dy, 10, 6, 3).male('#4a3a30', { breite: 1.8 }); }
+  s.zug([[0, -36], [0, -60]]).ziehe(rahmen, 5); s.zug([[-21, -64], [21, -64]]).ziehe(STIL.linie, 3.5);
+  s.rund(-13, -94, 26, 38, 10).male(hemd, { breite: 2.4 }); for (const x of [-1, 1]) { s.zug([[x * 11, -88], [x * 19, -66]]).ziehe(hemd, 7); s.kreis(x * 20, -64, 3.5).male(haut, { breite: 1.6 }); }
+  s.kreis(0, -104, 11).male(haut, { breite: 2.2 });
+  if (!hinten) { s.punkt(-4, -104, 1.6, STIL.linie); s.punkt(4, -104, 1.6, STIL.linie); s.ellipse(0, -36, 3.5, 2.5).male(F.licht, { breite: 1.5 }); }
+  else s.rund(-3, -30, 6, 5, 2).male(F.stoffRot, { breite: 1.5 });
+  s.pfad(p => { p.moveTo(-12, hinten ? -100 : -106); p.bezierCurveTo(-12, -124, 12, -124, 12, hinten ? -100 : -106); p.closePath(); }, [-12, -120, 12, -100]).male(v.helm || '#e9636a', { breite: 2 });
+}
+const RAD_TEILE = { speichen(s) { s.kreis(0, 0, 17).male('#5a5f68', { breite: 3, volumen: 0, linie: true }); s.kreis(0, 0, 13).male('#e9e5dc', { breite: 1.5, volumen: 0 }); for (let i = 0; i < 3; i++) s.zug([[Math.cos(i * 1.047) * 13, Math.sin(i * 1.047) * 13], [-Math.cos(i * 1.047) * 13, -Math.sin(i * 1.047) * 13]]).ritze(STIL.linie, 1.4, 0.6); s.punkt(0, 0, 2.5, F.metallDunkel); }, schein(s) { s.ellipse(0, 0, 7, 8).male('#fff', { linie: false, volumen: 0 }); } };
+for (let k = 0; k < 6; k++) { RAD_TEILE['seite' + k] = (s, v) => radSeite(s, v, k); RAD_TEILE['vorn' + k] = (s, v) => radVorn(s, v, k, false); RAD_TEILE['hinten' + k] = (s, v) => radVorn(s, v, k, true); }
 const STOFF = { rot: F.stoffRot, blau: F.stoffBlau, gelb: F.stoffGelb, gruen: F.stoffGruen, weiss: F.papier };
 const TONNE = { grau: [mische(F.metallDunkel, F.stoffGrau, 0.45), F.metallDunkel], braun: [mische(F.erde, F.holzDunkel, 0.5), dunkler(F.erde, 0.3)], gelb: [mische(F.metallDunkel, F.stoffGrau, 0.45), F.gelb] };
 
@@ -467,6 +497,17 @@ export const GELAENDE = [
         const v = si === 'vorn'; m.schatten(98, 190, 20, 0, -92, true); m.teil(si, 0, wip * 0.7); if (f) m.partikel('staub', 0, v ? -186 : 2, 5);
         if (an) { if (v) fahrlicht(m, [[-33, -31], [33, -31]], [], 0, 70); else fahrlicht(m, [], [[-35, -38], [35, -38]], 0, -250); }
       }
+    }
+  },
+  {
+    id: 'radfahrer', name: 'Radfahrer', kategorie: 'fahrzeuge', groesse: [1, 1], varianten: { farbe: ['rot', 'blau', 'weiss', 'gruen', 'gelb', 'grau'], sicht: ['seite', 'vorn', 'hinten'] }, zustand: { faehrt: false },
+    beschreibung: 'Radfahrer mit Helm von der Seite (d.spiegel dreht die Fahrtrichtung) oder von vorn/hinten (v.sicht). Fährt er, treten die Beine und die Räder drehen sich; nachts brennt vorn ein kleines Licht. Hemd, Haut und Helm wechseln mit der Saat.',
+    bereite(d) { const z = zufall(d.saat); if (d.v.hemd === undefined) d.v.hemd = Math.floor(z() * HEMD.length); if (d.v.haut === undefined) d.v.haut = Math.floor(z() * HAUT_RAD.length); if (d.v.helm === undefined) d.v.helm = z.wahl(['#e9636a', '#f2c14e', '#fffaf0', '#5a8fc4', '#3d4552']); },
+    teile: RAD_TEILE,
+    aufbau(m, d, t) {
+      const si = d.v.sicht || 'seite', f = d.z.faehrt, k = f ? Math.floor(t * 9 + d.saat) % 6 : 0, wip = f ? Math.sin(t * 18 + d.saat) * 0.6 : 0, g = 1.4;   // g: so groß wie die Fußgänger-Figuren
+      if (si === 'seite') { m.schatten(86 * g, 20 * g, 30, 0, 0); for (const x of [-30, 30]) m.teil('speichen', x * g, -17 * g, { dreh: f ? t * 10 : 0, sx: g }); m.teil('seite' + k, 0, wip, { tiefe: 0.01, sx: g }); if (m.nacht > 0.5) { m.teil('schein', 30 * g, -46 * g, { sx: 0.45, ebene: EBENE.leucht, ton: F.licht, alpha: 0.9 }); m.licht(70, -8, 1.1, F.licht, 0.7); } }
+      else { m.schatten(40 * g, 60 * g, 30, 0, -20 * g); m.teil(si + k, 0, wip, { sx: g }); if (m.nacht > 0.5) { if (si === 'vorn') { m.teil('schein', 0, -36 * g, { sx: 0.45, ebene: EBENE.leucht, ton: F.licht, alpha: 0.9 }); m.licht(0, 40, 1.1, F.licht, 0.7); } else m.teil('schein', 0, -28 * g, { sx: 0.35, ebene: EBENE.leucht, ton: F.rot, alpha: 0.8 }); } }
     }
   },
   {

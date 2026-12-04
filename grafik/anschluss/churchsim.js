@@ -2,7 +2,8 @@
 // Church-Sim bleibt unverändert der Chef über alle Regeln; dieser Anschluss übersetzt nur.
 //
 //   const ansicht = churchsimAnsicht(engine, { feld: FELD, umgebung: { STRASSEN, GEHWEGE, NACHBARN, BAEUME, GRUNDSTUECK, LADEN }, ladenText: 'Laden', leben: true });
-//   leben: Autos, Passanten und Laternen auf Straßen und Gehwegen (nur Deko, Vorschlag; false schaltet es ab)
+//   leben: Autos, Radfahrer und Laternen auf Straßen und Gehwegen (nur Deko; false schaltet es ab)
+//   passanten: Fußgänger auf den Gehwegen – in Church-Sim aus, weil das Spiel eigene Figuren dort laufen lässt (Wunsch von Lukas)
 //   tiere: Spatzen, Schmetterlinge und Glühwürmchen auf den Wiesen (nur Deko, Vorschlag; false schaltet es ab)
 //   monat (1–12) in zeige(): Jahreszeit für Bäume, Tiere und Passanten; von Dezember bis Februar liegt etwas Schnee (Vorschlag)
 //   in jedem Bild:  ansicht.zeige(spiel.karte(), { stunde: 10.5, monat: 11, markiert: id, getragen: id });
@@ -64,7 +65,7 @@ const EIGENE = [
   }
 ];
 
-export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, ladenText = '', leben = true, tiere = true } = {}) {
+export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, ladenText = '', leben = true, passanten = false, tiere = true } = {}) {
   for (const a of EIGENE) if (!e.katalog.has(a.id)) e.registriere(a);
   let gebaut = '', lichter = [], B = 0, H = 0, raumVon = new Map(), typVon = new Map();
   const zelle = (k, x, y) => x < 0 || y < 0 || x >= k.w || y >= k.h ? feld.LEER : k.zellen[y * k.w + x];
@@ -138,7 +139,7 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
       const frei = []; if (k.bus) frei.push({ x: k.bus.x, y: k.bus.y, w: k.bus.w || 3, h: k.bus.h || 1 });
       const g = umgebung.GRUNDSTUECK; if (g && g.tor) frei.push({ x: g.tor.x, y: g.y + g.h, w: g.tor.breite, h: 2 });
       if (umgebung.LADEN && umgebung.LADEN.eingang) frei.push({ x: umgebung.LADEN.eingang.x - 2, y: umgebung.LADEN.eingang.y - 1, w: 4, h: 3 });
-      strasse = strassenleben(e, { strassen: umgebung.STRASSEN, gehwege: umgebung.GEHWEGE || [], frei });
+      strasse = strassenleben(e, { strassen: umgebung.STRASSEN, gehwege: umgebung.GEHWEGE || [], frei, passanten });
     }
     if (tiere && !tierchen) tierchen = tierleben(e);
     const abend = stunde >= 5 && stunde < 23.5; for (const l of lichter) l.an = abend;
