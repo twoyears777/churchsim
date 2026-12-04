@@ -35,6 +35,13 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 - [x] Einführung für die erste Spielstunde (Schritt für Schritt) – 0.1.33: Liste „Erste Schritte“ (Entwurf)
 - [x] Etappenziele ausbauen, Abschluss-Ziel („Gemeinde fertig“) – 0.1.34: Etappe 5 mit 5 Zielen, Abschluss mit Einblendung (Entwurf)
 
+## Etappe F – HUD und Menüführung (Wunsch von Lukas, 04.12.2026: „sehr, sehr viel – sollte genretypisch sein“)
+Kommt vor dem Ton. Vorbild: Aufbau-/Management-Spiele wie Prison Architect, Two Point Hospital, Cities: Skylines.
+- [ ] Bestandsaufnahme: alle Leisten, Knöpfe, Fenster und Einblendungen auflisten, mit Bildschirmfoto (`claude/hud-bestand.md`)
+- [ ] Entwurf „genretypisches HUD“ (`claude/spielprinzip-hud.md`): oben schmale Leiste nur mit dem Wichtigsten (Geld, Datum/Uhr, Tempo, Bekanntheit/Heiligkeit), Menüs nach Bereichen gebündelt (Bauen · Gemeinde · Mitarbeiter · Finanzen · Ziele), Fenster einheitlich (gleiche Größe, Kopf, Schließen, Reiter), Einblendungen als Benachrichtigungs-Stapel statt Text in der Leiste, Tooltips statt Dauertexte
+- [ ] Umbau in kleinen Schritten, je Schritt eine Version, Tests + Bildschirmfoto je Schritt
+- [ ] Lukas entscheidet über Aussehen und Texte (alles Entwurf bis zur Freigabe)
+
 ## Etappe E – Abrunden
 - [x] Balancing-Durchlauf über ein ganzes Spieljahr (04.12.: 2 Spieljahre, alle Ziele erreichbar – siehe `claude/vorschlag-wirtschaft.md`)
 - [ ] Ton (Klicks, Glocke) – nur wenn Zeit bleibt
