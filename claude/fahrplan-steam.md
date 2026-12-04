@@ -26,10 +26,10 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 - [ ] Ordnung im Code: große Dateien (ablauf.js, spiel.js, fenster.js, dienst.js) prüfen, doppelte Hilfsfunktionen zusammenführen, tote Teile entfernen
 
 ## Etappe C – Inhalt: Wirtschaft im späten Spiel (0.1.3x)
-- [ ] Dauerspenden deckeln – im 1. Jahr nicht nötig, im 2. Jahr doch (Messung 04.12.); nach 0.1.32 neu bewerten, siehe `vorschlag-wirtschaft.md` (Von Claude festgelegt)
+- [x] Dauerspenden deckeln – Messung 04.12.: im 2. Jahr größte Einnahme; Zahlen sind von Lukas → als offene Entscheidung für Lukas in `naechstes-update.md` (Von Claude festgelegt), siehe `vorschlag-wirtschaft.md` (Von Claude festgelegt)
 - [x] Messung mit einem Test-Spieler, der alle Bedürfnisse bedient (Lobpreis, Kaffee, Spaß) – 04.12., siehe `vorschlag-wirtschaft.md`
 - [x] Große Anschaffungen als Ziel für das Geld (Vorschlag A) – 0.1.32: Orgel, Taufbecken, Scheinwerfer, Brunnen
-- [ ] Kirchkaffee wächst mit der Gemeinde (Vorschlag D)
+- [x] Kirchkaffee wächst mit der Gemeinde (Vorschlag D) – nicht nötig: wächst mit dem Ausbau von 40 € auf ca. 190 € pro Woche (Messung 04.12., Von Claude festgelegt)
 
 ## Etappe D – Inhalt: Einstieg und Ziele
 - [ ] Einführung für die erste Spielstunde (Schritt für Schritt)

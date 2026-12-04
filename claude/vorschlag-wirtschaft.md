@@ -53,6 +53,21 @@ Gleicher Test-Spieler, zusätzlich Lobpreisgottesdienst (Bedürfnis Lobpreis erf
 - Kollekte bleibt ab Woche 45 bei ca. 310 €, Kirchkaffee bei 40 € (Kapazität). Im zweiten Jahr wachsen nur die Dauerspenden – etwa +50 € Einnahmen pro Woche und Woche.
 - **Folgerung (Von Claude festgelegt):** Im ersten Jahr kein Problem; im zweiten Jahr wachsen die Dauerspenden doch deutlich. Vorschlag C wird wieder aufgenommen, aber erst nach den großen Anschaffungen (0.1.32) neu bewertet. Die Anschaffungen (zusammen ca. 5.000 € pro Gottesdienstraum) binden das Geld des ersten Jahres, nicht das des zweiten.
 
+## Messung 04.12.2026: Kirchkaffee voll ausgebaut (0.1.32) – Von Claude
+Gleicher Test-Spieler mit Lobpreis, dazu ab ca. Woche 22: 2. Kaffeemaschine + Theke, 2. Regal, 6 Stühle + Tisch, Logistik 4 × pro Woche, 3 eigene Öffnungszeiten, Maschinen auf Stufe 3. 60 Wochen:
+
+| Woche | Menschen | Kirchkaffee/Woche | Kollekte | Dauerspenden | Mitglieder | Spender |
+|---|---|---|---|---|---|---|
+| 20 | 56 | 40 € | 102 € | 23 € | 1 | 1 |
+| 25 | 119 | 147 € | 195 € | 28 € | 1 | 1 |
+| 40 | 190 | 186 € | 300 € | 93 € | 15 | 4 |
+| 60 | 190 | 189 € | 314 € | 708 € | 37 | 24 |
+
+- Das Kirchkaffee wächst mit, wenn man es ausbaut: von 40 € auf ca. 190 € pro Woche (fast so viel wie die Kollekte). Die 40 € der früheren Messungen lagen am kleinen Ausbau des Test-Spielers (1 Maschine mit 30 Tassen, Logistik 1 × pro Woche).
+- Mit gutem Kirchkaffee steigen die Menschen schneller im Level (Bedürfnis Kaffee): doppelt so viele Mitglieder und Spender wie ohne.
+- **Folgerung (Von Claude festgelegt):** Vorschlag D wird nicht gebaut – das Kirchkaffee skaliert über Ausbau, das ist das gewollte Spielprinzip.
+- **Dauerspenden:** steigen je Spender um 1 € pro Woche bis 100 € (Zahlen von Lukas). Bei vielen Spendern im 2. Jahr ist das die mit Abstand größte Einnahme (Woche 60: 708 €, Tendenz +40 € pro Woche). Weil Lukas die Zahlen festgelegt hat, bleibt Vorschlag C **seine Entscheidung** (z. B. `max` 100 → 40 oder `steigerung` 1 → 0,5 in `DAUERSPENDE`, `src/inhalte/finanzen.js`).
+
 ## Möglichkeiten (zum Entscheiden)
 - **A – Große Anschaffungen:** teure späte Ziele für das Geld, z. B. Grundstück erweitern, Kirchturm/Glocken, Orgel, Gemeindebus. Löst Punkt 1 direkt, ist aber neuer Inhalt.
 - **B – Gehälter:** Hauptamtliche kosten Gehalt, sobald die Gemeinde es tragen kann (z. B. ab einer Mitgliederzahl); weitere Hauptamtliche kann man einstellen. Macht Mitglieder und Dauerspender zur „Gehaltsbasis“.

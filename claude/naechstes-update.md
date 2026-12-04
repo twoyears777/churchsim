@@ -15,7 +15,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 Aus der Bestandsaufnahme vom 01.12.2026 (0.1.25):
 
-- **Wirtschaft im mittleren/späten Spiel:** Messung und vier Möglichkeiten in `claude/vorschlag-wirtschaft.md` – nichts davon ist gebaut.
+- **Wirtschaft im mittleren/späten Spiel:** Messungen in `claude/vorschlag-wirtschaft.md`. Gebaut: große Anschaffungen (0.1.32). Kirchkaffee wächst mit dem Ausbau (kein Umbau nötig). **Offen für Lukas:** Dauerspenden werden im 2. Spieljahr zur größten Einnahme (bis 100 € je Spender) – deckeln oder so lassen?
 - **Etappenziele:** Ziele, Zahlen, Namen und Texte sind Entwürfe (`claude/spielprinzip-etappenziele.md`, `src/inhalte/ziele.js`, `TEXTE.ziele`).
 - **Neue Entwurfs-Texte:** Hinweise zum Dienstplan (`fehltLeitung`, `fehltSaal`, Kacheln), Hilfe „Erste Schritte“, „Mitarbeiter“, „Kirchkaffee“, Zeile „Tasten“.
 - **Tests:** Die meisten älteren Tests laufen weiter ohne Dienstplan (`tests/hilfen/ohne-erster.mjs`); umgestellt ist noch keiner, neu ist nur der Dauerlauf.
