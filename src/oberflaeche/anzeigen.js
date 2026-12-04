@@ -7,6 +7,7 @@ import { VERSION } from '../version.js';
 import { fensterAktualisieren, fensterOeffnen, bereichOeffnen, bereichVon, fensterSchliessen } from './fenster.js';
 import { svgSymbol } from './symbole.js';
 import { tippsEinrichten, tippSetzen } from './tipp.js';
+import { meldungenZeigen } from './meldungen.js';
 
 let letzteZeit = 0, letztesRad = '', mitglieder = { zeit: -1e9, anzahl: 0 };
 
@@ -67,7 +68,7 @@ export function anzeigenAktualisieren() {
   radZeichnen(l.kirchenjahr);
   document.querySelectorAll('[data-tempo]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.tempo) === l.tempo)));
   $('spielHinweis').textContent = hinweisText(l.status);
-  $('meldung').textContent = l.meldung ? TEXTE.meldung[l.meldung.code](l.meldung.name, l.meldung.ware) : '';
+  meldungenZeigen(l.meldungen);   // Benachrichtigungs-Stapel unten rechts (0.1.41)
   // Offene Seelsorge-Anfrage: Dialog nach vorn holen (die Zeit steht, bis er beantwortet ist)
   if (l.seelsorge && (!ui.fenster || ui.fenster.art !== 'seelsorge')) ui.fenster = { art: 'seelsorge', angenommen: false };
   // Fest-Menü steht an: Fenster nach vorn holen (die Zeit steht, bis es beantwortet ist)

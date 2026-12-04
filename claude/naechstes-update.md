@@ -9,7 +9,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.41
 
-(noch nichts)
+- **HUD-Schritt 4: Benachrichtigungs-Stapel (Fahrplan Etappe F, Aussehen und Texte Entwurf von Claude – wartet auf Lukas' OK):** Einblendungen erscheinen unten rechts als Kärtchen (Symbol, kleine Überschrift je Art – Etappenziel, Gute Nachricht, Achtung, Neuigkeit –, Text), neue kommen unten dazu, höchstens 4 auf einmal. Jedes bleibt 9 echte Sekunden stehen (Balken läuft ab, Maus darauf hält an), auch bei Tempo x50 – vorher verschwand die Zeile nach 120 Spielminuten, bei x50 also nach gut 2 Sekunden. Klick öffnet das passende Fenster (Ziele, Finanzen, Menschen), ✕ blendet aus. Kern: `lage().meldungen` (alle aktuellen, älteste zuerst, mit Zeitpunkt; `alleMeldungen` in `spiel.js`), `lage().meldung` bleibt. Oberfläche `src/oberflaeche/meldungen.js`, Symbole `warnung`/`glocke`, Texte `TEXTE.meldungen`, CSS-Abschnitt „Benachrichtigungs-Stapel“. Test `tests/meldungen.test.mjs`; Foto-Werkzeug `--meldungen`. **Von Claude festgelegt:** Dauer, Anzahl, Arten, Überschriften, Farben.
 
 ## Offene Entscheidungen für Lukas
 

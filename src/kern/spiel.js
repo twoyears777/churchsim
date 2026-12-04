@@ -216,13 +216,19 @@ function statusVon(z, b) {
 }
 
 // Neueste Meldung: jemand neugierig am Tor, zu wenig Geld für den Kaffee-Einkauf, Konfirmand/Konfirmation
-function neuesteMeldung(z) {
+// Alle Einblendungen, die gerade aktuell sind (0.1.41, Benachrichtigungs-Stapel), älteste zuerst: { code, name, ware?, zeit }
+function alleMeldungen(z) {
   const o = ortMeldung(z), oz = z.ort && z.ort.meldung ? z.ort.meldung.zeit : -Infinity;
-  const liste = [o && { ...o, zeit: oz }, kaffeeMeldung(z), konfiMeldung(z), dauerspenderMeldung(z), bueroMeldung(z), zielMeldung(z)].filter(Boolean).sort((a, b) => b.zeit - a.zeit);
-  if (!liste.length) return null;
-  const m = { code: liste[0].code, name: liste[0].name };
-  if (liste[0].ware) m.ware = liste[0].ware;   // Automat, der nicht aufgefüllt werden konnte (26.11.)
-  return m;
+  return [o && { ...o, zeit: oz }, kaffeeMeldung(z), konfiMeldung(z), dauerspenderMeldung(z), bueroMeldung(z), zielMeldung(z)]
+    .filter(Boolean).sort((a, b) => a.zeit - b.zeit)
+    .map(x => { const m = { code: x.code, name: x.name, zeit: x.zeit }; if (x.ware) m.ware = x.ware; return m; });   // ware: Automat, der nicht aufgefüllt werden konnte (26.11.)
+}
+function neuesteMeldung(z) {
+  const liste = alleMeldungen(z), m = liste[liste.length - 1];
+  if (!m) return null;
+  const r = { code: m.code, name: m.name };
+  if (m.ware) r.ware = m.ware;
+  return r;
 }
 
 // Offene Seelsorge-Anfrage, dazu der Status der fragenden Person (Passant, Stammgast …)
@@ -664,6 +670,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
         wochenbericht: wochenberichtOffen(z),   // Wochenzusammenfassung ist offen (Zeit steht, bis sie geschlossen wird)
         jugendpastor: jugendpastorOffen(z),   // Pop-up „Jugendpastor ist da“ ist offen (Zeit steht, bis weitergeklickt)
         ziele: { erreicht: Object.keys((z.ziele && z.ziele.erreicht) || {}).length, gesamt: ZIELE.length },   // Etappenziele (0.1.25): Zahl für den Knopf oben
+        meldungen: alleMeldungen(z),   // Benachrichtigungs-Stapel (0.1.41)
         meldung: neuesteMeldung(z)   // z. B. jemand ist neugierig am Tor stehen geblieben, zu wenig Geld für den Kaffee-Einkauf
       };
     },

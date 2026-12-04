@@ -159,7 +159,6 @@ table.menschen.statistik tr.summe td { font-weight: 600; border-top: 2px solid #
 /* Seelsorge: Einschätzung des Pastors zu einem Rat (je nach Stufe) */
 .rat .urteil { display: block; margin-top: 3px; font-style: normal; font-size: 13px; font-weight: 600; }
 .urteil.gut { color: #2e7d32; } .urteil.unsicher { color: #a86b00; } .urteil.riskant { color: #b3261e; }
-.meldung { background: rgba(45,105,190,.92); color: #fff; }
 /* Raum-Fenster: Veranstaltung 1, 2 */
 .kachel > span:not(.klein) { display: block; font-size: 13px; }
 .kachel p.fehlt { margin: 6px 0 0; font-size: 13px; }
@@ -523,7 +522,6 @@ button { font-family: inherit; }
 /* --- Hinweise unten rechts als Kärtchen --- */
 .unten-rechts .spielHinweis { max-width: 320px; padding: 8px 12px 8px 14px; border-width: 2px; border-left: 7px solid var(--akzent); border-radius: 10px;
   font-size: 14px; color: var(--umriss); text-align: left; box-shadow: 0 3px 0 rgba(59,42,30,.45), 0 6px 14px rgba(0,0,0,.2); }
-.unten-rechts .spielHinweis.meldung { border-left-color: var(--petrol); }
 
 /* --- Erste Schritte (oben links unter der Statusleiste) --- */
 .einfuehrung { top: 78px; padding: 10px 14px 12px; }
@@ -773,3 +771,35 @@ button:focus-visible, .zeitleiste .datum:focus-visible { outline: 3px solid var(
   .abriss-knopf { width: 70px; }
 }
 .reiter button span { white-space: normal; overflow: visible; text-overflow: clip; hyphens: manual; line-height: 1.1; text-align: center; }
+
+/* --- Benachrichtigungs-Stapel unten rechts (0.1.41, HUD-Schritt 4 – Entwurf von Claude) --- */
+.meldungen { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.meldung-karte { position: relative; display: flex; align-items: center; gap: 10px; width: 330px; max-width: calc(100vw - 32px);
+  padding: 9px 34px 11px 10px; overflow: hidden; pointer-events: auto;
+  background: var(--tafel); color: var(--umriss); border: 3px solid var(--umriss); border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(59,42,30,.55), 0 8px 18px rgba(0,0,0,.22); animation: meldung-rein .32s cubic-bezier(.2,1.3,.4,1); }
+.meldung-karte.klickbar { cursor: pointer; }
+.meldung-karte.klickbar:hover { background: #fff; }
+.meldung-karte.geht { animation: meldung-raus .26s ease-in forwards; }
+.meldung-symbol { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--umriss); background: var(--tafel-2); }
+.meldung-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 14px; line-height: 1.3; }
+.meldung-text small { font-size: 11.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--leise); }
+.meldung-zu { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; min-height: 0; padding: 0; border: none; border-radius: 6px;
+  background: transparent; color: var(--leise); font-size: 13px; line-height: 1; }
+.meldung-zu:hover { background: var(--tafel-2); color: var(--umriss); }
+.meldung-zeit { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--akzent); transform-origin: left; transform: scaleX(1); }
+.meldung-karte.art-ziel { border-left-width: 8px; border-left-color: #d9a21b; }
+.meldung-karte.art-ziel .meldung-symbol { background: #ffe9a8; }
+.meldung-karte.art-ziel .meldung-zeit { background: #d9a21b; }
+.meldung-karte.art-freude { border-left-width: 8px; border-left-color: var(--gruen); }
+.meldung-karte.art-freude .meldung-symbol { background: #e3f3d6; }
+.meldung-karte.art-freude .meldung-zeit { background: var(--gruen); }
+.meldung-karte.art-warnung { border-left-width: 8px; border-left-color: var(--rot); }
+.meldung-karte.art-warnung .meldung-symbol { background: #fbe0d9; }
+.meldung-karte.art-warnung .meldung-zeit { background: var(--rot); }
+.meldung-karte.art-info { border-left-width: 8px; border-left-color: var(--petrol); }
+.meldung-karte.art-info .meldung-symbol { background: #d8efed; }
+.meldung-karte.art-info .meldung-zeit { background: var(--petrol); }
+@keyframes meldung-rein { from { opacity: 0; transform: translateX(60px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes meldung-raus { to { opacity: 0; transform: translateX(60px); } }
+@media (prefers-reduced-motion: reduce) { .meldung-karte, .meldung-karte.geht { animation-duration: .01ms; } .meldung-zeit { transition: none !important; } }

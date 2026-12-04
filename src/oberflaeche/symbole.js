@@ -51,6 +51,9 @@ const ZEICHNUNG = {
   spielen: `<path d="M7 4.6l12 7.4-12 7.4z" fill="#fbf3e2" ${S}/>`,
   // Hilfe und Hauptmenü
   hilfe: `<circle cx="12" cy="12" r="9" fill="#2f8f8b" ${S}/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.8 2.4c-.8.4-1.2 1-1.2 1.8v.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#fff"/>`,
+  // Benachrichtigungen (0.1.41): Warnschild und Glocke
+  warnung: `<path d="M12 3.4l9.2 16.2H2.8z" fill="#f2c230" ${S}/><path d="M12 9.4v5" stroke="${U}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.3" fill="${U}"/>`,
+  glocke: `<path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.8H4.4z" fill="#f2c230" ${S}/><path d="M10 19.6a2 2 0 0 0 4 0" fill="#f2c230" ${S}/><path d="M9 8.6a3.6 3.6 0 0 1 2-1.8" fill="none" stroke="#fff6c8" stroke-width="1.4" stroke-linecap="round"/>`,
   menue: `<rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="#fbf3e2" ${S}/><path d="M7.4 9h9.2M7.4 12h9.2M7.4 15h9.2" stroke="${U}" stroke-width="1.8" stroke-linecap="round"/>`
 };
 

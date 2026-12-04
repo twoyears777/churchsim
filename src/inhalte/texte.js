@@ -560,6 +560,13 @@ export const TEXTE = {
     neuerDauerspender: () => 'Herzlichen Glückwunsch! Deine Gemeinde konnte einen neuen Dauerspender gewinnen!'   // Text von Lukas, 27.11.
   },
 
+  // Benachrichtigungs-Stapel unten rechts (0.1.41) – ENTWURF von Claude: kleine Überschrift je Art, Knopf-Texte
+  meldungen: {
+    titel: { ziel: 'Etappenziel', freude: 'Gute Nachricht', warnung: 'Achtung', info: 'Neuigkeit' },
+    schliessen: 'Ausblenden',
+    oeffnen: 'Klicken für Einzelheiten'
+  },
+
   // Rahmen aller Fenster (0.1.37)
   fenster: {
     schliessen: 'Schließen'

@@ -5,6 +5,7 @@
 //              node werkzeug/foto.mjs gemeinde   (nur Spielansicht + dieser Bereich)
 //              --stand=datei.json   lädt vorher diesen Spielstand (z. B. aus `SPIELSTAND=… node tests/jahreslauf.test.mjs`)
 //              --groesse=1280x720   andere Fenstergröße (Standard 1440x900)
+//              --meldungen        zeigt Beispiel-Benachrichtigungen und fotografiert sie (meldungen.png)
 //              --klick=x,y          klickt nach den Bereichen an diese Stelle der Karte und fotografiert (mehrfach möglich)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -54,6 +55,16 @@ try {
   fs.mkdirSync(ziel, { recursive: true });
   const foto = async name => { const d = path.join(ziel, name + '.png'); await seite.screenshot({ path: d }); console.log('Foto:', path.relative(wurzel, d)); };
   await foto('spiel');
+  if (process.argv.includes('--meldungen')) {   // Benachrichtigungs-Stapel (0.1.41): je Art ein Beispiel
+    await seite.evaluate(async () => {
+      const { meldungenZeigen } = await import('/src/oberflaeche/meldungen.js'), { ZIELE } = await import('/src/inhalte/ziele.js');
+      const t = Date.now();
+      meldungenZeigen([{ code: 'neugierig', name: 'Anna', zeit: t }, { code: 'neuerDauerspender', name: 'Karla K', zeit: t + 1 },
+        { code: 'keinGeldKaffee', name: 'Helfer 1', zeit: t + 2 }, { code: 'zielErreicht', name: ZIELE[3].id, zeit: t + 3 }]);
+    });
+    await seite.waitForTimeout(900);
+    await foto('meldungen');
+  }
   const nur = process.argv.slice(2).find(a => !a.startsWith('--'));
   const bereiche = await seite.$$eval('[data-bereich]', ks => ks.map(k => k.dataset.bereich));
   for (const b of bereiche.filter(b => !nur || b === nur)) {
