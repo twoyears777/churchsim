@@ -10,6 +10,7 @@ import { STIL } from './stift.js';
 //   schwere: Beschleunigung nach unten  bremse: wie schnell es langsamer wird
 //   groesse: [Anfang, Ende]             dreh: [min, max] Drehung pro Sekunde     schaukel: seitliches Pendeln
 //   toene: Farben zum Einfärben         oben: true = über allem und unbeeinflusst vom Licht (Zeichen), sonst Teil der Welt
+//   boden: true = liegt flach auf dem Boden (unter Figuren und Dingen), z. B. Regenringe
 export const ARTEN = {
   dampf: { bilder: [s => s.bausch([[0, 0, 9], [8, -4, 7], [-7, -3, 6]]).male('#ffffff', { linie: false, volumen: 0 })], leben: [1.0, 1.7], vx: [-0.06, 0.06], vy: [-0.42, -0.28], groesse: [0.5, 1.5], schaukel: 0.06, deck: 0.5 },
   rauch: { bilder: [s => s.bausch([[0, 0, 11], [9, -5, 8], [-8, -4, 8], [2, -10, 7]]).male('#9a948c', { linie: false, volumen: 0 })], leben: [2.2, 3.4], vx: [0.05, 0.16], vy: [-0.36, -0.24], groesse: [0.6, 2.2], schaukel: 0.05, deck: 0.45 },
@@ -25,6 +26,12 @@ export const ARTEN = {
   zzz: { bilder: [s => s.text('z', 0, 0, 22, STIL.linie, { rand: STIL.papier })], leben: [1.6, 2.0], vx: [0.1, 0.16], vy: [-0.32, -0.26], groesse: [0.5, 1.4], schaukel: 0.08, oben: true },
   blatt: { bilder: [s => { s.ellipse(0, 0, 7, 3.5).male('#8fba5c', { breite: 2.5 }); }, s => { s.ellipse(0, 0, 7, 3.5).male('#d9a441', { breite: 2.5 }); }], leben: [2.5, 4], vx: [0.15, 0.5], vy: [0.1, 0.3], groesse: [1, 1], schaukel: 0.25, dreh: [-2, 2] },
   tropfen: { bilder: [s => { s.pfad(p => { p.moveTo(0, -8); p.quadraticCurveTo(7, 3, 0, 6); p.quadraticCurveTo(-7, 3, 0, -8); }, [-6, -8, 6, 6]).male('#8fd0ea', { breite: 2.5 }); }], leben: [0.4, 0.6], vx: [-0.3, 0.3], vy: [-0.9, -0.5], schwere: 3.5, groesse: [0.8, 0.5] },
+  // Regentropfen, der auf dem Boden aufschlägt: ein flacher Ring, der sich ausbreitet
+  spritzer: { bilder: [s => { s.ellipse(0, 0, 12, 5).ritze('#e6f3fa', 2.2, 0.8); }], leben: [0.35, 0.55], vx: [0, 0], vy: [0, 0], groesse: [0.25, 1.1], boden: true, deck: 0.7 },
+  // Fußabdruck im Schnee: bleibt eine Weile liegen und verblasst
+  spur: { bilder: [s => { s.ellipse(0, 0, 4.5, 2.6).male('#9fb3c8', { linie: false, volumen: 0 }); }], leben: [6, 8], vx: [0, 0], vy: [0, 0], groesse: [1, 1], boden: true, deck: 0.55 },
+  // Atemwölkchen an kalten Tagen
+  atem: { bilder: [s => s.bausch([[0, 0, 6], [5, -2, 4.5], [-4, -1, 4]]).male('#ffffff', { linie: false, volumen: 0 })], leben: [0.7, 1.0], vx: [0.05, 0.15], vy: [-0.12, -0.06], groesse: [0.25, 0.7], deck: 0.55 },
   schall: { bilder: [s => { s.pfad(p => { p.arc(0, 0, 14, -0.6, 0.6); }, [0, -10, 14, 10]).ritze(STIL.linie, 3.5, 0.75); }], leben: [0.5, 0.7], vx: [0.5, 0.5], vy: [0, 0], groesse: [0.7, 1.8], oben: false }
 };
 function note(s, doppelt) {
@@ -86,7 +93,7 @@ export class Partikel {
       const ein = klemme(u * 8, 0, 1), aus = klemme((1 - u) * 3.5, 0, 1);
       p.x = x + (a.schaukel ? Math.sin(this.ph[i] + this.t[i] * 4) * a.schaukel : 0); p.y = y; m.fuer(p);
       o.sx = g; o.sy = g; o.dreh = this.w[i]; o.alpha = ein * aus * (a.deck ?? 1); o.ton = this.ton[i] || undefined;
-      o.ebene = a.leucht ? EBENE.leucht : a.oben ? EBENE.oben : EBENE.objekt; o.tiefe = a.oben ? 0 : 0.6;
+      o.ebene = a.leucht ? EBENE.leucht : a.oben ? EBENE.oben : a.boden ? EBENE.boden : EBENE.objekt; o.tiefe = a.oben || a.boden ? 0 : 0.6;
       m.bild(this.bild[i], 0, 0, o);
     }
   }

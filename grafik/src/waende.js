@@ -11,7 +11,8 @@ export class Waende {
   constructor(engine) {
     this.e = engine; this.b = 0; this.h = 0; this.zellen = new Uint8Array(0); this.stuecke = new Map(); this.tueren = new Map();
     // Aussehen – hier lässt sich der Wand-Stil des ganzen Spiels ändern
-    this.stil = { farbe: '#f3e8d3', dicke: 1, front: 0.2, hoehe: 0.85, tuer: '#a8683a', glas: '#bfe3ee', schwelle: '#b98a5a' };
+    // kontakt: Stärke des weichen Schattens am Wandfuß (0 = aus); fensterNacht: wie hell Fenster nachts nach draußen leuchten
+    this.stil = { farbe: '#f3e8d3', dicke: 1, front: 0.2, hoehe: 0.85, tuer: '#a8683a', glas: '#bfe3ee', schwelle: '#b98a5a', kontakt: 0.22, fensterNacht: 0.55 };
     this.platz = { x: 0, y: 0, tiefe: 0, eff: null, spiegel: false, art: null };
     engine.bilder.definiere('sys/tuerblatt', s => { s.rund(0, -7, 86, 14, 5).male(this.stil.tuer, { material: 'holz' }); s.kreis(72, 0, 4.5).male('#e9c46a', { breite: 2.5 }); }, { feld: [-10, -20, 100, 20] });
     engine.bilder.definiere('sys/fensterlicht', s => { const c = s.c, g = c.createLinearGradient(0, 0, 0, 100); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0.35)'); c.fillStyle = g; c.fillRect(0, 0, 100, 100); }, { feld: [-2, -2, 102, 102] });
@@ -45,17 +46,20 @@ export class Waende {
   }
 
   male(z, k, sicht) {
-    const px = [32, 64, 128, 128][this.e.bilder.stufe];
+    const px = [32, 64, 128, 128][this.e.bilder.stufe], nr = this.bildNr = (this.bildNr || 0) + 1;
     const sx0 = Math.floor(sicht.x0 / STUECK), sy0 = Math.floor(sicht.y0 / STUECK), sx1 = Math.floor(sicht.x1 / STUECK), sy1 = Math.floor(sicht.y1 / STUECK);
     for (let sy = sy0; sy <= sy1; sy++) for (let sx = sx0; sx <= sx1; sx++) {
       if (sx < 0 || sy < 0 || sx * STUECK >= this.b || sy * STUECK >= this.h) continue;
       const key = (sx << 12) ^ (sy + 2048); let s = this.stuecke.get(key);
       if (!s) { s = { bild: null, px: 0, alt: true, leer: false }; this.stuecke.set(key, s); }
+      s.zuletzt = nr;
       if (s.alt || s.px !== px) { const cv = this._rastere(sx, sy, px); if (s.bild) z.bildWeg(s.bild); s.bild = cv ? z.bildAus(cv) : null; s.leer = !cv; s.px = px; s.alt = false; }
       if (s.leer) continue;
       const p = k.zuSchirm(sx * STUECK - 0.5, sy * STUECK - 0.5), g = (STUECK + 1) * k.zoom;
       z.rechteck(s.bild, 0, 0, 1, 1, p.x, p.y, g, g, 0xffffffff);
     }
+    // Lange nicht gesehene Stücke von der Grafikkarte nehmen (wie beim Boden)
+    if (nr % 120 === 0) for (const [key, s] of this.stuecke) if (nr - s.zuletzt > 600) { if (s.bild) z.bildWeg(s.bild); this.stuecke.delete(key); }
   }
   _rastere(sx, sy, px) {
     const X0 = sx * STUECK, Y0 = sy * STUECK, st = this.stil, d = st.dicke, m = (1 - d) / 2; let etwas = false;
@@ -64,6 +68,19 @@ export class Waende {
     const cv = document.createElement('canvas'); cv.width = cv.height = (STUECK + 1) * px; const c = cv.getContext('2d');
     c.setTransform(px, 0, 0, px, -(X0 - 0.5) * px, -(Y0 - 0.5) * px); c.lineJoin = 'round';
     const lw = STIL.breite / 100, koerper = new Path2D(), glas = [], schwellen = [];
+    // Kontaktschatten: Wo Boden an eine Wand stößt, wird er zur Wand hin weich dunkler (gibt Tiefe, wie in echten Räumen)
+    if (st.kontakt > 0) {
+      const breit = 0.42, voll = `rgba(60,40,22,${st.kontakt})`, leer = 'rgba(60,40,22,0)', fest = (x, y) => { const t = this.typ(x, y); return t === 1 || t === 3; };
+      for (let y = Y0 - 1; y <= Y0 + STUECK; y++) for (let x = X0 - 1; x <= X0 + STUECK; x++) {
+        if (this.typ(x, y)) continue;
+        for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+          if (!fest(x + dx, y + dy)) continue;
+          const kx = dx > 0 ? x + 1 + m : dx < 0 ? x - m : x, ky = dy > 0 ? y + 1 + m : dy < 0 ? y - m : y;
+          const g = c.createLinearGradient(kx, ky, kx - dx * breit, ky - dy * breit); g.addColorStop(0, voll); g.addColorStop(1, leer); c.fillStyle = g;
+          if (dx) c.fillRect(dx > 0 ? kx - breit : kx, y, breit, 1); else c.fillRect(x, dy > 0 ? ky - breit : ky, 1, breit);
+        }
+      }
+    }
     for (let y = Y0 - 1; y <= Y0 + STUECK; y++) for (let x = X0 - 1; x <= X0 + STUECK; x++) {
       const t = this.typ(x, y); if (!t) continue;
       const w = this.typ(x - 1, y) > 0, o = this.typ(x + 1, y) > 0, n = this.typ(x, y - 1) > 0, s = this.typ(x, y + 1) > 0, quer = (w || o) && !(n && s && !w && !o) ? (w || o) : false;
@@ -107,6 +124,17 @@ export class Waende {
       p.x = quer ? t.x + 0.07 : t.x + 0.5; p.y = quer ? t.y + 0.5 : t.y + 0.07; p.tiefe = quer ? 0.05 : 0.5; m.fuer(p);
       o.dreh = (quer ? 0 : 1.5708) - t.offen * 1.35 * (quer ? 1 : -1); o.sx = 1; o.sy = 1; o.alpha = 1; o.ton = undefined; o.ebene = EBENE.objekt; o.tiefe = 0;
       m.bild('sys/tuerblatt', 0, 0, o);
+    }
+    // Nachts: Fenster beleuchteter Räume werfen warmes Licht nach draußen (und ein wenig nach drinnen)
+    if (m.nacht > 0.05 && st.fensterNacht > 0) {
+      const fl = e.licht.flaechen, hell = (x, y) => fl.some(f => f.an && x >= f.x && x < f.x + f.b && y >= f.y && y < f.y + f.h);
+      const x0 = Math.max(0, Math.floor(sicht.x0) - 4), x1 = Math.min(this.b - 1, Math.ceil(sicht.x1) + 4), y0 = Math.max(0, Math.floor(sicht.y0) - 4), y1 = Math.min(this.h - 1, Math.ceil(sicht.y1) + 4);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        if (this.zellen[y * this.b + x] !== 3) continue;
+        const quer = this.typ(x - 1, y) > 0 || this.typ(x + 1, y) > 0, [ax, ay, bx, by] = quer ? [x, y - 1, x, y + 1] : [x - 1, y, x + 1, y];
+        const ha = hell(ax, ay), hb = hell(bx, by); if (ha === hb) continue;   // beide oder keine Seite hell: kein Fensterschein nach außen
+        const ox = ha ? bx : ax, oy = ha ? by : ay; m.lichtWelt((x + ox) / 2 + 0.5, (y + oy) / 2 + 0.5, 2.3, '#ffc979', m.nacht * st.fensterNacht);
+      }
     }
     // Fensterlicht: tagsüber ein heller, schräger Fleck auf dem Boden in Richtung der Schatten
     if (m.tag > 0.05) {

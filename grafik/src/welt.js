@@ -57,7 +57,7 @@ export class Maler {
     if (d.spiegel) sx = -sx;
     const co = Math.cos(dreh), si = Math.sin(dreh);
     this.a = co * sx; this.b = si * sx; this.c = -si * sy; this.dd = co * sy;
-    this.tx = (wx - k.x) * k.zoom + k.mx; this.ty = (wy - k.y) * k.zoom + k.my + hy * S;
+    this.tx = (wx - k.x) * k.zoom + k.mx + k.wx; this.ty = (wy - k.y) * k.zoom + k.my + k.wy + hy * S;
     this.alpha = d.alpha !== undefined ? alpha * d.alpha : alpha; this.grundTon = d.ton ? ton(d.ton) : null; this.sortY = wy + d.tiefe; this.d = d; this.vk = d.art ? d.variantenSchluessel() : '';
     return this;
   }
@@ -117,6 +117,12 @@ export class Maler {
   licht(x, y, radius, farbe = '#ffdf9e', staerke = 1) {
     let l = this.lichter[this.nl]; if (!l) { l = {}; this.lichter.push(l); } this.nl++;
     l.x = this.tx + this.a * x + this.c * y; l.y = this.ty + this.b * x + this.dd * y; l.r = radius * this.e.kamera.zoom; l.f = typeof farbe === 'string' ? ton(farbe) : farbe; l.s = staerke;
+    return this;
+  }
+  // Lichtquelle an einem Ort der Welt (Kästchen), unabhängig von einem Ding – z. B. Fensterlicht
+  lichtWelt(x, y, radius, farbe = '#ffdf9e', staerke = 1) {
+    let l = this.lichter[this.nl]; if (!l) { l = {}; this.lichter.push(l); } this.nl++;
+    const k = this.e.kamera, p = k.zuSchirm(x, y); l.x = p.x; l.y = p.y; l.r = radius * k.zoom; l.f = typeof farbe === 'string' ? ton(farbe) : farbe; l.s = staerke;
     return this;
   }
   // Teilchen ausstoßen: rate = Stück pro Sekunde
