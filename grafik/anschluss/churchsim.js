@@ -3,12 +3,19 @@
 //
 //   const ansicht = churchsimAnsicht(engine, { feld: FELD, umgebung: { STRASSEN, GEHWEGE, NACHBARN, BAEUME, GRUNDSTUECK, LADEN }, ladenText: 'Laden', leben: true });
 //   leben: Autos, Passanten und Laternen auf Straßen und Gehwegen (nur Deko, Vorschlag; false schaltet es ab)
-//   in jedem Bild:  ansicht.zeige(spiel.karte(), { stunde: 10.5, markiert: id, getragen: id });
+//   tiere: Spatzen, Schmetterlinge und Glühwürmchen auf den Wiesen (nur Deko, Vorschlag; false schaltet es ab)
+//   monat (1–12) in zeige(): Jahreszeit für Bäume, Tiere und Passanten; von Dezember bis Februar liegt etwas Schnee (Vorschlag)
+//   in jedem Bild:  ansicht.zeige(spiel.karte(), { stunde: 10.5, monat: 11, markiert: id, getragen: id });
 import { abgleich } from '../src/welt.js';
 import { F } from '../src/katalog/farben.js';
 import { dunkler } from '../src/basis.js';
 import { STIL } from '../src/stift.js';
 import { strassenleben } from '../src/strassenleben.js';
+import { tierleben } from '../src/tierleben.js';
+
+// Monat → Jahreszeit (Vorschlag, entscheidet Lukas) und wie viel Schnee dann liegt
+export const JAHRESZEIT = [null, 'winter', 'winter', 'fruehling', 'fruehling', 'fruehling', 'sommer', 'sommer', 'sommer', 'herbst', 'herbst', 'herbst', 'winter'];
+export const SCHNEE_IM_MONAT = { 12: 0.55, 1: 0.7, 2: 0.45 };
 
 // Belag je Raumtyp (Vorschlag, entscheidet Lukas)
 export const RAUM_BELAG = { gottesdienst: 'holzdielen', kirchkaffee: 'fliesen:#ead9bd', gemeindesaal: 'parkett', foyer: 'stein', toiletten: 'kacheln', lager: 'estrich', buero: 'teppich:#6f8fae', wohnung: 'teppich:#a0735f', '': 'roh' };
@@ -57,7 +64,7 @@ const EIGENE = [
   }
 ];
 
-export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, ladenText = '', leben = true } = {}) {
+export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, ladenText = '', leben = true, tiere = true } = {}) {
   for (const a of EIGENE) if (!e.katalog.has(a.id)) e.registriere(a);
   let gebaut = '', lichter = [], B = 0, H = 0, raumVon = new Map(), typVon = new Map();
   const zelle = (k, x, y) => x < 0 || y < 0 || x >= k.w || y >= k.h ? feld.LEER : k.zellen[y * k.w + x];
@@ -121,9 +128,11 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
   const BLICK = [0, 90, 180, -90];
   const moebelDing = new Map();
 
-  let strasse = null;
-  function zeige(k, { stunde = 12, markiert = null, getragen = null } = {}) {
+  let strasse = null, tierchen = null, ersterMonat = true;
+  function zeige(k, { stunde = 12, monat = null, markiert = null, getragen = null } = {}) {
     bau(k); e.licht.setze(stunde); zahlen(k);
+    // Jahreszeit aus dem Spieldatum; im Winter liegt Schnee (das Spiel hat kein eigenes Wetter, darum bestimmt der Anschluss den Boden)
+    if (monat && JAHRESZEIT[monat]) { e.jahreszeit = JAHRESZEIT[monat]; e.wetter.bodenAuto = false; const ziel = SCHNEE_IM_MONAT[monat] || 0; e.boden.schnee = ersterMonat ? ziel : e.boden.schnee + Math.max(-0.002, Math.min(0.002, ziel - e.boden.schnee)); ersterMonat = false; }   // beim Laden sofort, danach langsam schneien bzw. tauen
     // Straßenleben einmalig starten, sobald der Boden liegt (Laternen nicht vor Bushaltestelle, Tor und Laden)
     if (leben && !strasse && (umgebung.STRASSEN || []).length) {
       const frei = []; if (k.bus) frei.push({ x: k.bus.x, y: k.bus.y, w: k.bus.w || 3, h: k.bus.h || 1 });
@@ -131,6 +140,7 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
       if (umgebung.LADEN && umgebung.LADEN.eingang) frei.push({ x: umgebung.LADEN.eingang.x - 2, y: umgebung.LADEN.eingang.y - 1, w: 4, h: 3 });
       strasse = strassenleben(e, { strassen: umgebung.STRASSEN, gehwege: umgebung.GEHWEGE || [], frei });
     }
+    if (tiere && !tierchen) tierchen = tierleben(e);
     const abend = stunde >= 5 && stunde < 23.5; for (const l of lichter) l.an = abend;
     // Laufende Veranstaltungen: Raum → Anteil der Zeit (0–1). Erstes Drittel Musik, danach Predigt.
     const lauf = new Map(); for (const L of k.laeufe || []) if (L.raum != null) lauf.set(L.raum, L);
@@ -203,5 +213,5 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
     for (let y = g.y; y < g.y + g.h; y++) for (const x of [g.x, g.x + g.w]) e.welt.ding('zaun', { x, y: y + 1.12, v: { art: 'laengs' } });
     for (const x of [g.tor.x, g.tor.x + g.tor.breite]) e.welt.ding('zaun', { x, y: g.y + g.h + 0.14, v: { art: 'pfosten' } });
   }
-  return { zeige, leben: () => strasse };
+  return { zeige, leben: () => strasse, tiere: () => tierchen };
 }

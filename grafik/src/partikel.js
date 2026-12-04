@@ -25,6 +25,9 @@ export const ARTEN = {
   muenze: { bilder: [s => { s.kreis(0, 0, 8).male('#f2c14e', { breite: 3 }); s.kreis(0, 0, 4.5).ritze('#b98a2c', 2, 0.9); }], leben: [0.7, 1.0], vx: [-0.5, 0.5], vy: [-1.9, -1.3], schwere: 3.6, groesse: [1, 1], oben: true },
   zzz: { bilder: [s => s.text('z', 0, 0, 22, STIL.linie, { rand: STIL.papier })], leben: [1.6, 2.0], vx: [0.1, 0.16], vy: [-0.32, -0.26], groesse: [0.5, 1.4], schaukel: 0.08, oben: true },
   blatt: { bilder: [s => { s.ellipse(0, 0, 7, 3.5).male('#8fba5c', { breite: 2.5 }); }, s => { s.ellipse(0, 0, 7, 3.5).male('#d9a441', { breite: 2.5 }); }], leben: [2.5, 4], vx: [0.15, 0.5], vy: [0.1, 0.3], groesse: [1, 1], schaukel: 0.25, dreh: [-2, 2] },
+  // Herbstlaub, das vom Baum segelt, und Blütenblätter im Frühling
+  laub: { bilder: [s => { s.ellipse(0, 0, 7, 3.5).male('#d98a32', { breite: 2.5 }); }, s => { s.ellipse(0, 0, 7, 3.5).male('#c8623a', { breite: 2.5 }); }, s => { s.ellipse(0, 0, 7, 3.5).male('#e0b03a', { breite: 2.5 }); }], leben: [3, 4.5], vx: [0.15, 0.5], vy: [0.12, 0.3], groesse: [1, 1], schaukel: 0.3, dreh: [-2.5, 2.5] },
+  bluete: { bilder: [s => { s.ellipse(0, 0, 4.5, 3).male('#fbd3df', { breite: 1.8 }); }, s => { s.ellipse(0, 0, 4.5, 3).male('#ffffff', { breite: 1.8 }); }], leben: [3, 4.5], vx: [0.1, 0.4], vy: [0.08, 0.2], groesse: [1, 1], schaukel: 0.3, dreh: [-2, 2] },
   tropfen: { bilder: [s => { s.pfad(p => { p.moveTo(0, -8); p.quadraticCurveTo(7, 3, 0, 6); p.quadraticCurveTo(-7, 3, 0, -8); }, [-6, -8, 6, 6]).male('#8fd0ea', { breite: 2.5 }); }], leben: [0.4, 0.6], vx: [-0.3, 0.3], vy: [-0.9, -0.5], schwere: 3.5, groesse: [0.8, 0.5] },
   // Regentropfen, der auf dem Boden aufschlägt: ein flacher Ring, der sich ausbreitet
   spritzer: { bilder: [s => { s.ellipse(0, 0, 12, 5).ritze('#e6f3fa', 2.2, 0.8); }], leben: [0.35, 0.55], vx: [0, 0], vy: [0, 0], groesse: [0.25, 1.1], boden: true, deck: 0.7 },
@@ -32,6 +35,8 @@ export const ARTEN = {
   spur: { bilder: [s => { s.ellipse(0, 0, 4.5, 2.6).male('#9fb3c8', { linie: false, volumen: 0 }); }], leben: [6, 8], vx: [0, 0], vy: [0, 0], groesse: [1, 1], boden: true, deck: 0.55 },
   // Atemwölkchen an kalten Tagen
   atem: { bilder: [s => s.bausch([[0, 0, 6], [5, -2, 4.5], [-4, -1, 4]]).male('#ffffff', { linie: false, volumen: 0 })], leben: [0.7, 1.0], vx: [0.05, 0.15], vy: [-0.12, -0.06], groesse: [0.25, 0.7], deck: 0.55 },
+  // Glühwürmchen in warmen Nächten: ein grünlich-gelbes Pünktchen, das langsam umherschwebt und verglimmt
+  gluehwurm: { bilder: [s => { const c = s.c, g = c.createRadialGradient(0, 0, 0, 0, 0, 14); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 14, 0, 6.2832); c.fill(); }], leben: [2.2, 3.8], vx: [-0.18, 0.18], vy: [-0.12, 0.05], groesse: [0.7, 0.5], schaukel: 0.18, toene: ['#eaff8f', '#d8f07a', '#fff2a0'], leucht: true },
   schall: { bilder: [s => { s.pfad(p => { p.arc(0, 0, 14, -0.6, 0.6); }, [0, -10, 14, 10]).ritze(STIL.linie, 3.5, 0.75); }], leben: [0.5, 0.7], vx: [0.5, 0.5], vy: [0, 0], groesse: [0.7, 1.8], oben: false }
 };
 function note(s, doppelt) {

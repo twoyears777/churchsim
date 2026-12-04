@@ -638,7 +638,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     },
     // Anzeigen oben und in der Seitenleiste
     // Nur die Uhrzeit (Leistung, 0.1.29): das Zeichnen braucht sie in jedem Bild – lage() rechnet viel mehr (Finanz-Vorschau u. a.)
-    uhr() { const zp = zeitpunkt(z.minuten); return { stunde: zp.stunde, minute: zp.minute }; },
+    uhr() { const zp = zeitpunkt(z.minuten); return { stunde: zp.stunde, minute: zp.minute, monat: +sonntagDerWoche(zp.woche).datum.split('.')[1] }; },   // Monat für die Jahreszeit der Grafik
     lage() {
       const zp = zeitpunkt(z.minuten), lg = z.letzterGottesdienst;
       // daheim/schichten (27.11.): im Schichtbetrieb ist ein Ehrenamtlicher ohne Schicht daheim; schichten = belegt/max pro Woche

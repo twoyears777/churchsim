@@ -9,6 +9,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.39
 
+- **Grafik-Engine Update 3 + 4 (Auftrag an Claude als Entwicklungsstudio, 04.12.2026):** `grafik/` aus `twoyears-grafik` neu kopiert. Jahreszeiten nach dem Spieldatum (`spiel.uhr()` liefert dafür zusätzlich den Monat, nur lesend; `start.js` reicht ihn an `zeige()` weiter), Schnee von Dezember bis Februar, Tierleben (Spatzen, Schmetterlinge, Glühwürmchen – nur Deko), Passanten mit Mütze/Schal im Winter und Schirm bei Regen, Lichtschein nachts, Bildrand-Abdunklung, Pfützen. Aussehen und Schneemonate sind Entwurf. Vorschlag für den Changelog: „Jahreszeiten nach dem Spieldatum (blühende, bunte und kahle Bäume, Schnee im Winter), Tiere auf den Wiesen, Passanten mit Mütze und Schirm, warmer Lichtschein nachts, Pfützen nach Regen“.
 - **Dauerspenden gedeckelt (Lukas: „ja“ zu Vorschlag C, 04.12.2026):** Höchstbetrag `DAUERSPENDE.max` 100 → 40 € (`src/inhalte/finanzen.js`; Betrag 40 € **Von Claude festgelegt**, der erste Vorschlag aus `vorschlag-wirtschaft.md`). Wer schon mehr gibt, sinkt am nächsten Montag auf 40 €. Text im Finanz-Fenster liest den Wert selbst. Test `tests/dauerspender.test.mjs` angepasst.
 
 ## Offene Entscheidungen für Lukas

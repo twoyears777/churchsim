@@ -14,6 +14,7 @@
 import { zufall } from './basis.js';
 
 const FARBEN = ['rot', 'blau', 'weiss', 'gruen', 'gelb', 'grau'];
+const SCHIRME = ['schirm_rot', 'schirm_blau', 'schirm_gelb', 'schirm_dunkel', 'schirm_dunkel'];
 const DINGE_IN_DER_HAND = [null, null, null, 'einkaufstuete', 'becher', null, 'regenschirm'];
 
 export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autosJe = 13, passantenJe = 9, laternenAbstand = 8, saat = 31 } = {}) {
@@ -77,7 +78,9 @@ export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autos
       const art = z() < 0.12 ? 'kind' : z() < 0.25 ? 'senior' : z() < 0.4 ? 'jugend' : 'erwachsen';
       const d = e.welt.ding('figur', { aussehen: { saat: 'passant-' + saat + '-' + dinge.length, art } });
       const hand = z.wahl(DINGE_IN_DER_HAND); if (hand && e.katalog.has(hand)) d.halte(hand);
-      const p = { d, w, pos: w.von + (w.bis - w.von) * z(), vor: z() < 0.5 ? 1 : -1, tempo: (art === 'kind' ? 1.6 : art === 'senior' ? 0.75 : 1.05) * (0.85 + z() * 0.3), quer: 0.3 + z() * 0.3, nachts: z() < 0.3 };
+      // Wetterkleidung: wer bei Regen einen Schirm aufspannt und wer im Winter Mütze und Schal trägt, steht von Anfang an fest
+      const schirm = art !== 'kind' && art !== 'jugend' && z() < 0.75 ? z.wahl(SCHIRME) : null, warm = z() < 0.7, grundExtras = [...d.aus.extras];
+      const p = { d, hand, schirm, warm, grundExtras, regen: false, winter: false, w, pos: w.von + (w.bis - w.von) * z(), vor: z() < 0.5 ? 1 : -1, tempo: (art === 'kind' ? 1.6 : art === 'senior' ? 0.75 : 1.05) * (0.85 + z() * 0.3), quer: 0.3 + z() * 0.3, nachts: z() < 0.3 };
       passanten.push(p); dinge.push(d);
     }
   }
@@ -100,11 +103,14 @@ export function strassenleben(e, { strassen = [], gehwege = [], frei = [], autos
 
   let an = true;
   const schritt = dt => {
-    const nacht = e.licht.nacht;
+    const nacht = e.licht.nacht, wt = e.wetter, regen = wt.art === 'regen' && wt.staerke > 0.15, winter = e.jahreszeit === 'winter' || e.boden.schnee > 0.3;
     // Passanten
     for (const p of passanten) {
       const d = p.d, sichtbar = an && (nacht < 0.6 || p.nachts); d.sichtbar = sichtbar; if (!sichtbar) continue;
-      let v = p.tempo;
+      // Bei Regen Schirm auf, danach wieder das alte Ding in die Hand; im Winter Mütze und Schal
+      if (p.regen !== regen) { p.regen = regen; if (p.schirm && e.katalog.has(p.schirm)) d.halte(regen ? p.schirm : (p.hand && e.katalog.has(p.hand) ? p.hand : null)); }
+      if (p.winter !== winter) { p.winter = winter; d.aus.extras = winter && p.warm ? [...new Set([...p.grundExtras.filter(x => x !== 'kappe'), 'muetze', 'schal'])] : [...p.grundExtras]; }
+      let v = p.tempo * (regen ? 1.25 : 1);   // im Regen geht man schneller
       // Vor dem Zebrastreifen warten, wenn ein Auto darauf steht
       const naechst = { w: p.w, quer: p.quer, pos: p.pos + p.vor * 0.5 }, zb = !aufZebra(p) && aufZebra(naechst);
       if (zb && autos.some(a => a.d.sichtbar && ueber(kasten(a), zb))) v = 0;
