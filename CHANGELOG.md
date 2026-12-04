@@ -3,6 +3,11 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.46
+
+**Kleinigkeiten**
+- Hilfe zu Stühlen: überflüssigen Entwurfs-Vermerk entfernt
+
 ## 0.1.45
 
 **Stühle**

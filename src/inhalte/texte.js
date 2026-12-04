@@ -815,7 +815,7 @@ export const TEXTE = {
   },
   // Menü eines Stuhls (im Editor auf einen Stuhl tippen)
   stuhl: {
-    // Blickrichtung (04.12., Wunsch von Lukas). ENTWURF von Claude
+    // Blickrichtung (04.12., Wunsch von Lukas). Von Lukas freigegeben
     richtungen: ['nach unten', 'nach rechts', 'nach oben', 'nach links'],
     richtung: r => `Schaut ${r}`,
     drehen: 'Drehen ↻',
@@ -896,7 +896,7 @@ export const TEXTE = {
     abBekanntheit: n => `ab Bekanntheit ${n}`,
     forschung: name => `Forschung: ${name}`,   // 27.11.: gesperrt, bis die Forschung fertig ist (ENTWURF von Claude)
     drehen: 'Drehen (R)',
-    // Stuhl beim Aufstellen drehen (04.12.). ENTWURF von Claude
+    // Stuhl beim Aufstellen drehen (04.12.). Von Lukas freigegeben
     drehenStuhl: richtung => `Drehen (R): ${richtung}`,
     richtungAuto: 'zu Kanzel/Altar'
   },
