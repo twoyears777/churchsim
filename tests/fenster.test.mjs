@@ -18,6 +18,7 @@ const { versetzen } = await import('../src/kern/personen.js');
 const { ui } = await import('../src/oberflaeche/ui.js');
 const { TEXTE } = await import('../src/inhalte/texte.js');
 const { fensterAktualisieren } = await import('../src/oberflaeche/fenster.js');
+const HILFE_THEMEN = (await import('../src/inhalte/hilfe.js')).HILFE.themen.map(t => t.id);
 
 const raumBei = z => { const { raeume, gruppe } = erkenneRaeume(z); for (const r of raeume) { r.typ = raumTypVon(z, r); r.probleme = pruefeRaum(z, r, r.typ); } return raeume[gruppe[G.x + 5 + (G.y + 5) * z.w]]; };
 // Gottesdienstraum bzw. Foyer mit Stühlen und dem Pastor darin
@@ -234,4 +235,50 @@ console.log('fenster: alles ok');
   oeffnen({ art: 'ziele' }, 'Ziele-Fenster');
   const z = ui.spiel.zieleInfo();
   for (const e of z.etappen) assert.ok(TEXTE.ziele.etappen[e.nr], 'Name der Etappe ' + e.nr);
+}
+// Jedes Fenster einmal (0.1.30, nach dem Aufteilen von fenster.js): ein gespieltes neues Spiel mit Gottesdienstraum,
+// Kirchkaffee, Lager, Foyer, Büro und Schaukasten; jedes Fenster darf sich nicht mit einem Fehler schließen.
+{
+  const fehler = [], echt = console.error;
+  console.error = (...a) => fehler.push(a.map(String).join(' '));
+  const s = spielStarten(null, () => 0.5); ui.spiel = s;
+  s.testGeld(20000);
+  const rn = (x, y) => s.raumNrBei(x, y);
+  s.wandBauen(10, 8, 30, 16); s.tuerUmschalten(20, 16); s.raumTypSetzen(rn(15, 11), 'gottesdienst');
+  s.veranstaltungSetzen(rn(15, 11), 0, 'gottesdienst');
+  for (let x = 14; x <= 25; x++) s.moebelKaufen('stuhl', x, 13);
+  s.moebelKaufen('kanzel', 11, 11); s.moebelKaufen('gitarre', 11, 9);
+  s.wandBauen(30, 8, 36, 16); s.tuerUmschalten(30, 12); s.tuerUmschalten(33, 16); s.raumTypSetzen(rn(33, 11), 'kirchkaffee');
+  s.moebelKaufen('kaffeemaschine', 32, 9); s.moebelKaufen('theke', 34, 9); s.moebelKaufen('getraenkeautomat', 35, 15);
+  s.wandBauen(36, 8, 40, 12); s.tuerUmschalten(38, 12); s.raumTypSetzen(rn(38, 10), 'lager'); s.moebelKaufen('regal', 37, 9);
+  s.wandBauen(20, 16, 24, 20); s.tuerUmschalten(22, 16); s.raumTypSetzen(rn(22, 18), 'buero'); s.moebelKaufen('schreibtisch', 21, 17);
+  s.wandBauen(10, 16, 20, 22); s.tuerUmschalten(15, 16); s.raumTypSetzen(rn(15, 19), 'foyer');
+  s.tempoSetzen(50);
+  for (let i = 0; i < 6000; i++) {   // gut eine Spielwoche – mit Zeitung, Gottesdienst und Wochenzusammenfassung
+    s.tick(1 / 30);
+    const l = s.lage();
+    if (l.zeitung) s.zeitungWeiter(); if (l.wochenbericht) s.wochenberichtWeiter(); if (l.jugendpastor) s.jugendpastorWeiter();
+    if (l.seelsorge) s.seelsorgeAblehnen();
+  }
+  const k = s.karte(), mensch = s.menschen().find(m => m.art === 'besucher'), person = k.personen[0];
+  const fest = (s.kirchenjahrInfo().feste || [])[0];
+  const alle = [
+    { art: 'raumtyp', nr: rn(15, 11) }, { art: 'raum', nr: rn(15, 11) }, { art: 'raum', nr: rn(15, 11), platz: 0 }, { art: 'raum', nr: rn(15, 11), platz: 0, waehlen: true },
+    { art: 'kaffee', nr: rn(33, 11) }, { art: 'kaffee', nr: rn(33, 11), waehlen: true }, { art: 'lager', nr: rn(38, 10) }, { art: 'lager', nr: rn(38, 10), waehlen: true },
+    { art: 'maschine', x: 32, y: 9 }, { art: 'automat', x: 35, y: 15 }, { art: 'stuhl', x: 14, y: 13 }, { art: 'verbessern', x: 11, y: 9 },
+    { art: 'foyer', nr: rn(15, 19) }, { art: 'buero', nr: rn(22, 18) },
+    mensch && { art: 'besucher', id: mensch.id }, person && { art: 'person', id: person.id },
+    { art: 'menschen' }, { art: 'menschen', offen: ['besucher', 'passant'] }, { art: 'tor' }, { art: 'evangelisation' }, { art: 'bekanntheit' }, { art: 'bus' },
+    { art: 'hilfe' }, ...HILFE_THEMEN.map(t => ({ art: 'hilfe', thema: t })), { art: 'finanzen' }, { art: 'kirchenjahr' }, fest && fest.schluessel && { art: 'fest', schluessel: fest.schluessel },
+    { art: 'forschung' }, { art: 'forschung', abbrechenFragen: true }, { art: 'kalender', versatz: 0 }, { art: 'kalender', versatz: -1 }, { art: 'kalender', versatz: 1 },
+    { art: 'wochenbericht', offen: [] }, { art: 'dienstplan' }, { art: 'dienstplan', tab: 'hauptamt' }, { art: 'mitglieder' }, { art: 'ziele' },
+    { art: 'seelsorge', angenommen: false }, { art: 'zeitung' }, { art: 'jugendpastor' },
+  ].filter(Boolean);
+  for (const f of alle) {
+    ui.fenster = f;
+    assert.doesNotThrow(() => fensterAktualisieren(), f.art);
+    assert.deepEqual(fehler, [], `Fenster ${JSON.stringify(f)} stürzt ab`);
+  }
+  console.error = echt;
+  console.log(`fenster: alle ${alle.length} Fenster ohne Fehler`);
 }

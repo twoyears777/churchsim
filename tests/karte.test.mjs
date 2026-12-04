@@ -338,10 +338,10 @@ import { readdirSync } from 'node:fs';
 {
   for (const ordner of ['oberflaeche', 'ansicht']) {
     const pfad = new URL(`../src/${ordner}/`, import.meta.url);
-    for (const datei of readdirSync(pfad)) {
+    for (const datei of readdirSync(pfad, { recursive: true }).filter(d => d.endsWith('.js'))) {   // auch Unterordner (0.1.30: oberflaeche/fenster/)
       const text = readFileSync(new URL(datei, pfad), 'utf8');
       for (const [, ziel] of text.matchAll(/from\s+'([^']+)'/g)) {
-        if (ziel.includes('/kern/')) assert.equal(ziel, '../kern/spiel.js', `${ordner}/${datei} greift an der Schalterwand vorbei auf ${ziel} zu`);
+        if (ziel.includes('/kern/')) assert.ok(/^(\.\.\/)+kern\/spiel\.js$/.test(ziel), `${ordner}/${datei} greift an der Schalterwand vorbei auf ${ziel} zu`);
         // aus den Inhaltsdateien nur Texte, Farben und die Stadt – keine Spielzahlen (hilfe.js: Anleitungstexte, nur zum Lesen)
         if (ziel.includes('/inhalte/')) assert.ok(['texte.js', 'umgebung.js', 'mitarbeiter.js', 'veranstaltungen.js', 'hilfe.js'].some(n => ziel.endsWith('/' + n)), `${ordner}/${datei} liest Spielzahlen aus ${ziel}`);
       }
