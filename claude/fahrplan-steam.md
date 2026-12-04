@@ -42,7 +42,7 @@ Kommt vor dem Ton. Vorbild: Aufbau-/Management-Spiele wie Prison Architect, Two 
 - [ ] Umbau in kleinen Schritten, je Schritt eine Version, Tests + Bildschirmfoto je Schritt
   - [x] Schritt 1: einheitlicher Fensterrahmen (0.1.37)
   - [x] Schritt 2: untere Hauptleiste + Fenster mit Reitern (0.1.38)
-  - [ ] Schritt 3: obere Leiste verschlanken, Tooltips
+  - [x] Schritt 3: obere Leiste mit Kennzahlen, Tooltips und Spiel-Design (0.1.39, von Lukas freigegeben)
   - [ ] Schritt 4: Benachrichtigungs-Stapel
 - [ ] Lukas entscheidet über Aussehen und Texte (alles Entwurf bis zur Freigabe)
 

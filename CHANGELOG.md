@@ -3,6 +3,23 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.39
+
+**Bedienung (neues Spiel-Design)**
+- Neuer Look für die ganze Bedienoberfläche: runde Spielschrift, gezeichnete Symbole, cremefarbene Tafeln, Knöpfe zum Eindrücken
+- Statusleiste oben links mit den wichtigsten Zahlen auf einen Blick: Konto, freie Ehren- und Hauptamtliche, Besucher, Mitglieder, Bekanntheit, Heiligkeit – Klick öffnet das passende Fenster
+- Hinweisschilder beim Darüberfahren erklären Zahlen und Knöpfe
+- Alle Fenster einheitlich gestaltet; Forschung als Kartenraster, Menschen mit großen Kennzahlen
+- Raumnamen auf der Karte passen sich der Raumgröße an und sind auch nachts gut lesbar
+- Die Bauleiste passt jetzt auch auf kleinere Bildschirme
+
+**Grafik**
+- Jahreszeiten nach dem Spieldatum: blühende, bunte und kahle Bäume, Schnee im Winter
+- Tiere auf den Wiesen, Passanten mit Mütze und Schirm, warmer Lichtschein nachts, Pfützen nach Regen
+
+**Wirtschaft**
+- Dauerspenden steigen höchstens bis 40 € pro Woche
+
 ## 0.1.38
 
 **Bedienung**
