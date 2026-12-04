@@ -18,7 +18,7 @@ let letzterInhalt = '', letzteArt = null;
 
 // Größe je Fenster (0.1.37): klein 340 px (Standard), mittel 520 px, groß 760 px – Entwurf von Claude
 const GROESSE = {
-  gross: ['finanzen', 'kalender', 'menschen', 'dienstplan'],
+  gross: ['finanzen', 'kalender', 'menschen', 'dienstplan', 'forschung'],
   mittel: ['ziele', 'raum', 'kaffee', 'lager', 'rack', 'changelog', 'bekanntheit', 'hilfe', 'kirchenjahr', 'fest', 'mitglieder']
 };
 // Bereiche der unteren Hauptleiste (0.1.38, HUD-Schritt 2 – Entwurf von Claude): Fenster eines Bereichs teilen sich

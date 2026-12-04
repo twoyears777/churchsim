@@ -568,6 +568,8 @@ export const TEXTE = {
   hud: {
     leiste: { bauen: 'Bauen', mitarbeiter: 'Mitarbeiter', gemeinde: 'Gemeinde', finanzen: 'Finanzen', forschung: 'Forschung' },
     reiter: { mitarbeiter: 'Übersicht', dienstplan: 'Dienstplan', menschen: 'Menschen', mitglieder: 'Mitglieder', kalender: 'Kalender', bekanntheit: 'Bekanntheit' },
+    // Kleine Namen unter den Zahlen der Statusleiste (0.1.39) – ENTWURF von Claude
+    status: { konto: 'Konto', ehrenamt: 'Ehrenamt frei', hauptamt: 'Hauptamt frei', besucher: 'Besucher', mitglieder: 'Mitglieder', bekanntheit: 'Bekanntheit', heiligkeit: 'Heiligkeit' },
     mitarbeiterInfo: 'Klick auf einen Namen zeigt die Karte der Person. Eingeteilt wird im Reiter „Dienstplan“.',
     // Tooltips der Statusleiste oben (0.1.39, Spiel-Design) – ENTWURF von Claude. Erste Zeile fett, \n = neue Zeile.
     tipp: {
@@ -580,6 +582,11 @@ export const TEXTE = {
       heiligkeit: (n, hinweis) => `Heiligkeit: ${n}\n${hinweis}\nKlick: Forschung`,
       datum: (countdown, sonntag, hinweis) => `${countdown}\n${sonntag}\n${hinweis}`,
       tempo: { 0: 'Pause (Leertaste)', 1: 'Normal (Taste 1)', 2: 'Schneller (Taste 2)', 10: 'Schnell (Taste 3)', 25: 'Sehr schnell (Taste 4)', 50: 'Am schnellsten (Taste 5)' },
+      // Hauptleiste unten: Name (mit Taste) und was man dort findet
+      leiste: { bauen: 'Bauen (Taste B)\nWände ziehen, Räume festlegen, Möbel aufstellen', mitarbeiter: 'Mitarbeiter\nÜbersicht und Dienstplan',
+        gemeinde: 'Gemeinde\nMenschen, Mitglieder, Kalender und Bekanntheit', finanzen: 'Finanzen\nEinnahmen, Ausgaben und Verlauf',
+        forschung: 'Forschung\nMit Heiligkeit Neues freischalten', ziele: 'Ziele\nEtappenziele deiner Gemeinde' },
+      version: 'Was ist neu?',
       tempoKurz: { 1: '1×', 2: '2×', 10: '10×', 25: '25×', 50: '50×' }
     }
   },
@@ -838,7 +845,7 @@ export const TEXTE = {
   // Spicker rechts im Bau-Modus: Mindestgröße je Raum. ENTWURF von Claude (27.11.) – Lukas formuliert selbst
   raumSpicker: { titel: 'Mindestgröße', groesse: (b, h) => `${b} × ${h}` },
   bauleiste: {
-    kategorien: { bauen: 'Bauen', gottesdienst: 'Gottesdienst', kirchkaffee: 'Kirchkaffee', gemeindesaal: 'Gemeindesaal', foyer: 'Foyer', toiletten: 'Toiletten', lager: 'Lager', buero: 'Büro', wohnung: 'Wohnung', deko: 'Deko', aussen: 'Außen' },   // „Wohnung“: ENTWURF 0.1.28   // „Foyer“, „Toiletten“, „Büro“: ENTWURF
+    kategorien: { bauen: 'Bauen', gottesdienst: 'Gottes\u00addienst', kirchkaffee: 'Kirch\u00adkaffee', gemeindesaal: 'Gemeinde\u00adsaal', foyer: 'Foyer', toiletten: 'Toiletten', lager: 'Lager', buero: 'Büro', wohnung: 'Wohnung', deko: 'Deko', aussen: 'Außen' },   // \u00ad = unsichtbare Trennstelle für schmale Bildschirme (0.1.39)   // „Wohnung“: ENTWURF 0.1.28   // „Foyer“, „Toiletten“, „Büro“: ENTWURF
     werkzeuge: { wand: 'Wand', tuer: 'Tür', fenster: 'Fenster', abriss: 'Abriss', bushaltestelle: 'Bushaltestelle', buehne: 'Bühne' },   // „Bühne“: 27.11., von Lukas freigegeben   // „Fenster“: ENTWURF
     jeStueck: preis => `${preis} je Stück`,   // Preis der Wand (ENTWURF von Claude, 25.11.)
     abBekanntheit: n => `ab Bekanntheit ${n}`,

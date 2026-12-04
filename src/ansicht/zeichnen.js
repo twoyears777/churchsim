@@ -30,8 +30,9 @@ export const FARBEN = {
   beet: '#7a5634', bank: '#9a6b3f', bankFuss: '#4a4b50', laterne: '#3d3f45', laterneLicht: '#ffe9a0',
   schaukasten: '#5a5f68', schaukastenGlas: '#e9eef2', aushang: '#fff6d6',
   geisterOk: 'rgba(60,160,80,0.9)', geisterNein: 'rgba(200,55,45,0.9)',
-  vorschauWand: 'rgba(45,105,190,0.45)', vorschauAbriss: 'rgba(200,55,45,0.30)',
-  auswahl: '#2d69be', text: '#2b2a27', fehler: '#b3261e',
+  vorschauWand: 'rgba(232,145,58,0.45)', vorschauAbriss: 'rgba(200,55,45,0.30)',
+  auswahl: '#e8913a',   // Auswahl orange wie in der Bedienoberfläche (0.1.39, Entwurf)
+  text: '#2b2a27', fehler: '#b3261e',
   // Kirchkaffee (25.11., Platzhalter): Ladebalken der Maschine, grüne/rote Zahlen
   ladenBalken: '#f2c94c', plus: '#1f8a3a', minus: '#b3261e', wcSymbol: '#d32f2f'
 };
@@ -169,7 +170,7 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
     wcPiktogramm(ctx, ox + (b.x + 0.5) * k, kopfOben - 2 * u, Math.max(10, k * 0.5));
   }
   // Vornamen klein neben den Besuchern
-  ctx.font = `500 11px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = `500 11px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const b of z.besucher) if (b.name && !b.sitzt) { // beim Hinsetzen verschwindet der Name
     const cx = ox + (b.x + 0.5) * k + (welt ? besucherHoehe * 0.2 + 3 : k * 0.42), cy = oy + (b.y + (welt ? 0.5 : 0.1)) * k;
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.strokeText(b.name, cx, cy);
@@ -180,25 +181,34 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
   // Beschriftung der Räume
   const schrift = Math.max(11, Math.min(18, k * 0.75));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // 0.1.39: Schrift passt sich der Raumbreite an, heller Rand macht sie auch nachts und auf gemustertem Boden lesbar
+  const passend = (text, gewicht, groesse, breite) => {
+    ctx.font = `${gewicht} ${groesse}px Fredoka, system-ui, sans-serif`;
+    const w = ctx.measureText(text).width;
+    if (w > breite) ctx.font = `${gewicht} ${Math.max(8, groesse * breite / w)}px Fredoka, system-ui, sans-serif`;
+  };
+  const beschriften = (text, x, y, farbe) => {
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,250,238,0.85)'; ctx.strokeText(text, x, y);
+    ctx.fillStyle = farbe; ctx.fillText(text, x, y);
+  };
   for (const r of liste) {
     const b = r.box, cx = ox + (b.minX + b.maxX + 1) / 2 * k, cy = oy + b.minY * k + Math.max(schrift * 1.2, k * 1.1); // oben im Raum, damit Figuren frei bleiben
-    ctx.font = `500 ${schrift}px system-ui, sans-serif`;
-    ctx.fillStyle = FARBEN.text;
+    const breite = (b.maxX - b.minX + 1) * k - k * 0.6;
     const name = r.typ ? r.typ.name : TEXTE.raumAufKarte.ohneFunktion, ny = cy - (r.probleme.length ? schrift * 0.7 : 0);
-    ctx.fillText(name, cx, ny);
+    const warnen = r.veranstaltungsraum && !r.veranstaltung;
+    passend(name, 600, schrift, breite - (warnen ? schrift * 1.6 : 0));
+    beschriften(name, cx, ny, FARBEN.text);
     const untertitel = raumUntertitel(r);
-    if (r.veranstaltungsraum && !r.veranstaltung) warnsymbol(ctx, cx + ctx.measureText(name).width / 2 + schrift * 0.75, ny, schrift * 0.9);
+    if (warnen) warnsymbol(ctx, cx + ctx.measureText(name).width / 2 + schrift * 0.75, ny, schrift * 0.9);
     if (r.probleme.length) {
-      ctx.font = `400 ${schrift * 0.85}px system-ui, sans-serif`;
-      ctx.fillStyle = FARBEN.fehler;
       const P = TEXTE.raumAufKarte;
       const t = r.probleme.map(p => P.probleme[p] || P.zuKlein(r.typ.minGroesse[0], r.typ.minGroesse[1])).join(' · ');
-      ctx.fillText(t, cx, cy + schrift * 0.7);
+      passend(t, 500, schrift * 0.85, breite);
+      beschriften(t, cx, cy + schrift * 0.7, FARBEN.fehler);
     } else if (untertitel) {
       // eingestellte Veranstaltung klein unter dem Raumnamen
-      ctx.font = `400 ${schrift * 0.8}px system-ui, sans-serif`;
-      ctx.fillStyle = FARBEN.veranstaltung;
-      ctx.fillText(untertitel, cx, cy + schrift * 0.95);
+      passend(untertitel, 500, schrift * 0.8, breite);
+      beschriften(untertitel, cx, cy + schrift * 0.95, FARBEN.veranstaltung);
     }
   }
 
@@ -236,7 +246,7 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
     const betrag = Math.abs(e.betrag).toLocaleString('de-DE', e.art === 'trinkgeld' && !Number.isInteger(e.betrag) ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
     const text = `${e.betrag > 0 ? '+' : '−'}${betrag} €${e.art === 'trinkgeld' ? ' ' + TEXTE.kirchkaffee.trinkgeld : ''}`;
     ctx.globalAlpha = Math.max(0, 1 - e.anteil * e.anteil);
-    ctx.font = `700 ${Math.max(12, k * 0.7)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.max(12, k * 0.7)}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(text, cx, cy);
     ctx.fillStyle = e.betrag > 0 ? FARBEN.plus : FARBEN.minus; ctx.fillText(text, cx, cy);
     ctx.globalAlpha = 1;
@@ -245,7 +255,7 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
   // Preis neben dem Mauszeiger beim Bauen (z. B. Stuhl)
   const ps = extra.preisSchild;
   if (ps) {
-    ctx.font = `600 12px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `600 12px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const w = ctx.measureText(ps.text).width + 10, x = ps.px + 14, y = ps.py + 14;
     ctx.fillStyle = ps.zuTeuer ? FARBEN.fehler : 'rgba(43,42,39,0.9)'; ctx.fillRect(x, y, w, 20);
     ctx.fillStyle = '#fff'; ctx.fillText(ps.text, x + 5, y + 10);
@@ -263,11 +273,11 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
       ctx.fillStyle = FARBEN.konflikt;
       for (const c of extra.konflikte || []) ctx.fillRect(ox + c.x * k, oy + c.y * k, k, k);
       if (bx - ax >= 2 && by - ay >= 2) {
-        ctx.font = `500 ${schrift}px system-ui, sans-serif`; ctx.fillStyle = FARBEN.auswahl;
+        ctx.font = `500 ${schrift}px Fredoka, system-ui, sans-serif`; ctx.fillStyle = FARBEN.auswahl;
         ctx.fillText(`${bx - ax - 1} × ${by - ay - 1}`, ox + (ax + bx + 1) / 2 * k, oy + (ay + by + 1) / 2 * k);
       }
       if (v.stuecke) {   // Baukosten (25.11.): Wandstücke und Preis über dem Rechteck, rot wenn das Geld nicht reicht
-        ctx.font = `500 ${schrift}px system-ui, sans-serif`; ctx.fillStyle = v.leistbar ? FARBEN.auswahl : '#c8281e';
+        ctx.font = `500 ${schrift}px Fredoka, system-ui, sans-serif`; ctx.fillStyle = v.leistbar ? FARBEN.auswahl : '#c8281e';
         ctx.fillText(TEXTE.bauGeld.vorschau(v.stuecke, `${v.kosten.toLocaleString('de-DE')} €`), ox + (ax + bx + 1) / 2 * k, oy + ay * k - schrift * 0.8);
       }
     } else if (v.art === 'buehne') {
@@ -318,7 +328,7 @@ function umgebungZeichnen(ctx, z, ansicht) {
   const laden = NACHBARN[LADEN.nachbar] && NACHBARN[LADEN.nachbar].haus;
   if (laden) {
     const cx = ox + (laden.x + laden.w / 2) * k, cy = oy + (laden.y + laden.h / 2) * k;
-    ctx.font = `600 ${Math.max(11, k * 0.7)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${Math.max(11, k * 0.7)}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const b = ctx.measureText(TEXTE.laden).width + 10, h = Math.max(16, k * 0.95);
     ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(cx - b / 2, cy - h / 2, b, h);
     ctx.fillStyle = FARBEN.text; ctx.fillText(TEXTE.laden, cx, cy + 1);
@@ -396,10 +406,10 @@ function figur(ctx, cx, cy, k, f, angehoben, schrift) {
   // Mitarbeiter als Figur aus der Figuren-Schublade; Oberteil in der Farbe der Art (Hauptamt/Ehrenamt), Kürzel auf dem Oberteil
   const hoehe = Math.max(26, k * 1.35) * (angehoben ? 1.25 : 1);
   const lage = menschZeichnen(ctx, cx, cy, hoehe, { kleidung: ART_FARBE[f.art] || '#666', id: f.id, jugend: false, schattenTiefer: angehoben });
-  ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.max(8, lage.koerperHoehe * 0.55)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.max(8, lage.koerperHoehe * 0.55)}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(f.kuerzel, lage.koerperMitte.x, lage.koerperMitte.y + 1);
   const n = Math.max(11, schrift * 0.8);
-  ctx.font = `500 ${n}px system-ui, sans-serif`;
+  ctx.font = `500 ${n}px Fredoka, system-ui, sans-serif`;
   const b = ctx.measureText(f.name).width + 8;
   ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(cx - b / 2, lage.fuesse + 3, b, n + 4);
   ctx.fillStyle = FARBEN.text; ctx.fillText(f.name, cx, lage.fuesse + 5 + n / 2);
@@ -538,7 +548,7 @@ function evangelisationsStand(ctx, { k, ox, oy }, f) {
   ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(mx, my + mh * 0.62, b + k * 0.2, mh * 0.38);   // untere Kante im Schatten
   ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1; ctx.strokeRect(mx, my, b + k * 0.2, mh);
   // Schild rechts neben dem Stand, so groß wie das Schild „Laden“, an einem kurzen Pfosten
-  ctx.font = `600 ${Math.max(11, k * 0.7)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `600 ${Math.max(11, k * 0.7)}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const text = TEXTE.evangelisation.feld, breite = ctx.measureText(text).width + 12;
   schildBreite = breite / k;
   const s = evangelisationsSchild(k, px, py, breite);
@@ -571,7 +581,7 @@ function warnsymbol(ctx, cx, cy, g) {
   ctx.fillStyle = '#e0a21a'; ctx.strokeStyle = '#5a3d00'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(cx, cy - g * 0.55); ctx.lineTo(cx + g * 0.6, cy + g * 0.45); ctx.lineTo(cx - g * 0.6, cy + g * 0.45); ctx.closePath();
   ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#3a2a00'; ctx.font = `700 ${g * 0.7}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#3a2a00'; ctx.font = `700 ${g * 0.7}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('!', cx, cy + g * 0.08);
   ctx.restore();
 }
@@ -718,7 +728,7 @@ function parkplatz(ctx, px, py, k, dreh) {
   ctx.fillStyle = FARBEN.parkLinie;
   if (dreh) { ctx.fillRect(px + k * 0.08, py, l, h); ctx.fillRect(px + k * 0.92 - l, py, l, h); }
   else { ctx.fillRect(px, py + k * 0.08, w, l); ctx.fillRect(px, py + k * 0.92 - l, w, l); }
-  ctx.font = `700 ${Math.max(9, k * 0.6)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.max(9, k * 0.6)}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('P', px + w / 2, py + h / 2 + 1);
 }
 // Bushaltestelle neben dem Tor: Stufe 1 Schild, Stufe 2 Wartehäuschen, Stufe 3 modernes Wartehäuschen aus Glas
@@ -741,7 +751,7 @@ function bushaltestelle(ctx, { k, ox, oy }, b) {
   ctx.fillStyle = FARBEN.busPfosten; ctx.fillRect(sx - k * 0.05, sy - k * 0.2, k * 0.1, k * 0.6);
   ctx.fillStyle = FARBEN.busSchild; ctx.beginPath(); ctx.arc(sx, sy - k * 0.3, k * 0.32, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#2f6b3a'; ctx.lineWidth = Math.max(1, k * 0.06); ctx.stroke();
-  ctx.fillStyle = '#2f6b3a'; ctx.font = `700 ${Math.max(8, k * 0.38)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#2f6b3a'; ctx.font = `700 ${Math.max(8, k * 0.38)}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('H', sx, sy - k * 0.28);
 }
 
@@ -834,7 +844,7 @@ export function symbolZeichnen(ctx, id, g) {
     ctx.fillStyle = FARBEN.busPfosten; ctx.fillRect(cx - g * 0.03, g * 0.4, g * 0.06, g * 0.45);
     ctx.fillStyle = FARBEN.busSchild; ctx.beginPath(); ctx.arc(cx, g * 0.36, r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#2f6b3a'; ctx.lineWidth = Math.max(1.5, g * 0.04); ctx.stroke();
-    ctx.fillStyle = '#2f6b3a'; ctx.font = `700 ${g * 0.24}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#2f6b3a'; ctx.font = `700 ${g * 0.24}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('H', cx, g * 0.37);
   }
 }

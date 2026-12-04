@@ -19,15 +19,15 @@
     <canvas id="karteGrafik"></canvas>
     <canvas id="karte"></canvas>
 
-    <!-- Statusleiste oben links (0.1.39, Spiel-Design – Entwurf von Claude): Symbol + Zahl, Einzelheiten im Tooltip, Klick öffnet das Fenster -->
+    <!-- Statusleiste oben links (0.1.39, Spiel-Design – Entwurf von Claude): Symbol, Zahl und kleiner Name darunter, Einzelheiten im Tooltip, Klick öffnet das Fenster -->
     <div class="statusleiste hud" role="group">
-      <button class="status status-geld" data-oeffne="finanzen" data-tipp-id="konto"><span data-sym="geld"></span><b id="kontoOben">0 €</b><small id="kontoDelta" class="delta"></small></button>
-      <button class="status" data-oeffne="mitarbeiter" data-tipp-id="ehrenamt"><span data-sym="ehrenamt"></span><b id="statusEhrenamt">0/0</b></button>
-      <button class="status" data-oeffne="mitarbeiter" data-tipp-id="hauptamt"><span data-sym="hauptamt"></span><b id="statusHauptamt">0/0</b></button>
-      <button class="status" data-oeffne="menschen" data-tipp-id="besucher"><span data-sym="besucher"></span><b id="statusBesucher">–</b></button>
-      <button class="status" data-oeffne="mitglieder" data-tipp-id="mitglieder"><span data-sym="mitglieder"></span><b id="statusMitglieder">0</b></button>
-      <button class="status" id="bekanntheitAuf" data-oeffne="bekanntheit" data-tipp-id="bekanntheit"><span data-sym="bekanntheit"></span><b id="bekanntheit">0</b></button>
-      <button class="status" id="heiligkeitWert" data-oeffne="forschung" data-tipp-id="heiligkeit"><span data-sym="heiligkeit"></span><b id="heiligkeit">0</b></button>
+      <button class="status status-geld" data-oeffne="finanzen" data-tipp-id="konto"><span data-sym="geld"></span><span class="status-text"><span class="status-zahl"><b id="kontoOben">0 €</b><small id="kontoDelta" class="delta"></small></span><small class="status-name" data-text="hud.status.konto"></small></span></button>
+      <button class="status" data-oeffne="mitarbeiter" data-tipp-id="ehrenamt"><span data-sym="ehrenamt"></span><span class="status-text"><span class="status-zahl"><b id="statusEhrenamt">0/0</b></span><small class="status-name" data-text="hud.status.ehrenamt"></small></span></button>
+      <button class="status" data-oeffne="mitarbeiter" data-tipp-id="hauptamt"><span data-sym="hauptamt"></span><span class="status-text"><span class="status-zahl"><b id="statusHauptamt">0/0</b></span><small class="status-name" data-text="hud.status.hauptamt"></small></span></button>
+      <button class="status" data-oeffne="menschen" data-tipp-id="besucher"><span data-sym="besucher"></span><span class="status-text"><span class="status-zahl"><b id="statusBesucher">–</b></span><small class="status-name" data-text="hud.status.besucher"></small></span></button>
+      <button class="status" data-oeffne="mitglieder" data-tipp-id="mitglieder"><span data-sym="mitglieder"></span><span class="status-text"><span class="status-zahl"><b id="statusMitglieder">0</b></span><small class="status-name" data-text="hud.status.mitglieder"></small></span></button>
+      <button class="status" id="bekanntheitAuf" data-oeffne="bekanntheit" data-tipp-id="bekanntheit"><span data-sym="bekanntheit"></span><span class="status-text"><span class="status-zahl"><b id="bekanntheit">0</b></span><small class="status-name" data-text="hud.status.bekanntheit"></small></span></button>
+      <button class="status" id="heiligkeitWert" data-oeffne="forschung" data-tipp-id="heiligkeit"><span data-sym="heiligkeit"></span><span class="status-text"><span class="status-zahl"><b id="heiligkeit">0</b></span><small class="status-name" data-text="hud.status.heiligkeit"></small></span></button>
     </div>
     <!-- Zeit oben rechts: Datum/Uhr, nächstes Ereignis, Kirchenjahr-Rad, darunter die Tempo-Knöpfe -->
     <div class="zeitleiste hud">

@@ -593,3 +593,183 @@ button.abriss-knopf[aria-pressed="true"] { background: #a93a2c; border-color: va
 .reiter button, .abriss-knopf { width: 78px; font-size: 12px; }
 .bau-zeile { gap: 10px; }
 .bau-rechts > button:not(.abriss-knopf) { padding: 0 10px; }
+
+/* ================================================================================================
+   Fenster-Inhalte im Spiel-Design (0.1.39, zweite Runde) – ENTWURF von Claude.
+   Ein Grundsatz für alle Fenster: Fenster = Creme-Tafel, darin hellere „Karten“ mit warmem Rand.
+   Knöpfe sehen überall gleich aus (Creme mit Umriss und Unterkante); Hauptaktion = Grün, Auswahl = Orange.
+   ================================================================================================ */
+:root {
+  --leise: #8a7158;          /* Nebentext */
+  --karte: #fffaf0;          /* Karten in Fenstern */
+  --karte-rand: #e3cfa5;     /* Rand der Karten und Trennlinien */
+  --auswahl: #fde7cb;        /* Hintergrund einer ausgewählten Karte */
+  --ok: #3f8f34; --fehlt: #c0392b; --warn: #b8730f;
+}
+/* Grundtext in Fenstern */
+.fenster-koerper { font-size: 15px; line-height: 1.45; }
+.inhalt .unter, .inhalt small, .kalender th small, .wochenplan th.slot small, .dp-tag small, .dp-block-kopf, .dp-termin > small,
+.kachel .klein, .klein-kachel small, .typ small, .inhalt .dp-ea small { color: var(--leise); }
+.inhalt h3 { margin: 18px 0 6px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.inhalt h3::before { content: ''; width: 6px; height: 16px; border-radius: 3px; background: var(--akzent); flex: none; }
+.inhalt h4 { color: var(--leise); }
+.inhalt .leer, .finanzen.hell td.leer { color: var(--leise); }
+li.ok, td.ok, .inhalt p.ok, .kachel span.ok, .wb-kachel b.ok, .wb-inhalt span.ok, .urteil.gut, table.baustein .haken, .inhalt ul.kassenbuch b.ok { color: var(--ok); }
+li.fehlt, td.fehlt, .inhalt p.fehlt, .warnung, .kalender .termin small.fehlt, table.baustein tr.summe td.fehlt, .wb-kachel b.fehlt,
+.wb-inhalt td.fehlt, .wb-inhalt span.fehlt, .urteil.riskant, .inhalt ul.kassenbuch b.fehlt { color: var(--fehlt); }
+.urteil.unsicher { color: var(--warn); }
+
+/* Knöpfe in Fenstern */
+.inhalt button { min-height: 40px; padding: 0 16px; border: 2px solid var(--umriss); border-radius: 10px; background: linear-gradient(#fffdf6, var(--tafel-2));
+  color: var(--umriss); font-weight: 500; box-shadow: 0 3px 0 var(--umriss); transition: transform .06s, box-shadow .06s, background .12s; }
+.inhalt button:hover:not(:disabled) { background: linear-gradient(#fff, #f7e7c8); border-color: var(--umriss); }
+.inhalt button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--umriss); }
+.inhalt button:disabled { opacity: 1; color: #a8977f; border-color: #c9b89a; background: #f1e8d6; box-shadow: none; }
+.inhalt button.haupt { background: linear-gradient(#63b85a, var(--gruen)); color: #fff; font-weight: 600; text-shadow: 0 1px 0 rgba(0,0,0,.2); }
+.inhalt button.haupt:hover:not(:disabled) { background: linear-gradient(#70c566, #48a03d); }
+.inhalt button.haupt:disabled { background: #d9e6d3; color: #8aa483; border-color: #b6c9ae; text-shadow: none; }
+.inhalt button[aria-pressed="true"] { background: linear-gradient(#f4a659, var(--akzent)); color: #fff; border-color: var(--umriss); }
+.inhalt .klein-knopf { min-height: 30px; padding: 0 10px; font-size: 13px; opacity: 1; box-shadow: 0 2px 0 var(--umriss); }
+.inhalt button.sortieren { min-height: 28px; box-shadow: none; border: none; background: none; color: var(--umriss); }
+.inhalt button.sortieren.aktiv { color: var(--akzent-dunkel); }
+/* Der Schließen-Knopf im Kopf bleibt rot und rund (siehe oben) */
+.inhalt .fenster-kopf button.fenster-x { min-height: 0; padding: 0; }
+.zeile { gap: 10px; margin-top: 8px; }
+
+/* Karten: Kacheln, Auswahl-Listen, Forschung, Schulungen */
+.kachel, .typ, .forschung-knoten, .inhalt .dp-schulung, .dp-skill, .wb-kachel, .kalender-bericht, .klein-kachel {
+  background: var(--karte); border: 2px solid var(--karte-rand); border-radius: 12px; color: var(--umriss); box-shadow: 0 2px 0 var(--karte-rand); }
+.inhalt button.kachel, .inhalt button.typ { box-shadow: 0 3px 0 var(--karte-rand); border-color: var(--karte-rand); background: var(--karte); font-weight: 400; }
+.inhalt button.kachel:hover:not(:disabled), .inhalt button.typ:hover:not(:disabled) { border-color: var(--akzent); background: #fff; }
+.inhalt button.kachel:active:not(:disabled), .inhalt button.typ:active:not(:disabled) { box-shadow: 0 1px 0 var(--karte-rand); }
+.inhalt button.kachel:disabled, .inhalt button.typ:disabled { background: #f3ebdc; color: #9c8a70; border-color: #e3d6bd; box-shadow: none; }
+.kachel.aktiv, .typ.aktiv, .inhalt button.kachel.aktiv, .inhalt button.typ.aktiv { border: 2px solid var(--akzent); background: var(--auswahl); box-shadow: 0 3px 0 var(--akzent-dunkel); }
+.kacheln { gap: 10px; }
+.kachel > b, .typ b { font-weight: 600; }
+.forschung-knoten.erforscht { border-color: #9fcf8f; background: #f1f8ea; box-shadow: 0 2px 0 #9fcf8f; }
+.forschung-knoten.laeuft { border-color: var(--petrol); background: #eaf6f5; box-shadow: 0 2px 0 var(--petrol); }
+.forschung-knoten.gesperrt { opacity: .65; }
+.forschung-baum { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 12px 0; }
+.forschung-knoten { width: auto; padding: 12px 14px; }
+.forschung-knoten.multiplikator { max-width: none; grid-column: 1 / -1; }
+.wb-kachel { padding: 10px 12px; }
+.wb-kachel b { font-size: 24px; font-weight: 600; }
+.dp-schulung.laeuft { background: #eaf6f5; border-color: var(--petrol); }
+
+/* Tabellen */
+.finanzen.hell td, table.menschen td, table.baustein td, .inhalt ul.protokoll li { border-bottom: 1.5px solid #efe2c6; }
+table.menschen.statistik th, .finanzen.verlauf th, table.baustein th { color: var(--leise); font-weight: 600; font-size: 13px; }
+table.baustein th { border-bottom: 2px solid var(--karte-rand); }
+table.menschen.statistik tr.summe td, .finanzen.hell tr.summe td { border-top: 2px solid var(--umriss); }
+table.baustein tr.pflicht td { background: #f6ead0; }
+table.baustein tr.summe td { border-top: 2px solid var(--umriss); background: #e3f1ef; }
+table.menschen tr[data-mensch]:hover td, table.mitglieder-liste tr[data-mensch]:hover td, .finanzen.verlauf tr.jetzt td { background: #f6e8c9; }
+.inhalt tr.mitglied-gefahr td { color: var(--fehlt); background: #fbe4df; }
+.finanzen.konto td, .finanzen .konto td { font-size: 16px; }
+
+/* Fortschrittsbalken */
+.balken { height: 14px; border-radius: 7px; background: #efe0c0; border: 2px solid var(--umriss); }
+.balken span { background: linear-gradient(#6cc3be, var(--petrol)); border-radius: 0 5px 5px 0; }
+.balken.mini { height: 10px; border-width: 1.5px; }
+.dp-skill .balken, .dp-skill > span:not(:first-child) { margin-top: 2px; }
+
+/* Aufklappbare Gruppen (Menschen, Dauerspender …) */
+.menschengruppe .gruppenkopf { min-height: 40px; box-shadow: 0 2px 0 var(--karte-rand); border-color: var(--karte-rand); background: var(--karte); font-weight: 500; }
+.menschengruppe.offen .gruppenkopf { border-color: var(--umriss); box-shadow: 0 2px 0 var(--umriss); background: var(--tafel-2); }
+
+/* Reiter innerhalb eines Fensters (z. B. Ehrenamt/Hauptamt) – wie kleine Karteikarten */
+.dp-tabs { border-bottom: 3px solid var(--umriss); gap: 6px; }
+.inhalt .dp-tabs .tab { min-height: 36px; border: 2px solid var(--umriss); border-bottom: none; border-radius: 10px 10px 0 0; box-shadow: none;
+  background: var(--tafel-3); color: #6a5440; margin-bottom: 0; }
+.inhalt .dp-tabs .tab.an { background: var(--tafel); color: var(--umriss); position: relative; top: 3px; }
+
+/* Dienstplan */
+.inhalt .dp-ea { min-height: 0; background: var(--karte); border: 2px solid var(--karte-rand); box-shadow: 0 2px 0 var(--karte-rand); font-weight: 500; }
+.inhalt .dp-ea.gewaehlt { border: 2px solid var(--akzent); background: var(--auswahl); padding: 6px 10px; box-shadow: 0 2px 0 var(--akzent-dunkel); }
+.dp-punkt { background: #e3d3b3; } .dp-punkt.an { background: var(--akzent); }
+.dp-meine, .dp-block { background: var(--tafel-2); border: 2px solid var(--karte-rand); border-radius: 12px; }
+.inhalt .dp-dienst { background: #fff1dd; color: #6b3d0c; border: 2px solid var(--akzent); box-shadow: 0 2px 0 var(--akzent-dunkel); min-height: 0; }
+.inhalt .dp-dienst.offen { border: 2px solid var(--petrol); padding: 4px 8px; }
+.inhalt .dp-tag { background: var(--karte); border: 2px solid var(--karte-rand); box-shadow: 0 2px 0 var(--karte-rand); }
+.inhalt .dp-tag.frei { border-color: #e39a8f; background: #fdeee9; box-shadow: 0 2px 0 #e39a8f; }
+.inhalt .dp-tag.voll { border-color: #9fcf8f; background: #f1f8ea; box-shadow: 0 2px 0 #9fcf8f; }
+.inhalt .dp-tag.offen, .inhalt .dp-tag.offen.frei, .inhalt .dp-tag.offen.voll { border: 2px solid var(--umriss); box-shadow: 0 3px 0 var(--umriss); padding: 6px 4px; }
+.inhalt .dp-tag.heute b { text-decoration: none; color: var(--akzent-dunkel); }
+.dp-tag small.frei { background: var(--fehlt); } .dp-tag small.voll { background: var(--ok); }
+.dp-termin { background: var(--karte); border: 2px solid var(--karte-rand); border-left: 5px solid var(--petrol); border-radius: 10px; }
+.dp-termin.kaffeeNach, .dp-termin.kaffee { border-left-color: #a8794a; }
+.dp-termin.logistik { border-left-color: #c9a77c; }
+.dp-termin.evangelisation { border-left-color: var(--gruen); }
+.inhalt .dp-stelle { min-height: 0; box-shadow: none; background: transparent; color: var(--leise); border: 2px dashed #cdb894; font-weight: 400; }
+.inhalt .dp-stelle:hover:not(:disabled) { background: #fff; border-color: var(--akzent); }
+.inhalt .dp-stelle.ueber { background: #e3f1ef; border-color: var(--petrol); }
+.inhalt .dp-stelle.besetzt { background: #fff1dd; color: #6b3d0c; border: 2px solid var(--akzent); }
+.dp-skills, .dp-schulungen { border-top: 2px solid var(--karte-rand); }
+
+/* Veranstaltungs-Auswahl, Wochenplan, Kalender */
+.inhalt .eventtypen button { min-height: 36px; }
+.inhalt .eventtypen button.aktiv { background: linear-gradient(#f4a659, var(--akzent)); color: #fff; border: 2px solid var(--umriss); }
+.inhalt .planfeld { min-height: 30px; box-shadow: 0 2px 0 var(--umriss); padding: 0; }
+.inhalt .planfeld.aktiv { background: linear-gradient(#f4a659, var(--akzent)); border-color: var(--umriss); }
+.kalender td { background: var(--tafel-2); border-radius: 8px; }
+.kalender td.heute, .kalender th.heute { background: #e3f1ef; }
+.kalender th small.fest { color: var(--akzent-dunkel); }
+.kalender .termin { background: var(--karte); border: 1.5px solid var(--karte-rand); border-left: 4px solid var(--petrol); border-radius: 6px; }
+.kalender .termin.laeuft { border-left-color: var(--gruen); }
+.kalender .termin.faelltAus, .kalender .termin.ausgefallen { border-left-color: var(--fehlt); }
+.inhalt .kalender button.termin { min-height: 0; padding: 2px 4px; box-shadow: none; font-weight: 400; border: 1.5px solid var(--karte-rand); border-left: 4px solid var(--petrol); }
+.inhalt .kalender button.termin:hover, .inhalt .kalender button.termin.gewaehlt { background: #fff3dc; }
+.kalender-bericht { background: #fff3dc; }
+
+/* Hilfe */
+.inhalt button.hilfe-thema { display: flex; align-items: center; }
+
+/* Ziele */
+.inhalt ul.ziele li.ziel-erreicht { color: var(--ok); }
+
+/* Raummenü am Mauszeiger und Seelsorge sind normale Fenster und bekommen den gleichen Rahmen */
+
+/* Statusleiste: Zahl groß, Name klein darunter */
+.statusleiste { max-width: calc(100% - 380px); }
+.statusleiste .status { gap: 8px; padding: 0 12px 0 10px; min-height: 46px; }
+.status-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.status-zahl { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.status-zahl b { font-size: 19px; font-weight: 600; }
+.status-name { font-size: 11px; font-weight: 500; color: var(--leise); letter-spacing: .2px; white-space: nowrap; margin-top: 1px; }
+.statusleiste .delta { font-size: 12px; }
+.einfuehrung { top: 84px; }
+
+/* Forschungskarten: Titel, Text, unten die Aktion */
+.forschung-knoten { display: flex; flex-direction: column; gap: 2px; }
+.forschung-knoten > b { font-size: 16px; margin-bottom: 4px; }
+.forschung-knoten .unter { margin: 0; }
+.forschung-knoten > p.ok, .forschung-knoten > p.fehlt, .forschung-knoten > p.warnung { margin: 8px 0 0; font-weight: 500; }
+.forschung-knoten > .balken { margin-top: 10px; }
+.forschung-knoten > .zeile { margin-top: auto; padding-top: 10px; }
+.forschung-knoten > p.ok::before { content: '✓ '; }
+.wb-kacheln.drei { grid-template-columns: repeat(3, 1fr); margin-top: 2px; }
+.wb-kachel small { font-size: 13px; }
+.kalender .termin b, .kalender .termin small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kalender td { overflow: hidden; }
+/* Tempo: Symbole dunkel gefüllt, gedrückt weiß */
+.tempo .sym path, .tempo .sym rect { fill: var(--umriss); }
+.tempo button { min-height: 32px; font-size: 14px; }
+/* Fenster und Hinweise erscheinen mit einer kleinen Bewegung */
+@keyframes fenster-auf { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes hinweis-auf { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.maske:not(.zeitung):not(.wochenbericht):not(.am-zeiger):not([hidden]) { animation: fenster-auf .16s ease-out; }
+.unten-rechts .spielHinweis:not(:empty) { animation: hinweis-auf .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .maske, .unten-rechts .spielHinweis { animation: none !important; } }
+button:focus-visible, .zeitleiste .datum:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+/* Bauleiste passt sich der Bildschirmbreite an (z. B. 1280 × 720): Menüpunkte werden schmaler statt rechts herauszuragen */
+.bau-zeile { min-width: 0; }
+.bauleiste:not(.im-untermenue) .reiter { flex: 1 1 auto; min-width: 0; }
+.bauleiste:not(.im-untermenue) .reiter button { flex: 1 1 0; width: auto; min-width: 58px; max-width: 96px; }
+.reiter button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bau-rechts { flex: none; }
+@media (max-width: 1360px) {
+  .bau-rechts .kontoEditor [data-text] { display: none; }
+  .bau-rechts > button:not(.abriss-knopf) { padding: 0 9px; font-size: 14px; }
+  .abriss-knopf { width: 70px; }
+}
+.reiter button span { white-space: normal; overflow: visible; text-overflow: clip; hyphens: manual; line-height: 1.1; text-align: center; }

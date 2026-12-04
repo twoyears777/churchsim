@@ -19,13 +19,15 @@ export function anzeigenEinrichten() {
   // Symbole (0.1.39, Spiel-Design): jedes Element mit data-sym bekommt sein gezeichnetes Bildchen
   document.querySelectorAll('[data-sym]').forEach(el => { el.innerHTML = svgSymbol(el.dataset.sym, el.closest('.hauptleiste') ? 30 : 22); });
   tippsEinrichten();
+  tippSetzen($('editorAuf'), TEXTE.hud.tipp.leiste.bauen);
+  document.querySelectorAll('[data-bereich]').forEach(b => tippSetzen(b, TEXTE.hud.tipp.leiste[b.dataset.bereich]));
   // Statusleiste oben: Klick öffnet das passende Fenster (Konto → Finanzen, Ehrenamtliche → Mitarbeiter …)
   document.querySelectorAll('.statusleiste [data-oeffne]').forEach(b => b.addEventListener('click', () => {
     const art = b.dataset.oeffne; fensterOeffnen(art === 'kalender' ? { art, versatz: 0 } : { art });
   }));
   document.querySelectorAll('[data-tempo]').forEach(b => {
     const t = b.dataset.tempo, H = TEXTE.hud.tipp;   // Pause als Symbol, sonst Abspiel-Symbol mit „1ד usw.
-    b.innerHTML = t === '0' ? svgSymbol('pause', 18) : `${svgSymbol('spielen', 14)}<span>${H.tempoKurz[t]}</span>`;
+    b.innerHTML = t === '0' ? svgSymbol('pause', 18) : `${svgSymbol('spielen', 15)}<span>${H.tempoKurz[t]}</span>`;
     tippSetzen(b, H.tempo[t]);
     b.addEventListener('click', () => { ui.spiel.tempoSetzen(Number(b.dataset.tempo)); ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); });
   });
@@ -42,6 +44,7 @@ export function anzeigenEinrichten() {
   $('hilfeEditor').textContent = HILFE.knopf;
   tippSetzen($('hilfeAuf'), HILFE.knopf);   // unten links nur das Symbol, der Name im Tooltip
   $('versionAuf').textContent = TEXTE.changelog.version(VERSION);
+  tippSetzen($('versionAuf'), TEXTE.hud.tipp.version);
   $('versionAuf').addEventListener('click', () => fensterOeffnen({ art: 'changelog' }));
 }
 
@@ -87,19 +90,19 @@ function statusleiste(l) {
   const saldo = l.finanzen.einnahmen - l.finanzen.ausgaben, d = $('kontoDelta');
   d.textContent = saldo ? (saldo > 0 ? '+' : '−') + euro(Math.abs(saldo)) : '';
   d.classList.toggle('minus', saldo < 0);
-  tippSetzen(d.parentElement, H.konto(euro(l.konto), euro(l.finanzen.einnahmen), euro(l.finanzen.ausgaben)));
+  tippSetzen(d.closest('.status'), H.konto(euro(l.konto), euro(l.finanzen.einnahmen), euro(l.finanzen.ausgaben)));
   $('statusEhrenamt').textContent = `${v.ehrenamt.frei}/${v.ehrenamt.gesamt}`;
-  tippSetzen($('statusEhrenamt').parentElement, H.ehrenamt(v.ehrenamt.frei, v.ehrenamt.gesamt,
+  tippSetzen($('statusEhrenamt').closest('.status'), H.ehrenamt(v.ehrenamt.frei, v.ehrenamt.gesamt,
     l.schichtbetrieb ? TEXTE.schichtbetrieb.daheim(l.ehrenamtFrei) : TEXTE.evangelisation.frei(l.ehrenamtFrei)));
   $('statusHauptamt').textContent = `${v.hauptamt.frei}/${v.hauptamt.gesamt}`;
-  tippSetzen($('statusHauptamt').parentElement, H.hauptamt(v.hauptamt.frei, v.hauptamt.gesamt));
+  tippSetzen($('statusHauptamt').closest('.status'), H.hauptamt(v.hauptamt.frei, v.hauptamt.gesamt));
   $('statusBesucher').textContent = lg ? lg.besucher : '–';
-  tippSetzen($('statusBesucher').parentElement, H.besucher(lg ? lg.besucher : '–', lg ? lg.heim : '–', l.bekannteBesucher));
+  tippSetzen($('statusBesucher').closest('.status'), H.besucher(lg ? lg.besucher : '–', lg ? lg.heim : '–', l.bekannteBesucher));
   // Mitgliederzahl: eigene Abfrage, die eine Liste rechnet – deshalb nur alle 2 Sekunden
   const jetzt = performance.now();
   if (jetzt - mitglieder.zeit > 2000) mitglieder = { zeit: jetzt, anzahl: ui.spiel.mitgliederInfo().anzahl };
   $('statusMitglieder').textContent = mitglieder.anzahl;
-  tippSetzen($('statusMitglieder').parentElement, H.mitglieder(mitglieder.anzahl));
+  tippSetzen($('statusMitglieder').closest('.status'), H.mitglieder(mitglieder.anzahl));
   tippSetzen($('bekanntheitAuf'), H.bekanntheit(Math.round(l.bekanntheit)));
   tippSetzen($('heiligkeitWert'), H.heiligkeit(Math.floor(l.heiligkeit), TEXTE.heiligkeitHinweis(l.heiligkeitProBesucher)));
 }

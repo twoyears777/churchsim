@@ -3,6 +3,9 @@
 // Ändert nichts am Spiel. Fotos landen im Ordner `fotos/` (wird nicht ins Repo übernommen).
 // Starten mit: node werkzeug/foto.mjs            (alle Fotos)
 //              node werkzeug/foto.mjs gemeinde   (nur Spielansicht + dieser Bereich)
+//              --stand=datei.json   lädt vorher diesen Spielstand (z. B. aus `SPIELSTAND=… node tests/jahreslauf.test.mjs`)
+//              --groesse=1280x720   andere Fenstergröße (Standard 1440x900)
+//              --klick=x,y          klickt nach den Bereichen an diese Stelle der Karte und fotografiert (mehrfach möglich)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,14 +33,20 @@ const { chromium } = require('playwright');
 const browser = await chromium.launch();
 const fehler = [];
 try {
-  const seite = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const groesse = (process.argv.find(a => a.startsWith('--groesse=')) || '--groesse=1440x900').slice(10).split('x').map(Number);
+  const seite = await browser.newPage({ viewport: { width: groesse[0], height: groesse[1] } });
   seite.on('pageerror', e => fehler.push(e.message));
   seite.on('console', m => { if (m.type() === 'error') fehler.push(m.text()); });
+  const arg = n => process.argv.slice(2).filter(a => a.startsWith(`--${n}=`)).map(a => a.slice(n.length + 3));
+  const stand = arg('stand')[0];
+  if (stand) await seite.addInitScript(t => { if (!sessionStorage.getItem('foto')) { localStorage.setItem('churchsim-editor', t); sessionStorage.setItem('foto', '1'); } },
+    fs.readFileSync(stand, 'utf8'));
   await seite.goto(adresse);
   await seite.waitForTimeout(3000);
-  await seite.mouse.click(720, 450);   // Intro überspringen
+  if (await seite.isVisible('#intro:not(.weg)')) await seite.click('#intro', { force: true }).catch(() => {});   // Intro überspringen
   await seite.waitForTimeout(500);
-  for (const id of ['#menueWeiter', '#menueNeu', '#menueJa']) {   // Startmenü: Weiterspielen bzw. neues Spiel
+  fs.mkdirSync(ziel, { recursive: true });
+  for (const id of stand ? ['#menueWeiter'] : ['#menueWeiter', '#menueNeu', '#menueJa']) {   // Startmenü: Weiterspielen bzw. neues Spiel
     const k = await seite.$(id);
     if (k && await k.isVisible() && await k.isEnabled()) { await k.click(); await seite.waitForTimeout(400); if (id === '#menueWeiter') break; }
   }
@@ -45,7 +54,7 @@ try {
   fs.mkdirSync(ziel, { recursive: true });
   const foto = async name => { const d = path.join(ziel, name + '.png'); await seite.screenshot({ path: d }); console.log('Foto:', path.relative(wurzel, d)); };
   await foto('spiel');
-  const nur = process.argv[2];
+  const nur = process.argv.slice(2).find(a => !a.startsWith('--'));
   const bereiche = await seite.$$eval('[data-bereich]', ks => ks.map(k => k.dataset.bereich));
   for (const b of bereiche.filter(b => !nur || b === nur)) {
     await seite.click(`[data-bereich="${b}"]`); await seite.waitForTimeout(700);
@@ -55,6 +64,14 @@ try {
     }
     await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
   }
+  let n = 0;
+  for (const k of arg('klick')) {
+    const [x, y] = k.split(',').map(Number);
+    await seite.mouse.click(x, y); await seite.waitForTimeout(700); await foto('klick-' + (++n));
+    await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
+  }
+  await seite.click('#hauptmenueAuf'); await seite.waitForTimeout(500); await foto('hauptmenue');
+  await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
   await seite.click('#editorAuf'); await seite.waitForTimeout(700); await foto('bauen');
 } finally {
   await browser.close(); server.close();

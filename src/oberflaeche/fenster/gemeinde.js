@@ -96,8 +96,8 @@ export function menschenFenster(f) {
   });
   // Besucherzahlen (0.1.38): standen früher in der Seitenleiste links
   const l = ui.letzteLage || ui.spiel.lage(), lg = l.letzterGottesdienst;
-  const besucher = `<table class="finanzen hell besucher-kurz"><tr><td>${TEXTE.besucherLetzter}</td><td class="zahl">${lg ? lg.besucher : '–'}</td></tr>
-    <tr><td>${TEXTE.besucherHeim}</td><td class="zahl">${lg ? lg.heim : '–'}</td></tr><tr><td>${TEXTE.besucherStamm}</td><td class="zahl">${l.bekannteBesucher}</td></tr></table>`;
+  const kachel = (zahl, name) => `<div class="wb-kachel"><b>${zahl}</b><small>${name}</small></div>`;
+  const besucher = `<div class="wb-kacheln drei">${kachel(lg ? lg.besucher : '–', TEXTE.besucherLetzter)}${kachel(lg ? lg.heim : '–', TEXTE.besucherHeim)}${kachel(l.bekannteBesucher, TEXTE.besucherStamm)}</div>`;
   if (!liste.length) return `<h2>${T.titel}</h2>${besucher}<p class="leer">${T.leer}</p>`;
   const rund = n => n === null ? T.unbekannt : Math.round(n).toLocaleString('de-DE');
   const eineStelle = n => n === null ? T.unbekannt : n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
