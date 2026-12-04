@@ -35,6 +35,8 @@ Die vollständigen Regeln stehen im claude.ai-Projekt „Church-Sim“ (projektr
 
 Kein Build-Schritt: reine Browser-Module, läuft direkt über GitHub Pages.
 
+**Bildschirmfotos (04.12.2026, von Lukas freigegeben):** `node werkzeug/foto.mjs` (optional ein Bereich, z. B. `gemeinde`) startet das Spiel auf einem lokalen Server, fotografiert Spielansicht, alle Bereiche der Hauptleiste mit ihren Reitern und den Bau-Modus nach `fotos/` (nicht im Repo) und meldet Fehler im Browser. Freigegeben über `.claude/settings.json` – nur dieses Werkzeug. Nach Regel 6 nur bei größeren Schritten.
+
 ## Ablauf „Release-Check“ (von Lukas bestätigt, 02.12.2026)
 Lukas arbeitet aus der Google-Tabelle „Church-Sim – Planung“ (Ordner „Church-Sim – Release-Pläne“). Schreibt er „Release-Check“:
 1. Tab „Anweisungen“ lesen – alle Zeilen mit Status „Aktiv“ gelten.

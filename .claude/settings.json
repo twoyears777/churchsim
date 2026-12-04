@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node werkzeug/foto.mjs)",
+      "Bash(node werkzeug/foto.mjs:*)"
+    ]
+  }
+}
