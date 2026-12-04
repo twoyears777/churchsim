@@ -23,6 +23,22 @@ Ein automatischer Test-Spieler hat ein neues Spiel 52 Wochen gespielt (ein Gotte
 2. **Dauerspenden wachsen ohne Ende.** Jeder Spender steigert jede Woche um 1 € bis 100 € pro Woche, und mit 5 % pro Woche wird nach und nach fast jeder ab Level 3 Spender. Rechnerisch landet das bei mehreren tausend Euro pro Woche.
 3. **Das Kirchkaffee wächst nicht mit** (50–100 € pro Woche, egal wie groß die Gemeinde ist), obwohl es am meisten Aufwand macht (Raum, Schichten, Logistik).
 
+## Neue Messung 04.12.2026 (0.1.31) – Von Claude
+Test-Spieler mit großem Ausbau (Bus 3 Stufen, Werbekampagne, ca. 90 Stühle, Kirchkaffee, Gemeindesaal, Büro; ohne Lobpreis- und Spaß-Angebote), 52 Wochen:
+
+| Woche | Konto | Menschen | Einnahmen/Woche | Mitglieder | Dauerspender |
+|---|---|---|---|---|---|
+| 10 | 161 € | 39 | 47 € | 0 | 0 |
+| 25 | 506 € | 91 | 255 € | 1 | 1 |
+| 35 | 1.106 € | 189 | 227 € | 1 | 0 |
+| 52 | 5.824 € | 189 | 280 € | 2 | 0 |
+
+- Haltungslevel nach einem Jahr (227 Menschen): 185 × Level 1, 33 × Level 2, 8 × Level 3, keiner darüber.
+- Haltung über 30 Wochen: +10.459 aus Veranstaltungen (ca. 12 je Besuch), +1.920 Kaffee, −1.595 nicht erfüllte Bedürfnisse, −340 kein Kaffee.
+- Jeder kommt im Schnitt ca. 0,4-mal pro Woche → ca. +5 Haltung pro Woche. Ab Level 2 kostet ein nicht erfülltes Bedürfnis −5 pro Woche – wer seine Bedürfnisse nicht erfüllt bekommt, bleibt auf Level 2 stehen. So gewollt (Bedürfnisse sind der Weg nach oben); der Test-Spieler bietet nur Kaffee an.
+
+**Folgerung (Von Claude festgelegt):** Punkt 2 (Dauerspenden wachsen ohne Ende) tritt seit den Haltungslevels nicht mehr auf → Vorschlag C wird nicht gebaut. Punkt 1 bleibt: auch ohne volle Ausschöpfung liegen nach einem Jahr ca. 6.000 € herum, die keinen Zweck haben. Vor A/B: einen Test-Spieler bauen, der auch Lobpreis und Spaß anbietet, und erneut messen.
+
 ## Möglichkeiten (zum Entscheiden)
 - **A – Große Anschaffungen:** teure späte Ziele für das Geld, z. B. Grundstück erweitern, Kirchturm/Glocken, Orgel, Gemeindebus. Löst Punkt 1 direkt, ist aber neuer Inhalt.
 - **B – Gehälter:** Hauptamtliche kosten Gehalt, sobald die Gemeinde es tragen kann (z. B. ab einer Mitgliederzahl); weitere Hauptamtliche kann man einstellen. Macht Mitglieder und Dauerspender zur „Gehaltsbasis“.

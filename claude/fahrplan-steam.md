@@ -26,7 +26,8 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 - [ ] Ordnung im Code: große Dateien (ablauf.js, spiel.js, fenster.js, dienst.js) prüfen, doppelte Hilfsfunktionen zusammenführen, tote Teile entfernen
 
 ## Etappe C – Inhalt: Wirtschaft im späten Spiel (0.1.3x)
-- [ ] Dauerspenden deckeln (Vorschlag C in `vorschlag-wirtschaft.md`)
+- [x] Dauerspenden deckeln – nach neuer Messung (04.12.) nicht nötig, siehe `vorschlag-wirtschaft.md` (Von Claude festgelegt)
+- [ ] Messung mit einem Test-Spieler, der alle Bedürfnisse bedient (Lobpreis, Kaffee, Spaß)
 - [ ] Große Anschaffungen als Ziel für das Geld (Vorschlag A)
 - [ ] Kirchkaffee wächst mit der Gemeinde (Vorschlag D)
 
