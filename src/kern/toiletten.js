@@ -13,7 +13,7 @@
 import { TOILETTE } from '../inhalte/toiletten.js';
 import { LAUFTEMPO, ABSTAND, ANKUNFT_SPIELRAUM } from '../inhalte/zeit.js';
 import { moebelImRaum } from './moebel.js';
-import { weg, glaetten, wiesenKarte, figurenHindernis } from './wege.js';
+import { weg, glaetten, wiesenKarte, figurenHindernis, pfadLaenge } from './wege.js';
 import { zufriedenheitAendern } from './besucher.js';
 
 const EPS = 1e-6;
@@ -76,8 +76,7 @@ export function wegInfo(z, von, nach, wiese) {
   const roh = weg(z, von, nach, blockiert, wiese);
   if (!roh) return null;
   const pfad = glaetten(z, roh, blockiert, wiese);
-  let laenge = 0;
-  for (let i = 0; i < pfad.length - 1; i++) laenge += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y);
+  const laenge = pfadLaenge(pfad);
   return { laenge, vorZiel: roh.length >= 2 ? roh[roh.length - 2] : roh[0] };
 }
 

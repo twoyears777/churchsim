@@ -9,7 +9,9 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.30
 
-(noch nichts)
+- **Zufallsbedienung-Test** (`tests/zufallsbedienung.test.mjs`): tausende zufällige Bedienschritte (Bauen, Abreißen, Möbel, Raumtypen, Veranstaltungen, Dienstplan, Rückgängig, Zeit, Speichern/Laden); geprüft: kein Absturz, keine kaputten Zahlen, Konto durch Bauen nie negativ, Speichern–Laden–Speichern gleich. 12 Saaten × 8000 Schritte ohne Absturz.
+- **Behoben:** Die Frau des Pastors bekam in einem neuen Spiel ihr Skill-Fach erst beim ersten Laden (gefunden durch den neuen Test; im Spiel ohne sichtbare Folgen, aber Spielstände waren vor und nach dem Laden verschieden).
+- **Ordnung im Code:** zwei ungenutzte Funktionen entfernt (`veranstaltungVon`, `uhrzeit` – Letztere lieferte Text aus dem Kern), Weglänge an einer Stelle (`pfadLaenge` in `wege.js`) statt dreimal.
 
 ## Offene Entscheidungen für Lukas
 

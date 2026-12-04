@@ -19,10 +19,10 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 
 ## Etappe B – Bugs und Stabilität (0.1.29 ff.)
 - [x] Offene Punkte aus 0.1.28: Pastor am ersten Montag, Frau des Pastors läuft aus der Wohnung los (in 0.1.28 mit veröffentlicht)
-- [ ] Langer Dauerlauf (ein Spieljahr) mit Prüfungen: keine Abstürze, keine kaputten Zahlen (NaN/negativ), Figuren hängen nicht, Speichern/Laden unterwegs
-- [ ] Gefundene Fehler beheben
-- [ ] Leistung bei großen Gemeinden messen und verbessern
-- [ ] Sicherheit: Spielstand-Laden gegen kaputte/manipulierte Daten absichern, keine ungeprüften Texte ins HTML (innerHTML prüfen)
+- [x] Langer Dauerlauf (ein Spieljahr) mit Prüfungen: keine Abstürze, keine kaputten Zahlen (NaN/negativ), Figuren hängen nicht, Speichern/Laden unterwegs
+- [ ] Gefundene Fehler beheben (Zufallsbedienung-Test seit 0.1.30 sucht laufend)
+- [x] Leistung bei großen Gemeinden messen und verbessern
+- [x] Sicherheit: Spielstand-Laden gegen kaputte/manipulierte Daten absichern, keine ungeprüften Texte ins HTML (innerHTML prüfen)
 - [ ] Ordnung im Code: große Dateien (ablauf.js, spiel.js, fenster.js, dienst.js) prüfen, doppelte Hilfsfunktionen zusammenführen, tote Teile entfernen
 
 ## Etappe C – Inhalt: Wirtschaft im späten Spiel (0.1.3x)

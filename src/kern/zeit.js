@@ -18,10 +18,6 @@ export function zeitpunkt(m) {
   const woche = Math.floor(m / WOCHE_MIN), rest = m - woche * WOCHE_MIN, tag = Math.floor(rest / TAG_MIN), tm = rest - tag * TAG_MIN;
   return { woche, tag, stunde: Math.floor(tm / 60), minute: Math.floor(tm % 60), tagesMinute: tm };
 }
-export function uhrzeit(m) {
-  const { stunde, minute } = zeitpunkt(m);
-  return `${String(stunde).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-}
 // Ganze Tage bis Sonntag 0:00; null = heute ist Sonntag.
 export function tageBisSonntag(m) {
   const { tag, tagesMinute } = zeitpunkt(m);

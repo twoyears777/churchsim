@@ -131,6 +131,7 @@ function tuerkostenAnlegen(z) {
 export function neuesSpiel(zufall = Math.random) {
   const z = spielAnlegen(neuerZustand(), zufall);
   for (const d of START_EHRENAMTLICHE) personHinzufuegen(z, { ...d, start: true });
+  skillsAnlegen(z);   // 0.1.30: auch die Start-Ehrenamtlichen bekommen gleich ihr Skill-Fach (vorher erst beim ersten Laden)
   return z;
 }
 

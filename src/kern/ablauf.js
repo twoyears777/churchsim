@@ -104,10 +104,6 @@ function programmSchreiben(z, raum, liste) {
   const leer = liste.every(e => !e.art) && liste.every((e, i) => e.tag === standardPlatz(i).tag && e.slot === standardPlatz(i).slot);
   for (const c of raum.zellen) { if (leer) delete z.veranstaltung[c]; else z.veranstaltung[c] = liste.map(e => ({ ...e })); }
 }
-export function veranstaltungVon(z, raum, platz = 0) {
-  const e = programmVon(z, raum)[platz];
-  return (e && VERANSTALTUNGEN.find(v => v.id === e.art)) || null;
-}
 // Art einer Veranstaltung einstellen (null = keine); die Zeit bleibt
 export function veranstaltungEinstellen(z, raum, id, platz = 0) {
   const liste = programmVon(z, raum);

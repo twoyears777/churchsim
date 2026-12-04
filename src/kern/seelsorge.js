@@ -8,7 +8,7 @@ import { kannBezahlen, buchen } from './finanzen.js';
 import { zufriedenheitAendern, bekanntheitAendern, kommChance } from './besucher.js';
 import { mensch } from './ort.js';
 import { LAUFTEMPO } from '../inhalte/zeit.js';
-import { weg, glaetten, figurenHindernis } from './wege.js';
+import { weg, glaetten, figurenHindernis, pfadLaenge } from './wege.js';
 import { strasse, punktAufWeg, strecke } from './bewegung.js';
 import { gangOrt } from './toiletten.js';
 import { automatGangSeelsorge, nachherBesuch } from './automaten.js';
@@ -47,8 +47,7 @@ function wegZumPastor(z, zufall, pastor = seelsorgerVon(z)) {
   const roh = weg(z, start, { x: pastor.x, y: pastor.y }, blockiert);
   if (!roh || roh.length < 3) return null;
   const pfad = glaetten(z, roh.slice(0, -1), blockiert) || roh.slice(0, -1);   // stehen bleiben direkt neben dem Pastor
-  let laenge = 0;
-  for (let i = 0; i < pfad.length - 1; i++) laenge += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y);
+  const laenge = pfadLaenge(pfad);
   return { pfad, laenge };
 }
 // Wer führt das offene Gespräch? (für die Boni der Pastoren-Wohnung, 0.1.28)

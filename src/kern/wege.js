@@ -103,6 +103,13 @@ export function weg(z, start, ziel, blockiert = () => false, wiese = wiesenKarte
   return pfad.reverse();
 }
 
+// Länge eines Wegs in Kästchen (Summe der geraden Stücke) – für alle, die wissen wollen, wie lange jemand läuft
+export function pfadLaenge(pfad) {
+  let laenge = 0;
+  for (let i = 0; i < pfad.length - 1; i++) laenge += Math.hypot(pfad[i + 1].x - pfad[i].x, pfad[i + 1].y - pfad[i].y);
+  return laenge;
+}
+
 // Weg glätten: Statt Kästchen für Kästchen (eckig) gehen Figuren direkt auf den am weitesten
 // entfernten Punkt zu, den sie ohne Hindernis erreichen – das wirkt natürlich und schräg.
 // Eine Abkürzung ist nur erlaubt, wenn sie über nicht mehr Wiesen-Kästchen führt als der Weg selbst an dieser Stelle:
