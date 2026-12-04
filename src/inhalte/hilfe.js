@@ -73,7 +73,7 @@ export const HILFE = {
       inhalt: [
         'Möbel kosten sofort Geld. Jedes Möbel belegt ein Kästchen.',
         { punkte: [
-          '**Stühle** sind die Sitzplätze. Wer keinen Stuhl findet, muss wieder heim. Klicke auf einen Stuhl, um ihn zu verbessern (Holzstuhl → Polsterstuhl → Komfortstuhl → Ehrenstuhl). Beim Aufstellen legst du mit „Drehen (R)“ fest, wohin er schaut (ohne Wahl: zu Kanzel oder Altar); im Stuhl-Fenster kannst du ihn später drehen oder alle Stühle des Raums gleich ausrichten (ENTWURF 04.12.). Bessere Stühle bringen mehr Haltung und mehr Kollekte.',
+          '**Stühle** sind die Sitzplätze. Wer keinen Stuhl findet, muss wieder heim. Klicke auf einen Stuhl, um ihn zu verbessern (Holzstuhl → Polsterstuhl → Komfortstuhl → Ehrenstuhl). Beim Aufstellen legst du mit „Drehen (R)“ fest, wohin er schaut (ohne Wahl: zu Kanzel oder Altar); im Stuhl-Fenster kannst du ihn später drehen oder alle Stühle des Raums gleich ausrichten. Bessere Stühle bringen mehr Haltung und mehr Kollekte.',
           '**Kanzel** und **Altar** (je 1 pro Raum): verbessern den Gottesdienst und schalten gemeinsam eine zweite Veranstaltung im Raum frei.',
           '**Blumen** und **Grünpflanzen** (bis zu 4 pro Raum): mehr Haltung bzw. mehr Kollekte.',
           '**Instrumente** (Gitarre, Keyboard, Schlagzeug, Bass, E-Gitarre, Mikrofon; je 1 pro Raum): Jedes Instrument braucht einen eigenen Ehrenamtlichen, der es spielt. Jeder Musiker erhöht den Bonus des Lobpreisteams. Für den Lobpreisgottesdienst ist die Gitarre Pflicht.',   // ENTWURF von Claude (25.11.)
