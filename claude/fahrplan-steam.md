@@ -43,7 +43,7 @@ Kommt vor dem Ton. Vorbild: Aufbau-/Management-Spiele wie Prison Architect, Two 
   - [x] Schritt 1: einheitlicher Fensterrahmen (0.1.37)
   - [x] Schritt 2: untere Hauptleiste + Fenster mit Reitern (0.1.38)
   - [x] Schritt 3: obere Leiste mit Kennzahlen, Tooltips und Spiel-Design (0.1.39, von Lukas freigegeben)
-  - [ ] Schritt 4: Benachrichtigungs-Stapel
+  - [x] Schritt 4: Benachrichtigungs-Stapel (0.1.41, von Lukas freigegeben)
   - [ ] Schritt 5: richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“, Reihenfolge bleibt) – Einstellungen (Lautstärke, sobald es Ton gibt; Tempo; Sprache; Vollbild), mehrere Speicherplätze, Credits und Beenden, Hintergrund mit der eigenen Kirche
 - [ ] Lukas entscheidet über Aussehen und Texte (alles Entwurf bis zur Freigabe)
 

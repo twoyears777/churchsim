@@ -4,12 +4,12 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.40 (04.12.2026)
-**Nächste Version:** 0.1.41
+**Live im Spiel:** 0.1.41 (04.12.2026)
+**Nächste Version:** 0.1.42
 
-## Gesammelt für 0.1.41
+## Gesammelt für 0.1.42
 
-- **HUD-Schritt 4: Benachrichtigungs-Stapel (Fahrplan Etappe F, Aussehen und Texte Entwurf von Claude – wartet auf Lukas' OK):** Einblendungen erscheinen unten rechts als Kärtchen (Symbol, kleine Überschrift je Art – Etappenziel, Gute Nachricht, Achtung, Neuigkeit –, Text), neue kommen unten dazu, höchstens 4 auf einmal. Jedes bleibt 9 echte Sekunden stehen (Balken läuft ab, Maus darauf hält an), auch bei Tempo x50 – vorher verschwand die Zeile nach 120 Spielminuten, bei x50 also nach gut 2 Sekunden. Klick öffnet das passende Fenster (Ziele, Finanzen, Menschen), ✕ blendet aus. Kern: `lage().meldungen` (alle aktuellen, älteste zuerst, mit Zeitpunkt; `alleMeldungen` in `spiel.js`), `lage().meldung` bleibt. Oberfläche `src/oberflaeche/meldungen.js`, Symbole `warnung`/`glocke`, Texte `TEXTE.meldungen`, CSS-Abschnitt „Benachrichtigungs-Stapel“. Test `tests/meldungen.test.mjs`; Foto-Werkzeug `--meldungen`. **Von Claude festgelegt:** Dauer, Anzahl, Arten, Überschriften, Farben.
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.41 (04.12.2026)
+- **HUD-Schritt 4: Benachrichtigungs-Stapel (Fahrplan Etappe F, Aussehen und Texte Entwurf von Claude – Lukas: „ok“ nach den Fotos):** Einblendungen erscheinen unten rechts als Kärtchen (Symbol, kleine Überschrift je Art – Etappenziel, Gute Nachricht, Achtung, Neuigkeit –, Text), neue kommen unten dazu, höchstens 4 auf einmal. Jedes bleibt 9 echte Sekunden stehen (Balken läuft ab, Maus darauf hält an), auch bei Tempo x50 – vorher verschwand die Zeile nach 120 Spielminuten, bei x50 also nach gut 2 Sekunden. Klick öffnet das passende Fenster (Ziele, Finanzen, Menschen), ✕ blendet aus. Kern: `lage().meldungen` (alle aktuellen, älteste zuerst, mit Zeitpunkt; `alleMeldungen` in `spiel.js`), `lage().meldung` bleibt. Oberfläche `src/oberflaeche/meldungen.js`, Symbole `warnung`/`glocke`, Texte `TEXTE.meldungen`, CSS-Abschnitt „Benachrichtigungs-Stapel“. Test `tests/meldungen.test.mjs`; Foto-Werkzeug `--meldungen`. **Von Claude festgelegt:** Dauer, Anzahl, Arten, Überschriften, Farben.
 
 ### 0.1.40 (04.12.2026)
 - **Keine Passanten mehr, dafür Radfahrer (Wunsch von Lukas: Passanten kollidieren mit dem Spiel):** `grafik/` aus `twoyears-grafik` neu kopiert. Der Anschluss startet das Straßenleben mit `passanten: false` (Fußgänger gibt es in der Engine weiter, Church-Sim schaltet sie nur ab); etwa jedes vierte Fahrzeug ist ein Radfahrer mit Helm (Katalog `radfahrer`). Fahrzeuge tauchen am Straßenanfang erst auf, wenn dort Platz ist. Aussehen ist Entwurf.

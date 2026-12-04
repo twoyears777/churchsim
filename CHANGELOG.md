@@ -3,6 +3,13 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.41
+
+**Bedienung**
+- Neuigkeiten erscheinen jetzt als Kärtchen unten rechts – mit Symbol und Farbe je Art (Etappenziel, gute Nachricht, Achtung, Neuigkeit)
+- Mehrere Kärtchen stapeln sich; jedes bleibt ein paar Sekunden stehen, auch bei hohem Tempo – mit der Maus darauf bleibt es stehen
+- Klick auf ein Kärtchen öffnet das passende Fenster, ✕ blendet es aus
+
 ## 0.1.40
 
 **Grafik**
