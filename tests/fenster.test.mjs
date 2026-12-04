@@ -274,11 +274,22 @@ console.log('fenster: alles ok');
     { art: 'wochenbericht', offen: [] }, { art: 'dienstplan' }, { art: 'dienstplan', tab: 'hauptamt' }, { art: 'mitglieder' }, { art: 'ziele' },
     { art: 'seelsorge', angenommen: false }, { art: 'zeitung' }, { art: 'jugendpastor' },
   ].filter(Boolean);
+  // Einheitlicher Rahmen (0.1.36): der Inhalt landet in einem festen Feld, damit wir ihn lesen können
+  const feld = { innerHTML: '' }, maske = document.getElementById('maske'), klassen = new Set();
+  maske.querySelector = sel => sel === '.inhalt' ? feld : null;
+  maske.classList = { toggle: (k, an) => an ? klassen.add(k) : klassen.delete(k) };
   for (const f of alle) {
     ui.fenster = f;
     assert.doesNotThrow(() => fensterAktualisieren(), f.art);
     assert.deepEqual(fehler, [], `Fenster ${JSON.stringify(f)} stürzt ab`);
+    if (!ui.fenster) continue;
+    if (f.art === 'zeitung') { assert.ok(!feld.innerHTML.includes('fenster-kopf'), 'Zeitung ohne Rahmen'); continue; }
+    assert.ok(feld.innerHTML.includes('class="fenster-koerper"'), f.art + ': Inhalt im Rahmen');
+    assert.equal((feld.innerHTML.match(/data-zu[ >]/g) || []).length <= 1, true, f.art + ': höchstens ein ✕');
+    if (['menschen', 'finanzen', 'ziele', 'hilfe'].includes(f.art)) assert.ok(/fenster-kopf"><h2>[^<]/.test(feld.innerHTML) && /data-zu[ >]/.test(feld.innerHTML), f.art + ': Titel und ✕ in der Kopfzeile');
+    if (f.art !== 'wochenbericht') assert.equal(['groesse-klein', 'groesse-mittel', 'groesse-gross'].filter(k => klassen.has(k)).length, 1, f.art + ': genau eine Größe');
   }
+  assert.ok(klassen.size >= 0);
   console.error = echt;
   console.log(`fenster: alle ${alle.length} Fenster ohne Fehler`);
 }

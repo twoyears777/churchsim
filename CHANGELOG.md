@@ -3,6 +3,12 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.36
+
+**Bedienung**
+- Alle Fenster haben jetzt einen einheitlichen Rahmen: Titel und Schließen-Knopf oben in einer festen Kopfzeile, nur der Inhalt darunter scrollt
+- Drei feste Fenstergrößen (klein, mittel, groß) statt vieler einzelner Breiten
+
 ## 0.1.35
 
 **Leistung**

@@ -560,6 +560,11 @@ export const TEXTE = {
     neuerDauerspender: () => 'Herzlichen Glückwunsch! Deine Gemeinde konnte einen neuen Dauerspender gewinnen!'   // Text von Lukas, 27.11.
   },
 
+  // Rahmen aller Fenster (0.1.36)
+  fenster: {
+    schliessen: 'Schließen'
+  },
+
   // Seelsorge-Fenster
   seelsorge: {
     titel: 'Seelsorge',

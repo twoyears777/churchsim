@@ -13,9 +13,28 @@ import { torFenster, evangelisationFenster, besucherKarte, menschenFenster, beka
 import { finanzFenster, zieleFenster, hilfeFenster, kirchenjahrFenster, festFenster, forschungFenster, kalenderFenster, jugendpastorFenster, zeitungFenster, wochenberichtFenster } from './fenster/verwaltung.js';
 
 const maske = () => $('maske');
-let letzterInhalt = '';
+let letzterInhalt = '', letzteArt = null;
 
-export function fensterOeffnen(f) { ui.fenster = f; letzterInhalt = ''; ui.anzeigeErzwingen(); ui.malen(); }
+// Größe je Fenster (0.1.36): klein 340 px (Standard), mittel 520 px, groß 760 px – Entwurf von Claude
+const GROESSE = {
+  gross: ['finanzen', 'kalender', 'menschen', 'dienstplan'],
+  mittel: ['ziele', 'raum', 'kaffee', 'lager', 'rack', 'changelog', 'bekanntheit', 'hilfe', 'kirchenjahr', 'fest', 'mitglieder']
+};
+function groesse(f) {
+  if (f.art === 'zeitung' || f.art === 'wochenbericht') return null;   // eigene Größe in der Mitte
+  if (f.art === 'raum' && f.platz !== undefined) return 'gross';   // Bausteintabelle braucht mehr Platz
+  return GROESSE.gross.includes(f.art) ? 'gross' : GROESSE.mittel.includes(f.art) ? 'mittel' : 'klein';
+}
+// Rahmen: die erste Überschrift des Inhalts wandert in die Kopfzeile, daneben das ✕ (wenn man schließen darf)
+function rahmen(inhalt, zu) {
+  const t = /^\s*<h2[^>]*>([\s\S]*?)<\/h2>/.exec(inhalt);
+  const titel = t ? t[1] : '', rest = t ? inhalt.slice(t[0].length) : inhalt;
+  const x = zu ? `<button class="fenster-x" data-zu aria-label="${TEXTE.fenster.schliessen}" title="${TEXTE.fenster.schliessen}">✕</button>` : '';
+  const kopf = titel || x ? `<div class="fenster-kopf"><h2>${titel}</h2>${x}</div>` : '';
+  return `${kopf}<div class="fenster-koerper">${rest}</div>`;
+}
+
+export function fensterOeffnen(f) { ui.fenster = f; letzterInhalt = ''; letzteArt = null; ui.anzeigeErzwingen(); ui.malen(); }
 // Manche Fenster müssen erst beantwortet werden, bevor man sie schließen darf
 function schliessbar(f) {
   if (f.art === 'seelsorge' && ui.spiel.seelsorgeOffen()) return false;   // Seelsorge erst beantworten
@@ -46,14 +65,19 @@ export function fensterAktualisieren() {
   try { inhalt = fensterInhalt(f); }
   catch (fehler) { console.error('Fenster „' + f.art + '“ ließ sich nicht aufbauen:', fehler); inhalt = null; }
   if (inhalt === null) { ui.fenster = null; m.hidden = true; return; }
-  // ✕ oben rechts in jedem Fenster, das man schließen darf (bleibt beim Scrollen sichtbar)
-  if (schliessbar(f)) inhalt = `<button class="fenster-x" data-zu aria-label="Schließen" title="Schließen">✕</button>` + inhalt;
+  // Einheitlicher Rahmen (0.1.36, HUD-Schritt 1 – Entwurf von Claude): Kopfzeile mit Titel und ✕, darunter der Inhalt,
+  // der für sich scrollt. Die Größe steht für alle Fenster an einer Stelle (GROESSE).
+  if (f.art !== 'zeitung') inhalt = rahmen(inhalt, schliessbar(f));
   m.classList.toggle('zeitung', f.art === 'zeitung');
-  m.classList.toggle('sehr-breit', f.art === 'finanzen' || f.art === 'kalender' || f.art === 'menschen' || f.art === 'dienstplan');
   m.classList.toggle('wochenbericht', f.art === 'wochenbericht');   // Wochenzusammenfassung (27.11.): in der Mitte wie die Zeitung
-  m.classList.toggle('mittel', f.art === 'raum' && f.platz !== undefined);   // Bausteintabelle braucht mehr Platz (640 px)
-  m.classList.toggle('breit', f.art === 'ziele' || f.art === 'finanzen' || f.art === 'raum' || f.art === 'kaffee' || f.art === 'lager' || f.art === 'rack' || f.art === 'menschen' || f.art === 'changelog' || f.art === 'bekanntheit' || f.art === 'hilfe' || f.art === 'kirchenjahr' || f.art === 'fest' || f.art === 'kalender' || f.art === 'dienstplan' || f.art === 'mitglieder');
-  if (inhalt !== letzterInhalt) { letzterInhalt = inhalt; m.querySelector('.inhalt').innerHTML = inhalt; }
+  const g = groesse(f);
+  for (const k of ['klein', 'mittel', 'gross']) m.classList.toggle('groesse-' + k, g === k);
+  if (inhalt !== letzterInhalt) {
+    // Beim Neuaufbau (z. B. jede Spielminute im Kalender) bleibt die Scroll-Stelle erhalten
+    const alt = m.querySelector('.fenster-koerper'), oben = alt && letzteArt === f.art ? alt.scrollTop : 0;
+    letzterInhalt = inhalt; letzteArt = f.art; m.querySelector('.inhalt').innerHTML = inhalt;
+    const neu = m.querySelector('.fenster-koerper'); if (neu && oben) neu.scrollTop = oben;
+  }
   m.hidden = false;
   amZeiger(m, f.zeiger);
 }
