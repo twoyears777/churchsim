@@ -11,6 +11,7 @@ import { eingabenEinrichten, figurenMerken } from './eingaben.js';
 import { aktualisierungStarten } from './aktualisieren.js';
 import { zeichne } from '../ansicht/zeichnen.js';
 import { tonEinrichten, glockePruefen } from './ton.js';
+import { musikEinrichten } from './musik.js';
 import { bauleisteAktualisieren, spickerMarkieren } from './bauleiste.js';
 // Grafik-Engine (02.12.): eigenes Projekt „twoyears-grafik“, hier als Kopie im Ordner grafik/. Sie malt die Welt
 // (Boden, Wände, Möbel, Menschen, Licht); die bisherige Zeichnung legt nur noch Bau-Hilfen und Beschriftungen darüber.
@@ -169,6 +170,7 @@ einfuehrungEinrichten();
 fensterEinrichten();
 eingabenEinrichten();
 tonEinrichten();   // Klick-Geräusch für alle Knöpfe (0.1.43)
+musikEinrichten();   // Hintergrundmusik, startet mit der ersten Berührung (0.1.43)
 new ResizeObserver(groesseAnpassen).observe(flaeche);
 aktualisierungStarten(() => ui.spiel.lage().beschaeftigt || !!ui.ziehen || !!ui.tragen);
 requestAnimationFrame(schleife);

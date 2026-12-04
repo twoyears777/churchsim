@@ -10,6 +10,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 ## Gesammelt für 0.1.43
 
 - **Ton (Etappe E, Entwurf von Claude – wartet auf Lukas' OK zur Hörprobe):** Klick bei Knöpfen, Fenster auf/zu, Bauen, Abriss, „geht nicht“, Benachrichtigungen je Art (Neuigkeit, Achtung, Geld, Etappenziel), Kirchenglocke mit drei Schlägen bei Beginn von Gottesdienst, Lobpreis- und Jugendgottesdienst. Lautstärke-Regler im Hauptmenü wirkt jetzt. Ohne Tondateien, alles in `src/oberflaeche/ton.js`.
+- **Hintergrundmusik (Wunsch von Lukas, 04.12.):** 8 Lieder aus dem Drive-Ordner „musik“ laufen unsichtbar in zufälliger Reihenfolge (kein Spieler, keine Titelanzeige). Hauptmenü → Einstellungen: drei Regler Gesamt, Musik, Effekte (alter Lautstärke-Wert wird zu „Gesamt“). Von Claude festgelegt: Standard Gesamt 80 %, Musik 60 %, Effekte 80 %, 3 s Pause zwischen Liedern, Credits-Zeile „Musik – andriig (Pixabay)“.
 
 ## Offene Entscheidungen für Lukas
 

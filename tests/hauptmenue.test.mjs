@@ -43,9 +43,9 @@ const E = await import('../src/oberflaeche/einstellungen.js');
 // Einstellungen: Standardwerte, begrenzt, gemerkt
 {
   const w = E.einstellungen();
-  assert.deepEqual([w.lautstaerke, w.startPause, w.sprache], [80, false, 'de']);
-  E.einstellungSetzen('lautstaerke', 35);
-  assert.equal(JSON.parse(lager.get('churchsim-einstellungen')).lautstaerke, 35);
+  assert.deepEqual([w.gesamt, w.musik, w.effekte, w.startPause, w.sprache], [80, 60, 80, false, 'de']);
+  E.einstellungSetzen('musik', 35);
+  assert.equal(JSON.parse(lager.get('churchsim-einstellungen')).musik, 35);
 }
 
 // Texte des Menüs

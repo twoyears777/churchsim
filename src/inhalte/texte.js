@@ -72,7 +72,8 @@ export const TEXTE = {
     vollbild: 'Vollbild',
     an: 'An', aus: 'Aus',
     lautstaerke: 'Lautstärke',
-    lautstaerkeHinweis: 'Klicks, Meldungen und Kirchenglocke. 0 % = stumm.',
+    lautstaerken: { gesamt: 'Gesamt', musik: 'Musik', effekte: 'Effekte' },
+    lautstaerkeHinweis: 'Effekte: Klicks, Meldungen und Kirchenglocke. 0 % = stumm.',
     startPause: 'Nach dem Laden pausieren',
     sprache: 'Sprache',
     sprachen: { de: 'Deutsch' },
@@ -81,6 +82,7 @@ export const TEXTE = {
       ['Ein Spiel von', 'twoyears'],
       ['Idee, Spielprinzip und Gestaltung', 'Lukas'],
       ['Umsetzung', 'mit Claude (Anthropic)'],
+      ['Musik', 'andriig (Pixabay)'],
       ['Schrift', 'Fredoka (SIL Open Font License)']
     ],
     creditsDank: 'Danke fürs Spielen!',

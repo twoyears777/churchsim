@@ -22,3 +22,18 @@ glockePruefen([]);
 glockePruefen([{ raum: 1, art: 'gottesdienst', anteil: 0 }]);
 glockePruefen();
 console.log('ton.test: alles in Ordnung');
+
+// Musik (0.1.43): alle Lieder liegen im Ordner, Reihenfolge enthält jedes Lied genau einmal, nie zweimal hintereinander
+{
+  const fs = await import('node:fs');
+  const { LIEDER, neueReihenfolge } = await import('../src/oberflaeche/musik.js');
+  assert.ok(LIEDER.length > 0);
+  for (const l of LIEDER) assert.ok(fs.existsSync(new URL(`../musik/${l}`, import.meta.url)), `Lied fehlt: ${l}`);
+  let saat = 7; const zufall = () => ((saat = (saat * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 200; i++) {
+    const r = neueReihenfolge(LIEDER, LIEDER[i % LIEDER.length], zufall);
+    assert.deepEqual([...r].sort(), [...LIEDER].sort());
+    assert.notEqual(r[0], LIEDER[i % LIEDER.length]);
+  }
+  console.log('Musik: alle Tests bestanden');
+}

@@ -8,7 +8,7 @@ import { TEXTE } from '../inhalte/texte.js';
 import { VERSION } from '../version.js';
 import { spielstandInfo } from '../kern/spiel.js';
 import { PLAETZE, aktiverPlatz, platzSetzen, ladenText, hatSpielstand, irgendeinSpielstand, speichern } from './speicher.js';
-import { einstellungen, einstellungSetzen, vollbildMoeglich, vollbildAn, vollbildUmschalten } from './einstellungen.js';
+import { einstellungen, einstellungSetzen, vollbildMoeglich, vollbildAn, vollbildUmschalten, LAUTSTAERKEN } from './einstellungen.js';
 import { tippSetzen } from './tipp.js';
 
 const T = TEXTE.hauptmenue;
@@ -66,13 +66,13 @@ function seiteBauen() {
     const schalter = (id, an, gesperrt) => `<button class="menue-schalter${an ? ' an' : ''}" data-schalter="${id}" aria-pressed="${an}"${gesperrt ? ' disabled' : ''}>${esc(an ? T.an : T.aus)}</button>`;
     s.innerHTML = `<h2 class="menue-seitentitel">${esc(T.einstellungen)}</h2><div class="menue-einstellungen">`
       + `<label>${esc(T.vollbild)}</label>${schalter('vollbild', vollbildAn(), !vollbildMoeglich())}`
-      + `<label for="menueLaut">${esc(T.lautstaerke)}</label><span class="menue-regler"><input id="menueLaut" type="range" min="0" max="100" step="5" value="${E.lautstaerke}"><output>${E.lautstaerke} %</output></span>`
+      + LAUTSTAERKEN.map(k => `<label for="menueLaut-${k}">${esc(T.lautstaerken[k])}</label><span class="menue-regler"><input id="menueLaut-${k}" data-laut="${k}" type="range" min="0" max="100" step="5" value="${E[k]}"><output>${E[k]} %</output></span>`).join('')
       + `<small class="menue-hinweis">${esc(T.lautstaerkeHinweis)}</small>`
       + `<label>${esc(T.startPause)}</label>${schalter('startPause', E.startPause)}`
       + `<label for="menueSprache">${esc(T.sprache)}</label><select id="menueSprache" disabled>${Object.entries(T.sprachen).map(([k, v]) => `<option value="${k}"${k === E.sprache ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`
       + `<small class="menue-hinweis">${esc(T.spracheHinweis)}</small></div>${zurueck}`;
-    const r = s.querySelector('#menueLaut');
-    r.addEventListener('input', () => { s.querySelector('output').textContent = `${r.value} %`; einstellungSetzen('lautstaerke', Number(r.value)); });
+    for (const r of s.querySelectorAll('[data-laut]'))
+      r.addEventListener('input', () => { r.nextElementSibling.textContent = `${r.value} %`; einstellungSetzen(r.dataset.laut, Number(r.value)); });
   } else if (seite === 'credits') {
     s.innerHTML = `<h2 class="menue-seitentitel">${esc(T.credits)}</h2><dl class="menue-credits">`
       + T.creditsListe.map(([rolle, name]) => `<dt>${esc(rolle)}</dt><dd>${esc(name)}</dd>`).join('')

@@ -8,6 +8,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const anfrage = e.request;
   if (anfrage.method !== 'GET' || new URL(anfrage.url).origin !== self.location.origin) return;
+  if (anfrage.headers.has('range')) return;   // Musik (0.1.43) lädt stückweise – solche Teil-Antworten lassen sich nicht speichern
   e.respondWith((async () => {
     try {
       const antwort = await fetch(anfrage, { cache: 'no-cache' });   // beim Server nachfragen, ob es Neues gibt

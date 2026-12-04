@@ -7,6 +7,7 @@
 //              --groesse=1280x720   andere Fenstergröße (Standard 1440x900)
 //              --meldungen        zeigt Beispiel-Benachrichtigungen und fotografiert sie (meldungen.png)
 //              --menue            fotografiert zusätzlich die Seiten des Hauptmenüs (Spielstände, Einstellungen, Credits)
+//              --musik            meldet, ob die Hintergrundmusik nach dem ersten Klick startet (0.1.43)
 //              --klick=x,y          klickt nach den Bereichen an diese Stelle der Karte und fotografiert (mehrfach möglich)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -43,6 +44,10 @@ try {
   const stand = arg('stand')[0];
   if (stand) await seite.addInitScript(t => { if (!sessionStorage.getItem('foto')) { localStorage.setItem('churchsim-editor', t); sessionStorage.setItem('foto', '1'); } },
     fs.readFileSync(stand, 'utf8'));
+  if (process.argv.includes('--musik')) await seite.addInitScript(() => {   // merkt sich, welche Lieder abgespielt werden
+    const play = HTMLMediaElement.prototype.play; window.__lieder = [];
+    HTMLMediaElement.prototype.play = function () { window.__lieder.push(this.src.split('/').pop()); return play.call(this); };
+  });
   await seite.goto(adresse);
   await seite.waitForTimeout(3000);
   if (await seite.isVisible('#intro:not(.weg)')) await seite.click('#intro', { force: true }).catch(() => {});   // Intro überspringen
@@ -56,6 +61,7 @@ try {
   fs.mkdirSync(ziel, { recursive: true });
   const foto = async name => { const d = path.join(ziel, name + '.png'); await seite.screenshot({ path: d }); console.log('Foto:', path.relative(wurzel, d)); };
   await foto('spiel');
+  if (process.argv.includes('--musik')) console.log('Musik gestartet:', JSON.stringify(await seite.evaluate(() => window.__lieder)));
   if (process.argv.includes('--meldungen')) {   // Benachrichtigungs-Stapel (0.1.41): je Art ein Beispiel
     await seite.evaluate(async () => {
       const { meldungenZeigen } = await import('/src/oberflaeche/meldungen.js'), { ZIELE } = await import('/src/inhalte/ziele.js');

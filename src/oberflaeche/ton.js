@@ -3,7 +3,7 @@
 // und wie schnell sie verklingen. `tonBerechnen` rechnet daraus die Klangwelle als Zahlenreihe – das geht auch ohne
 // Browser, deshalb kann der Test und das Hörproben-Werkzeug (`werkzeug/hoerprobe.mjs`) dieselben Klänge erzeugen.
 // Abgespielt wird über die Web-Audio-Schnittstelle des Browsers; die Lautstärke kommt aus den Einstellungen (Hauptmenü).
-import { einstellungen } from './einstellungen.js';
+import { einstellungen, einstellungBeobachten } from './einstellungen.js';
 
 // Ein Teilton: f = Tonhöhe, a = Lautstärke (0–1), ab = Sekunden bis er auf etwa ein Drittel verklungen ist,
 // bei = Einsatz in Sekunden (für mehrere Schläge), gleit = Tonhöhe am Ende (für kleine „Wusch“-Geräusche).
@@ -76,22 +76,40 @@ export function tonBerechnen(name, rate = 44100) {
 }
 
 // ---- Abspielen im Browser ----
-let ctx = null;
+// Mischpult (0.1.43): Effekte und Musik laufen über je einen Regler und dann gemeinsam über den Gesamt-Regler zum
+// Lautsprecher – genau wie die drei Regler im Hauptmenü (Gesamt, Musik, Effekte).
+let ctx = null, gesamtRegler = null, effekteRegler = null, musikRegler = null;
 const puffer = new Map(), zuletzt = new Map();
 const ABSTAND = { klick: 0.04, meldung: 0.3, warnung: 0.3, geld: 0.3, glocke: 8 };   // gleiche Geräusche nicht übereinander stapeln
+const pegel = v => (v / 100) * (v / 100);   // Quadrat: der Regler fühlt sich gleichmäßiger an
 
-function kontext() {
+export function audio() {
   if (ctx) return ctx;
   const A = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
   if (!A) return null;
-  try { ctx = new A(); } catch (e) { ctx = null; }
+  try { ctx = new A(); } catch (e) { return (ctx = null); }
+  gesamtRegler = ctx.createGain(); gesamtRegler.connect(ctx.destination);
+  effekteRegler = ctx.createGain(); effekteRegler.connect(gesamtRegler);
+  musikRegler = ctx.createGain(); musikRegler.connect(gesamtRegler);
+  lautstaerkenAnwenden();
+  einstellungBeobachten(lautstaerkenAnwenden);
   return ctx;
+}
+export const musikAusgang = () => (audio() ? musikRegler : null);
+// Ist von Musik bzw. Effekten überhaupt etwas zu hören?
+export const hoerbar = art => { const E = einstellungen(); return E.gesamt > 0 && E[art] > 0; };
+
+function lautstaerkenAnwenden() {
+  if (!ctx) return;
+  const E = einstellungen(), t = ctx.currentTime;
+  gesamtRegler.gain.setTargetAtTime(pegel(E.gesamt), t, 0.03);
+  effekteRegler.gain.setTargetAtTime(pegel(E.effekte), t, 0.03);
+  musikRegler.gain.setTargetAtTime(pegel(E.musik), t, 0.03);
 }
 
 export function tonSpielen(name) {
-  const laut = (einstellungen().lautstaerke ?? 80) / 100;
-  if (laut <= 0 || !TOENE[name]) return;
-  const c = kontext();
+  if (!hoerbar('effekte') || !TOENE[name]) return;
+  const c = audio();
   if (!c) return;
   if (c.state === 'suspended') c.resume().catch(() => {});   // Browser erlauben Ton erst nach dem ersten Klick
   const jetzt = c.currentTime;
@@ -104,10 +122,18 @@ export function tonSpielen(name) {
     b.getChannelData(0).set(w);
     puffer.set(name, b);
   }
-  const q = c.createBufferSource(), g = c.createGain();
-  q.buffer = b; g.gain.value = laut * laut;   // Quadrat: der Regler fühlt sich gleichmäßiger an
-  q.connect(g).connect(c.destination);
+  const q = c.createBufferSource();
+  q.buffer = b;
+  q.connect(effekteRegler);
   q.start();
+}
+
+// Was erst nach der ersten Berührung starten darf (Browser blockieren Ton vorher), z. B. die Musik
+const beiErsterBeruehrung = [];
+export function nachErsterBeruehrung(f) { beiErsterBeruehrung.push(f); }
+function erwecken() {
+  const c = audio(); if (c && c.state === 'suspended') c.resume().catch(() => {});   // Ton erst nach der ersten Berührung erlaubt
+  for (const f of beiErsterBeruehrung.splice(0)) f();
 }
 
 // Klick-Geräusch für alle Knöpfe der Oberfläche – einmal beim Start eingerichtet
@@ -115,7 +141,9 @@ export function tonEinrichten() {
   document.addEventListener('pointerdown', e => {
     const k = e.target.closest && e.target.closest('button, .menue-platz, [data-bereich], [data-reiter]');
     if (k && !k.disabled) tonSpielen('klick');
+    erwecken();
   }, true);
+  document.addEventListener('keydown', erwecken, true);
 }
 
 // Glocke (0.1.43): läutet, wenn ein Gottesdienst beginnt. Bekommt bei jedem Bild die Liste karte().laeufe
