@@ -3,6 +3,12 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.44
+
+**Stabilität**
+- Aufgeräumt: gleiche Rechnungen für Laufwege stehen jetzt nur noch an einer Stelle – am Spiel ändert sich nichts
+- Große Fehlersuche mit vielen zufälligen Spielverläufen: keine Fehler gefunden
+
 ## 0.1.43
 
 **Ton und Musik**

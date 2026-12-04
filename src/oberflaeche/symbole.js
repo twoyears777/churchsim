@@ -62,4 +62,3 @@ export function svgSymbol(name, groesse = 24) {
   const z = ZEICHNUNG[name];
   return z ? `<svg class="sym" viewBox="0 0 24 24" width="${groesse}" height="${groesse}" aria-hidden="true">${z}</svg>` : '';
 }
-export const SYMBOL_NAMEN = Object.keys(ZEICHNUNG);
