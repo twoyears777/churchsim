@@ -68,6 +68,23 @@ Gleicher Test-Spieler mit Lobpreis, dazu ab ca. Woche 22: 2. Kaffeemaschine + Th
 - **Folgerung (Von Claude festgelegt):** Vorschlag D wird nicht gebaut – das Kirchkaffee skaliert über Ausbau, das ist das gewollte Spielprinzip.
 - **Dauerspenden:** steigen je Spender um 1 € pro Woche bis 100 € (Zahlen von Lukas). Bei vielen Spendern im 2. Jahr ist das die mit Abstand größte Einnahme (Woche 60: 708 €, Tendenz +40 € pro Woche). Weil Lukas die Zahlen festgelegt hat, bleibt Vorschlag C **seine Entscheidung** (z. B. `max` 100 → 40 oder `steigerung` 1 → 0,5 in `DAUERSPENDE`, `src/inhalte/finanzen.js`).
 
+## Balancing-Durchlauf 04.12.2026: Etappenziele über 2 Spieljahre (0.1.34) – Von Claude
+Test-Spieler mit Lobpreis, ausgebautem Kirchkaffee, Straßenanschluss, 2. Parkplatzreihe, Foyer, Pastoren-Wohnung und allen großen Anschaffungen; 104 Wochen. Wann jedes Ziel erreicht war (Spielwoche):
+
+| Etappe | Ziele (Woche) |
+|---|---|
+| 1 | alle bis Woche 5 |
+| 2 | Raumtypen 4 (2), Forschung (8), Bekanntheit 25 (13), Besucher 30 (22), Mitglieder 5 (26) |
+| 3 | Bekanntheit 50 (21), Menschen 100 (25), Besucher 60 (30), Mitglieder 20 (40), Dauerspender 5 (43) |
+| 4 | Raumtypen 7 (30), Bekanntheit 100 (31), Forschungen 6 (31), Menschen 200 (39), Mitglieder 50 (72), Besucher 100 – nicht erreicht |
+| 5 | Raumtypen 8 (30), Anschaffungen 4 (38), Menschen 250 (42), Dauerspender 20 (59), Mitglieder 60 (91) |
+
+- **Besucher 100:** Der Gottesdienstraum des Test-Spielers hat nur ca. 90 Plätze; ab Woche 39 werden pro Woche 13–52 Menschen heimgeschickt („Kein Platz“). Die Nachfrage reicht also – wer einen größeren Raum baut, erreicht das Ziel. Keine Änderung.
+- **Mitglieder 60** (Etappe 5) kommt erst nach ca. 1¾ Jahren, Mitglieder 50 nach ca. 1,4 Jahren. Für das letzte Ziel des Spiels passend. Keine Änderung.
+- Alle Ziele der Etappe 5 (Zahlen von Claude) sind erreichbar; der Abschluss „Gemeinde fertig“ kommt mit genug Plätzen nach knapp 2 Spieljahren.
+- **Rechenzeit:** steigt mit der Zahl der Menschen von 0,4 s auf ca. 3–4 s je Spielwoche (268 Menschen, gemessen im Test ohne Grafik). Eine Spielwoche dauert bei Tempo ×50 ca. 80 s – also unter 5 % Rechenlast. Unkritisch, wird aber im Auge behalten.
+- Dauerspenden nach 2 Jahren: ca. 2.900 € pro Woche bei 54 Spendern – weiter **Lukas' Entscheidung** (siehe oben, Vorschlag C).
+
 ## Möglichkeiten (zum Entscheiden)
 - **A – Große Anschaffungen:** teure späte Ziele für das Geld, z. B. Grundstück erweitern, Kirchturm/Glocken, Orgel, Gemeindebus. Löst Punkt 1 direkt, ist aber neuer Inhalt.
 - **B – Gehälter:** Hauptamtliche kosten Gehalt, sobald die Gemeinde es tragen kann (z. B. ab einer Mitgliederzahl); weitere Hauptamtliche kann man einstellen. Macht Mitglieder und Dauerspender zur „Gehaltsbasis“.

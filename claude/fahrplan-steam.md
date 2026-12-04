@@ -36,5 +36,5 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 - [x] Etappenziele ausbauen, Abschluss-Ziel („Gemeinde fertig“) – 0.1.34: Etappe 5 mit 5 Zielen, Abschluss mit Einblendung (Entwurf)
 
 ## Etappe E – Abrunden
-- [ ] Balancing-Durchlauf über ein ganzes Spieljahr
+- [x] Balancing-Durchlauf über ein ganzes Spieljahr (04.12.: 2 Spieljahre, alle Ziele erreichbar – siehe `claude/vorschlag-wirtschaft.md`)
 - [ ] Ton (Klicks, Glocke) – nur wenn Zeit bleibt
