@@ -17,7 +17,8 @@ export const KASSENBUCH_MAX = 500;   // Platzhalter von Claude: höchstens so vi
 // Spenden gehen montags um `stunde` Uhr ein: zuerst `start` €, jede Woche `steigerung` € mehr, höchstens `max` €.
 // Geprüft wird nur montags; liegt das Level dann unter `abLevel`, endet die Dauerspende (wer wiederkommt, beginnt bei `start` €).
 // Lukas, 27.11.: seltener, dafür höhere Beträge (vorher chance 0,75, start 5, max 20); neue Dauerspender werden eingeblendet.
-export const DAUERSPENDE = { abLevel: 3, chance: 0.05, start: 20, steigerung: 1, max: 100, stunde: 8 };
+// Höchstbetrag `max` (04.12.2026): 100 → 40 € gedeckelt – Lukas: „ja“ zu Vorschlag C (claude/vorschlag-wirtschaft.md), Betrag 40 € Von Claude festgelegt
+export const DAUERSPENDE = { abLevel: 3, chance: 0.05, start: 20, steigerung: 1, max: 40, stunde: 8 };
 
 // Gemeindemitglieder (Spielprinzip von Lukas, 27.11.2026: claude/spielprinzip-gemeindemitglieder.md)
 // Werden: erwachsene Besucher ab Haltungslevel `abLevel` bei jedem Gottesdienstbesuch mit `chance`.

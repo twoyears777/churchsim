@@ -1,4 +1,4 @@
-# Spielprinzip: HUD und Menüführung (ENTWURF von Claude, 04.12.2026 – Lukas entscheidet)
+# Spielprinzip: HUD und Menüführung (Entwurf von Claude, 04.12.2026 – von Lukas am 04.12.2026 freigegeben; Aussehen und Texte im Einzelnen bleiben Entwurf)
 
 Wunsch von Lukas: „Das HUD ist gerade noch sehr, sehr viel – das sollte genretypisch sein.“
 Vorbilder: Aufbau-/Management-Spiele (Prison Architect, Two Point Hospital, Cities: Skylines, RimWorld). Gemeinsam ist ihnen: die Karte ist die Hauptsache, am Rand stehen nur wenige feste Leisten, alles andere öffnet sich erst auf Klick.

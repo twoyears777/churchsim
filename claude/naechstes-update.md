@@ -9,13 +9,13 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.39
 
-(noch nichts)
+- **Dauerspenden gedeckelt (Lukas: „ja“ zu Vorschlag C, 04.12.2026):** Höchstbetrag `DAUERSPENDE.max` 100 → 40 € (`src/inhalte/finanzen.js`; Betrag 40 € **Von Claude festgelegt**, der erste Vorschlag aus `vorschlag-wirtschaft.md`). Wer schon mehr gibt, sinkt am nächsten Montag auf 40 €. Text im Finanz-Fenster liest den Wert selbst. Test `tests/dauerspender.test.mjs` angepasst.
 
 ## Offene Entscheidungen für Lukas
 
 Aus der Bestandsaufnahme vom 01.12.2026 (0.1.25):
 
-- **Wirtschaft im mittleren/späten Spiel:** Messungen in `claude/vorschlag-wirtschaft.md`. Gebaut: große Anschaffungen (0.1.32). Kirchkaffee wächst mit dem Ausbau (kein Umbau nötig). **Offen für Lukas:** Dauerspenden werden im 2. Spieljahr zur größten Einnahme (bis 100 € je Spender) – deckeln oder so lassen?
+- **Wirtschaft im mittleren/späten Spiel:** Messungen in `claude/vorschlag-wirtschaft.md`. Gebaut: große Anschaffungen (0.1.32). Kirchkaffee wächst mit dem Ausbau (kein Umbau nötig). ~~Dauerspenden deckeln?~~ – Lukas 04.12.: ja → 40 € (0.1.39). HUD-Entwurf (`claude/spielprinzip-hud.md`) von Lukas am 04.12. freigegeben.
 - **Etappenziele:** Ziele, Zahlen, Namen und Texte sind Entwürfe (`claude/spielprinzip-etappenziele.md`, `src/inhalte/ziele.js`, `TEXTE.ziele`).
 - **Neue Entwurfs-Texte:** Liste „Erste Schritte“ (`TEXTE.einfuehrung`, 0.1.33), Hinweise zum Dienstplan (`fehltLeitung`, `fehltSaal`, Kacheln), Hilfe „Erste Schritte“, „Mitarbeiter“, „Kirchkaffee“, Zeile „Tasten“.
 - **Tests:** Die meisten älteren Tests laufen weiter ohne Dienstplan (`tests/hilfen/ohne-erster.mjs`); umgestellt ist noch keiner, neu ist nur der Dauerlauf.

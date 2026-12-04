@@ -1,6 +1,6 @@
 // Spiellogik der Dauerspender (Spielprinzip von Lukas, 25.11.2026). Zahlen in src/inhalte/finanzen.js (DAUERSPENDE).
 // Jeden Montag um 8:00 Uhr:
-//   1. Bisherige Dauerspender: noch mindestens Haltungslevel 3 (seit 25.11., vorher Haltung ab 80)? → Spende steigt um 1 € (höchstens 100 €) und geht ein. Sonst endet die Dauerspende.
+//   1. Bisherige Dauerspender: noch mindestens Haltungslevel 3 (seit 25.11., vorher Haltung ab 80)? → Spende steigt um 1 € (höchstens DAUERSPENDE.max, seit 04.12.2026 40 €; ältere höhere Beträge sinken beim nächsten Montag darauf) und geht ein. Sonst endet die Dauerspende.
 //   2. Alle anderen ab Haltungslevel 3 (Besucher und Passanten): 5 % Chance (bis 27.11.: 75 %), Dauerspender zu werden – die erste Spende (20 €) kommt sofort, dazu eine Einblendung.
 // Gespeichert wird nur: welche Woche zuletzt dran war und pro Spender der aktuelle Betrag und seit welcher Woche er spendet.
 import { DAUERSPENDE as D } from '../inhalte/finanzen.js';

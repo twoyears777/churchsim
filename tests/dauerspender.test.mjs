@@ -1,5 +1,5 @@
 // Prüft die Dauerspender (Spielprinzip von Lukas, 25.11.2026, Zahlen 27.11.): Montag 8:00, ab Haltungslevel 3, 5 % Chance,
-// 20 € sofort, +1 € pro Woche bis 100 €, Einblendung bei neuem Dauerspender, Prüfung nur montags, Neubeginn bei 5 €, Anzeige über finanzInfo().
+// 20 € sofort, +1 € pro Woche bis 40 € (gedeckelt 04.12.), Einblendung bei neuem Dauerspender, Prüfung nur montags, Neubeginn bei 5 €, Anzeige über finanzInfo().
 // Starten mit: node tests/dauerspender.test.mjs
 import assert from 'node:assert';
 import { DAUERSPENDE } from '../src/inhalte/finanzen.js';
@@ -10,7 +10,7 @@ import { erkenneRaeume, raumTypVon, pruefeRaum } from '../src/kern/karte.js';
 import { dauerspenderSchritt, dauerspenderListe } from '../src/kern/dauerspender.js';
 import { WOCHE_MIN, zeitpunkt } from '../src/kern/zeit.js';
 
-assert.deepEqual(DAUERSPENDE, { abLevel: 3, chance: 0.05, start: 20, steigerung: 1, max: 100, stunde: 8 });
+assert.deepEqual(DAUERSPENDE, { abLevel: 3, chance: 0.05, start: 20, steigerung: 1, max: 40, stunde: 8 });
 
 // Hilfen: Zufall aus einer Liste; nächster Montag 8:00 ausführen
 const folge = werte => { let i = 0; return () => werte[i++ % werte.length]; };
@@ -57,14 +57,14 @@ const spende = (z, id) => (z.dauerspende.spender[id] || {}).betrag ?? null;
   montag(z, folge([0.0]));
   assert.equal(spende(z, 'p'), 20); assert.equal(spende(z, 'a'), 23);
 
-  // Höchstens 100 €
+  // Höchstens 40 €
   for (let i = 0; i < 100; i++) montag(z, folge([0.0]));
-  assert.equal(spende(z, 'a'), 100); assert.equal(spende(z, 'c'), 100);
+  assert.equal(spende(z, 'a'), 40); assert.equal(spende(z, 'c'), 40);
 
   // Liste: höchster Betrag zuerst, nächster Betrag, Haltung und Level
   const L = dauerspenderListe(z);
   assert.deepEqual(L.map(d => d.id), ['a', 'c', 'p']);
-  assert.equal(L[0].naechster, 100); assert.equal(L[2].naechster, Math.min(100, L[2].betrag + 1)); assert.equal(L[0].haltung, 0); assert.equal(L[0].level, 3);
+  assert.equal(L[0].naechster, 40); assert.equal(L[2].naechster, Math.min(40, L[2].betrag + 1)); assert.equal(L[0].haltung, 0); assert.equal(L[0].level, 3);
 }
 
 // Wer nicht mehr da ist (z. B. Ehrenamtlich geworden), spendet nicht mehr

@@ -92,3 +92,7 @@ Test-Spieler mit Lobpreis, ausgebautem Kirchkaffee, Straßenanschluss, 2. Parkpl
 - **D – Kirchkaffee skalieren:** Mindestgäste und Kaffee-Wunsch stärker an die Gemeindegröße koppeln.
 
 Empfehlung von Claude: zuerst C (klein, sofort wirksam) und A (gibt dem Geld einen Sinn), B erst danach mit Probelauf.
+
+
+## Entscheidung 04.12.2026
+Lukas: „ja“ zu „Dauerspenden deckeln“ (Vorschlag C). Umgesetzt: `DAUERSPENDE.max` 100 → 40 € (Betrag Von Claude festgelegt, erster genannter Vorschlag). Kommt mit 0.1.39.
