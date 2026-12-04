@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.36 (04.12.2026)
-**Nächste Version:** 0.1.37
+**Live im Spiel:** 0.1.37 (04.12.2026)
+**Nächste Version:** 0.1.38
 
-## Gesammelt für 0.1.37
+## Gesammelt für 0.1.38
 
 (noch nichts)
 
@@ -33,8 +33,12 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 
 ## Veröffentlicht
 
-### 0.1.36 (04.12.2026)
+### 0.1.37 (04.12.2026)
 - **HUD-Schritt 1: einheitlicher Fensterrahmen (Wunsch von Lukas „HUD genretypisch“, Aussehen Entwurf von Claude):** `fensterAktualisieren` in `src/oberflaeche/fenster.js` legt jeden Fensterinhalt in einen Rahmen (`rahmen`): die erste Überschrift wandert in die Kopfzeile `.fenster-kopf` mit ✕, der Rest in `.fenster-koerper`, der für sich scrollt (Scroll-Stelle bleibt beim Neuaufbau erhalten). Größen an einer Stelle (`GROESSE`: klein 340 / mittel 520 / groß 760 px) statt der Klassen breit/sehr-breit/mittel. Zeitung bleibt ohne Rahmen, Wochenbericht in der Mitte. Text `TEXTE.fenster.schliessen`. Test `tests/fenster.test.mjs` prüft den Rahmen bei allen 52 Fenstern. Bildschirmfoto fehlt (Browser in der Testumgebung gesperrt).
+
+### 0.1.36 (04.12.2026)
+- **Neue Grafik-Engine (Wunsch von Lukas):** `grafik/` aus `twoyears-grafik` (Update 2) neu kopiert. Straßen mit sauberen Kreuzungen, Bordsteinen, Mittel- und Zebrastreifen, bis zum Bildrand; Weg vom Tor zum Gehweg, Steinplatten vor Außentüren; Straßenleben (Autos, Passanten, Laternen – nur Deko, nicht im Spielstand); Wolkenschatten, Schnee/Nässe auf dem Boden, Fußspuren; Fensterlicht nachts, Kontaktschatten. Aussehen ist Entwurf.
+- **Karte mit linker Maustaste verschieben (Wunsch von Lukas):** nur hineingezoomt, ab 6 Pixeln Bewegung; nicht beim Tragen einer Person oder beim Ziehen von Wand/Straße/Weg/Bühne/Abriss. Danach löst das Loslassen keinen Klick aus. Hilfe-Text „Ansicht“ (Entwurf) um die linke Taste ergänzt.
 
 ### 0.1.35 (04.12.2026)
 - **Leistung bei großen Gemeinden (Von Claude festgelegt):** `termineVon` in `src/kern/dienst.js` sortiert den Dienstplan beim ersten Aufruf im Durchgang einmal für alle Personen ein, statt ihn für jede Person neu zu durchsuchen. Spielstand mit 268 Menschen: 3,2 s → 2,2 s Rechenzeit je Spielwoche.

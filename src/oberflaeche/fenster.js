@@ -15,7 +15,7 @@ import { finanzFenster, zieleFenster, hilfeFenster, kirchenjahrFenster, festFens
 const maske = () => $('maske');
 let letzterInhalt = '', letzteArt = null;
 
-// Größe je Fenster (0.1.36): klein 340 px (Standard), mittel 520 px, groß 760 px – Entwurf von Claude
+// Größe je Fenster (0.1.37): klein 340 px (Standard), mittel 520 px, groß 760 px – Entwurf von Claude
 const GROESSE = {
   gross: ['finanzen', 'kalender', 'menschen', 'dienstplan'],
   mittel: ['ziele', 'raum', 'kaffee', 'lager', 'rack', 'changelog', 'bekanntheit', 'hilfe', 'kirchenjahr', 'fest', 'mitglieder']
@@ -65,7 +65,7 @@ export function fensterAktualisieren() {
   try { inhalt = fensterInhalt(f); }
   catch (fehler) { console.error('Fenster „' + f.art + '“ ließ sich nicht aufbauen:', fehler); inhalt = null; }
   if (inhalt === null) { ui.fenster = null; m.hidden = true; return; }
-  // Einheitlicher Rahmen (0.1.36, HUD-Schritt 1 – Entwurf von Claude): Kopfzeile mit Titel und ✕, darunter der Inhalt,
+  // Einheitlicher Rahmen (0.1.37, HUD-Schritt 1 – Entwurf von Claude): Kopfzeile mit Titel und ✕, darunter der Inhalt,
   // der für sich scrollt. Die Größe steht für alle Fenster an einer Stelle (GROESSE).
   if (f.art !== 'zeitung') inhalt = rahmen(inhalt, schliessbar(f));
   m.classList.toggle('zeitung', f.art === 'zeitung');

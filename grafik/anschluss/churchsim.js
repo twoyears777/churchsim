@@ -1,12 +1,14 @@
 // Anschluss für Church-Sim: nimmt, was Church-Sim der Darstellung ohnehin liefert (spiel.karte()), und zeigt es mit der Engine.
 // Church-Sim bleibt unverändert der Chef über alle Regeln; dieser Anschluss übersetzt nur.
 //
-//   const ansicht = churchsimAnsicht(engine, { feld: FELD, umgebung: { STRASSEN, GEHWEGE, NACHBARN, BAEUME, GRUNDSTUECK, LADEN }, ladenText: 'Laden' });
+//   const ansicht = churchsimAnsicht(engine, { feld: FELD, umgebung: { STRASSEN, GEHWEGE, NACHBARN, BAEUME, GRUNDSTUECK, LADEN }, ladenText: 'Laden', leben: true });
+//   leben: Autos, Passanten und Laternen auf Straßen und Gehwegen (nur Deko, Vorschlag; false schaltet es ab)
 //   in jedem Bild:  ansicht.zeige(spiel.karte(), { stunde: 10.5, markiert: id, getragen: id });
 import { abgleich } from '../src/welt.js';
 import { F } from '../src/katalog/farben.js';
 import { dunkler } from '../src/basis.js';
 import { STIL } from '../src/stift.js';
+import { strassenleben } from '../src/strassenleben.js';
 
 // Belag je Raumtyp (Vorschlag, entscheidet Lukas)
 export const RAUM_BELAG = { gottesdienst: 'holzdielen', kirchkaffee: 'fliesen:#ead9bd', gemeindesaal: 'parkett', foyer: 'stein', toiletten: 'kacheln', lager: 'estrich', buero: 'teppich:#6f8fae', wohnung: 'teppich:#a0735f', '': 'roh' };
@@ -49,11 +51,13 @@ const EIGENE = [
       const v = d.v; m.schatten(v.b * 104, v.h * 100, 70, 0, -v.h * 50, true); m.teil('haupt');
       if (!v.text && m.tag < 0.6) m.partikel('rauch', (v.b * 100 - 16) * 0.18 + 17, -v.h * 100 + 8 + (v.h * 100 - 16) * 0.18 + 8, 0.5);
       if (v.text && m.nacht > 0.3) m.licht(0, 10, 4, '#ffd98a', m.nacht);
+      // Abends brennt in manchen Nachbarhäusern Licht (welche, hängt von der Größe ab – bleibt also immer gleich)
+      if (!v.text && m.nacht > 0.3) { const an = (v.b * 7 + v.h * 3) % 5 !== 0; if (an) m.licht(-v.b * 18, 6, 2.4, '#ffc979', m.nacht * 0.7); }
     }
   }
 ];
 
-export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, ladenText = '' } = {}) {
+export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, ladenText = '', leben = true } = {}) {
   for (const a of EIGENE) if (!e.katalog.has(a.id)) e.registriere(a);
   let gebaut = '', lichter = [], B = 0, H = 0, raumVon = new Map(), typVon = new Map();
   const zelle = (k, x, y) => x < 0 || y < 0 || x >= k.w || y >= k.h ? feld.LEER : k.zellen[y * k.w + x];
@@ -62,32 +66,71 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
   function bau(k) {
     const schl = k.zellen.join('') + '|' + k.raeume.map(r => r.nr + (r.typ ? r.typ.id : '')).join(',') + '|' + (k.buehne || []).length + '|' + k.moebel.filter(m => FLACH[m.art]).map(m => m.art + m.x + ',' + m.y + (m.dreh ? 'd' : '')).join(';');
     if (schl === gebaut) return; gebaut = schl;
+    // Außerhalb der Karte geht der Boden weiter wie am Rand: Straßen und Gehwege laufen bis zum Bildschirmrand
+    e.boden.fortsetzen = true;
     if (B !== k.w || H !== k.h) { B = k.w; H = k.h; e.boden.groesse(B, H, 'gras'); e.waende.groesse(B, H); }
-    else e.boden.fuelle(0, 0, B, H, 'gras');
-    for (const s of umgebung.STRASSEN || []) e.boden.fuelle(s.x, s.y, s.w, s.h, 'asphalt');
-    for (const g of umgebung.GEHWEGE || []) e.boden.fuelle(g.x, g.y, g.w, g.h, 'gehweg');
+    // Erst den ganzen Boden als Liste planen, dann nur die geänderten Kästchen setzen – so wird bei einem Umbau
+    // nur neu gemalt, was sich wirklich geändert hat.
+    const soll = new Array(B * H).fill('gras'), setze = (x, y, b) => { if (x >= 0 && y >= 0 && x < B && y < H) soll[y * B + x] = b; }, ist = (x, y) => x < 0 || y < 0 || x >= B || y >= H ? null : soll[y * B + x];
+    const fuelle = (r, b) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) setze(x, y, b); };
+    // Gehwege zuerst, Straßen darüber: An Kreuzungen läuft so kein Gehweg quer über die Fahrbahn
+    for (const g of umgebung.GEHWEGE || []) fuelle(g, 'gehweg');
+    for (const s of umgebung.STRASSEN || []) fuelle(s, 'asphalt');
     for (const l of lichter) e.licht.flaecheWeg(l); lichter = []; raumVon = new Map(); typVon = new Map();
     for (const r of k.raeume) {
       const typ = r.typ ? r.typ.id : '', belag = RAUM_BELAG[typ] || 'roh';
-      for (const i of r.zellen) { e.boden.setze(i % k.w, Math.floor(i / k.w), belag); raumVon.set(i, r.nr); }
+      for (const i of r.zellen) { setze(i % k.w, Math.floor(i / k.w), belag); raumVon.set(i, r.nr); }
       typVon.set(r.nr, typ);
       const b = r.box; lichter.push(e.licht.flaeche(b.minX, b.minY, b.maxX - b.minX + 1, b.maxY - b.minY + 1));
     }
-    for (const b of k.buehne || []) e.boden.setze(b.x, b.y, 'podest');
-    for (const m of k.moebel) if (FLACH[m.art]) for (const f of m.felder || [{ x: m.x, y: m.y }]) e.boden.setze(f.x, f.y, FLACH[m.art]);
+    for (const b of k.buehne || []) setze(b.x, b.y, 'podest');
+    for (const m of k.moebel) if (FLACH[m.art]) for (const f of m.felder || [{ x: m.x, y: m.y }]) setze(f.x, f.y, FLACH[m.art]);
+    // Weg durchs Tor: Endet ein Weg im Tor, führt er über den Grünstreifen bis zum Gehweg
+    const g = umgebung.GRUNDSTUECK;
+    if (g && g.tor) for (let x = g.tor.x; x < g.tor.x + g.tor.breite; x++) if (ist(x, g.y + g.h - 1) === FLACH.weg) for (let y = g.y + g.h, n = 0; n < 3 && ist(x, y) === 'gras'; y++, n++) setze(x, y, FLACH.weg);
     for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) {
       const t = k.zellen[y * B + x]; e.waende.setze(x, y, t === feld.WAND ? 'wand' : t === feld.TUER ? 'tuer' : t === feld.FENSTER ? 'fenster' : null);
       // Unter Türen liegt der Boden des Raums daneben, damit keine Wiese durchscheint
-      if (t !== feld.LEER) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (zelle(k, x + dx, y + dy) === feld.LEER && raumVon.has((y + dy) * B + x + dx)) { e.boden.setze(x, y, e.boden.belag(x + dx, y + dy)); break; }
+      if (t !== feld.LEER) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (zelle(k, x + dx, y + dy) === feld.LEER && raumVon.has((y + dy) * B + x + dx)) { setze(x, y, ist(x + dx, y + dy)); break; }
+      // Vor einer Außentür: Steinplatten als Eingang (drei breit), damit der Weg sauber am Haus ankommt
+      if (t === feld.TUER) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const ax = x + dx, ay = y + dy; if (zelle(k, ax, ay) !== feld.LEER || raumVon.has(ay * B + ax) || !raumVon.has((y - dy) * B + x - dx)) continue;
+        for (const q of [-1, 0, 1]) { const px = ax + q * Math.abs(dy), py = ay + q * Math.abs(dx); if (zelle(k, px, py) === feld.LEER && !raumVon.has(py * B + px) && (ist(px, py) === 'gras' || ist(px, py) === FLACH.weg)) setze(px, py, 'eingang'); }
+      }
     }
+    for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) e.boden.setze(x, y, soll[y * B + x]);
+    // Straßenmarkierungen: Mittelstreifen (nicht auf Kreuzungen) und Zebrastreifen, wo ein Gehweg über die Straße führt
+    const zeichen = new Map(), strassen = umgebung.STRASSEN || [], inStrasse = (x, y, ausser) => strassen.some(s => s !== ausser && x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
+    for (const gw of umgebung.GEHWEGE || []) for (let y = gw.y; y < gw.y + gw.h; y++) for (let x = gw.x; x < gw.x + gw.w; x++) {
+      const s = strassen.find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h); if (!s || inStrasse(x, y, s)) continue;
+      zeichen.set(y * B + x, (s.richtung || (s.w >= s.h ? 'waagrecht' : 'senkrecht')) === 'waagrecht' ? 'zebra_waagrecht' : 'zebra_senkrecht');
+    }
+    for (const s of strassen) {
+      const waag = (s.richtung || (s.w >= s.h ? 'waagrecht' : 'senkrecht')) === 'waagrecht', mitte = waag ? s.y + Math.floor(s.h / 2) : s.x + Math.floor(s.w / 2);
+      if ((waag ? s.h : s.w) < 2) continue;
+      for (let i = waag ? s.x : s.y; i < (waag ? s.x + s.w : s.y + s.h); i++) {
+        const x = waag ? i : mitte, y = waag ? mitte : i, vor = waag ? [x, y - 1] : [x - 1, y];
+        if (inStrasse(x, y, s) || inStrasse(vor[0], vor[1], s) || zeichen.has(y * B + x) || zeichen.has(vor[1] * B + vor[0])) continue;
+        zeichen.set(y * B + x, waag ? 'mitte_waagrecht' : 'mitte_senkrecht');
+      }
+    }
+    for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) e.boden.markiere(x, y, zeichen.get(y * B + x) || null);
   }
   // Stühle schauen zur Kanzel oder zum Altar im selben Raum
   function blickZiel(k, m) { const nr = raumVon.get(m.y * k.w + m.x); let best = null, bd = 1e9; for (const o of k.moebel) if ((o.art === 'kanzel' || o.art === 'altar') && raumVon.get(o.y * k.w + o.x) === nr) { const d = Math.abs(o.x - m.x) + Math.abs(o.y - m.y); if (d < bd) { bd = d; best = o; } } if (!best) return 2; const dx = best.x - m.x, dy = best.y - m.y; return Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 2 : 0) : (dx > 0 ? 1 : 3); }
   const BLICK = [0, 90, 180, -90];
   const moebelDing = new Map();
 
+  let strasse = null;
   function zeige(k, { stunde = 12, markiert = null, getragen = null } = {}) {
     bau(k); e.licht.setze(stunde); zahlen(k);
+    // Straßenleben einmalig starten, sobald der Boden liegt (Laternen nicht vor Bushaltestelle, Tor und Laden)
+    if (leben && !strasse && (umgebung.STRASSEN || []).length) {
+      const frei = []; if (k.bus) frei.push({ x: k.bus.x, y: k.bus.y, w: k.bus.w || 3, h: k.bus.h || 1 });
+      const g = umgebung.GRUNDSTUECK; if (g && g.tor) frei.push({ x: g.tor.x, y: g.y + g.h, w: g.tor.breite, h: 2 });
+      if (umgebung.LADEN && umgebung.LADEN.eingang) frei.push({ x: umgebung.LADEN.eingang.x - 2, y: umgebung.LADEN.eingang.y - 1, w: 4, h: 3 });
+      strasse = strassenleben(e, { strassen: umgebung.STRASSEN, gehwege: umgebung.GEHWEGE || [], frei });
+    }
     const abend = stunde >= 5 && stunde < 23.5; for (const l of lichter) l.an = abend;
     // Laufende Veranstaltungen: Raum → Anteil der Zeit (0–1). Erstes Drittel Musik, danach Predigt.
     const lauf = new Map(); for (const L of k.laeufe || []) if (L.raum != null) lauf.set(L.raum, L);
@@ -160,5 +203,5 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
     for (let y = g.y; y < g.y + g.h; y++) for (const x of [g.x, g.x + g.w]) e.welt.ding('zaun', { x, y: y + 1.12, v: { art: 'laengs' } });
     for (const x of [g.tor.x, g.tor.x + g.tor.breite]) e.welt.ding('zaun', { x, y: g.y + g.h + 0.14, v: { art: 'pfosten' } });
   }
-  return { zeige };
+  return { zeige, leben: () => strasse };
 }

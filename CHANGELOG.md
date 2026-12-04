@@ -3,11 +3,23 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
-## 0.1.36
+## 0.1.37
 
 **Bedienung**
 - Alle Fenster haben jetzt einen einheitlichen Rahmen: Titel und Schließen-Knopf oben in einer festen Kopfzeile, nur der Inhalt darunter scrollt
 - Drei feste Fenstergrößen (klein, mittel, groß) statt vieler einzelner Breiten
+
+## 0.1.36
+
+**Grafik (neue Engine-Version „Update 2“)**
+- Straßen: Kreuzungen mit sauberen Rändern, Bordsteine, Mittelstreifen und Zebrastreifen; Straßen und Gehwege laufen bis zum Bildrand
+- Übergänge: Der Weg durchs Tor führt bis an den Gehweg, vor Außentüren liegen Steinplatten
+- Straßenleben: Autos fahren (Rechtsverkehr, halten am Zebrastreifen), Passanten laufen auf den Gehwegen, Laternen am Straßenrand; nachts weniger Verkehr und Autos mit Licht
+- Wolkenschatten ziehen über die Karte, Schnee und Nässe bleiben auf dem Boden liegen, Fußspuren im Schnee, Regenspritzer
+- Nachts leuchten Fenster und einige Nachbarhäuser, Wände werfen weiche Kontaktschatten
+
+**Bedienung**
+- Hineingezoomt lässt sich die Karte jetzt auch mit gedrückter linker Maustaste verschieben (ein kurzer Klick bleibt ein Klick)
 
 ## 0.1.35
 

@@ -446,7 +446,7 @@ table.baustein.rack td:first-child { color: #4d493f; width: 40%; }
 .einfuehrung li small { display: block; font-weight: 400; color: #e6e1d4; margin: 2px 0 4px; }
 .einfuehrung-fertig { margin: 6px 0 0; color: #b8f0bd; }
 
-/* Einheitlicher Fensterrahmen (0.1.36, HUD-Schritt 1) – Aussehen ENTWURF von Claude.
+/* Einheitlicher Fensterrahmen (0.1.37, HUD-Schritt 1) – Aussehen ENTWURF von Claude.
    Kopfzeile mit Titel und ✕ bleibt stehen, nur der Inhalt darunter scrollt. Größen: klein 340, mittel 520, groß 760 px. */
 .maske { display: flex; flex-direction: column; max-height: calc(100% - 84px); }
 .maske[hidden] { display: none; }

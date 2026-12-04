@@ -274,7 +274,7 @@ console.log('fenster: alles ok');
     { art: 'wochenbericht', offen: [] }, { art: 'dienstplan' }, { art: 'dienstplan', tab: 'hauptamt' }, { art: 'mitglieder' }, { art: 'ziele' },
     { art: 'seelsorge', angenommen: false }, { art: 'zeitung' }, { art: 'jugendpastor' },
   ].filter(Boolean);
-  // Einheitlicher Rahmen (0.1.36): der Inhalt landet in einem festen Feld, damit wir ihn lesen können
+  // Einheitlicher Rahmen (0.1.37): der Inhalt landet in einem festen Feld, damit wir ihn lesen können
   const feld = { innerHTML: '' }, maske = document.getElementById('maske'), klassen = new Set();
   maske.querySelector = sel => sel === '.inhalt' ? feld : null;
   maske.classList = { toggle: (k, an) => an ? klassen.add(k) : klassen.delete(k) };

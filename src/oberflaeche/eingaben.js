@@ -82,7 +82,10 @@ function kurzerHinweis(text) {
   clearTimeout(hinweisTimer);
   hinweisTimer = setTimeout(() => { h.textContent = hinweisFuer(ui.werkzeug); h.classList.remove('warnung'); }, 3000);
 }
-function abbrechen() { if (ui.ziehen || ui.tragen) { ui.ziehen = null; ui.tragen = null; ui.malen(); } }
+function abbrechen() { ui.verschieben = null; if (ui.ziehen || ui.tragen) { ui.ziehen = null; ui.tragen = null; ui.malen(); } }
+// Karte verschieben mit gedrückter linker Maustaste (04.12.): nur hineingezoomt und nur, wenn der Druck nichts anderes zieht
+// (keine Person, kein Rechteck für Wand/Straße/Weg). Erst ab 6 Pixeln Bewegung – ein kurzer Klick bleibt ein Klick.
+function schiebenMerken(e) { ui.verschieben = e.button === 0 && ui.verschiebbar && ui.verschiebbar() ? { x: e.clientX, y: e.clientY, aktiv: false } : null; }
 // Rechtsklick im Editor, der Reihe nach: laufendes Ziehen abbrechen → Raummenü am Mauszeiger schließen →
 // Bauauswahl aufheben (dann baut ein Klick nichts) → aus dem Untermenü zurück ins Hauptmenü der Bauleiste
 const raumMenueOffen = () => !!(ui.fenster && ui.fenster.art === 'raumtyp');
@@ -114,7 +117,7 @@ function druecken(e) {
     // Schichtbetrieb (27.11.): Ehrenamtliche werden im Menü „Mitarbeiter“ eingeteilt – antippen öffnet nur die Charakter-Karte
     if (p && p.art === 'ehrenamt' && ui.spiel.lage().schichtbetrieb) ui.klickStart = { person: p.id };
     else if (p) { leinwand.setPointerCapture(e.pointerId); const a = punktAus(e); ui.tragen = { id: p.id, ...a, start: a, bewegt: false }; ui.malen(); }
-    else ui.klickStart = { feld: feldAus(e), besucher: besucherBei(e), stand: aufEvangelisationsFeld(e) };
+    else { ui.klickStart = { feld: feldAus(e), besucher: besucherBei(e), stand: aufEvangelisationsFeld(e) }; schiebenMerken(e); }
     return;
   }
   const f = feldAus(e);
@@ -124,10 +127,15 @@ function druecken(e) {
     leinwand.setPointerCapture(e.pointerId);
     ui.ziehen = { x0: f.x, y0: f.y, x1: f.x, y1: f.y, art: ui.werkzeug };
     ui.malen();
-  }
+  } else schiebenMerken(e);
 }
 function bewegen(e) {
   if (e.buttons & 2) { abbrechen(); return; }
+  const sz = ui.verschieben;
+  if (sz && (e.buttons & 1)) {
+    if (!sz.aktiv && Math.hypot(e.clientX - sz.x, e.clientY - sz.y) > 6) { sz.aktiv = true; leinwand.setPointerCapture(e.pointerId); leinwand.style.cursor = 'grabbing'; }
+    if (sz.aktiv) { ui.schieben(-(e.clientX - sz.x) / ui.ansicht.k, -(e.clientY - sz.y) / ui.ansicht.k); sz.x = e.clientX; sz.y = e.clientY; return; }
+  }
   mauszeiger(e);
   ui.maus = punktAus(e);
   if (ui.editorOffen && istMoebelWerkzeug()) ui.malen();
@@ -143,6 +151,8 @@ function bewegen(e) {
 }
 function loslassen(e) {
   const spiel = ui.spiel;
+  const sz = ui.verschieben; ui.verschieben = null;
+  if (sz && sz.aktiv) { ui.klickStart = null; ui.moebelStart = null; mauszeiger(e); return; }   // Karte wurde verschoben: kein Klick
   if (ui.tragen) {
     const f = feldAus(e), { id, bewegt } = ui.tragen; ui.tragen = null;
     if (!bewegt) return fensterOeffnen({ art: 'person', id });   // nur angetippt: Charakter-Karte

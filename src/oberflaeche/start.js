@@ -61,6 +61,8 @@ function zoomen(faktor, px, py) {
   ansichtSetzen(); malen();
 }
 function schieben(dx, dy) { if (blick.f <= 1) return; blick.cx += dx; blick.cy += dy; ansichtSetzen(); malen(); }
+// Für das Verschieben mit gedrückter linker Maustaste (eingaben.js): geht nur, wenn hineingezoomt ist.
+ui.schieben = schieben; ui.verschiebbar = () => blick.f > 1;
 
 // Grüne/rote Zahlen im Kirchkaffee: Das Spiel meldet sie; wie lange sie zu sehen sind (in echter Zeit), entscheidet die Anzeige.
 const ZAHL_SICHTBAR = 1500;   // Millisekunden
