@@ -48,7 +48,7 @@ export function beitragHaltung(beitrag) {
 
 export function beitragSetzen(z, betrag) {
   mitgliederAnlegen(z);
-  if (typeof betrag !== 'number' || betrag < M.beitragMin || betrag > M.beitragMax || betrag % M.beitragSchritt) return 'ungueltig';
+  if (!Number.isFinite(betrag) || betrag < M.beitragMin || betrag > M.beitragMax || betrag % M.beitragSchritt) return 'ungueltig';
   z.mitglieder.beitrag = betrag;
   return 'ok';
 }

@@ -43,4 +43,20 @@ for (const text of ['', 'null', '[]', '{}', '{"version":3}', '{"version":3,"zust
 }
 // 6) Ein echter Spielstand bleibt beim Säubern unverändert
 assert.deepEqual(spielstandSaeubern(echt.zustand), echt.zustand);
+// 7) Kästchen-Angaben an der Schalterwand (0.1.31): keine Zahl → abgelehnt, riesige Zahl → begrenzt (vorher endlos gerechnet)
+{
+  const s = spielStarten(null, () => 0.5); s.testGeld(5000);
+  const start = Date.now();
+  for (const v of [NaN, Infinity, -Infinity, '3', null, undefined]) {
+    assert.equal(s.wandBauen(v, 10, 20, 20), 'ungueltig');
+    assert.equal(s.abreissen(0, 0, v, 5), 'ungueltig');
+    assert.equal(s.moebelKaufen('stuhl', 12, v), 'ungueltig');
+    assert.equal(s.zelle(v, 3), null);
+    assert.equal(s.moebelBei(3, v), null);
+  }
+  assert.doesNotThrow(() => { s.abreissen(-1e9, -1e9, 1e9, 1e9); s.wegBauen(0, 1e9, 1e9, 1e9); s.zelle(1e9, 1e9); });
+  assert.ok(Date.now() - start < 5000, 'riesige Kästchen-Angaben werden begrenzt');
+  assert.equal(s.wandBauen(10.7, 10.2, 16.9, 15), 'ok');   // Kommazahlen werden abgerundet
+  assert.equal(s.zelle(10, 10), 'wand'); assert.equal(s.zelle(16, 15), 'wand');
+}
 console.log('sicherheit.test.mjs: alles in Ordnung');

@@ -47,7 +47,7 @@ assert.equal(beitragHaltung(5), 2); assert.equal(beitragHaltung(0), 4);
   z.ort.leute = [];
   z.besucher = [{ id: 'm', voll: 'Mia M', level: 3, zufriedenheit: 50, mitglied: { seit: 0 } }, { id: 'n', voll: 'Nils N', level: 3, zufriedenheit: 50 }];
   assert.equal(z.mitglieder.beitrag, 10);
-  assert.equal(beitragSetzen(z, 7), 'ungueltig'); assert.equal(beitragSetzen(z, 55), 'ungueltig'); assert.equal(beitragSetzen(z, -5), 'ungueltig');
+  assert.equal(beitragSetzen(z, 7), 'ungueltig'); assert.equal(beitragSetzen(z, 55), 'ungueltig'); assert.equal(beitragSetzen(z, -5), 'ungueltig'); assert.equal(beitragSetzen(z, NaN), 'ungueltig');   // 0.1.31: kaputte Zahl wird abgelehnt
   assert.equal(beitragSetzen(z, 20), 'ok');
   // Kündigungs-Schritte (Sonntag 24:00) überspringen, bis die Abbuchung kommt
   const konto = z.konto;

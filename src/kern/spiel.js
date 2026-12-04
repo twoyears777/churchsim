@@ -1143,5 +1143,31 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
   for (const name of ['lage', 'kalenderInfo', 'wochenberichtInfo', 'kirchenjahrInfo', 'festMenueInfo', 'raumtypWahl', 'raumInfo', 'kaffeeRaumInfo', 'maschineInfo', 'automatInfo', 'besucherInfo', 'personInfo', 'evangelisationInfo', 'moebelArten', 'menschen', 'menschenStatistik', 'torInfo', 'stuhlInfo', 'einzugsgebietInfo', 'moebelVorschau', 'moebelStufeInfo', 'rackInfo']) {
     const f = spiel[name]; spiel[name] = (...a) => { const e = f(...a); return e == null ? e : kopie(e); };
   }
+  // Sicherheit (0.1.31): Kästchen-Angaben prüfen, bevor ein Befehl sie bekommt. Die Oberfläche schickt immer ganze Zahlen,
+  // beim Ziehen auch knapp außerhalb der Karte. Keine Zahl (NaN, Text, Unendlich) → abgelehnt ('ungueltig' bzw. null);
+  // sonst abgerundet und auf „knapp außerhalb“ begrenzt – riesige Werte ließen das Spiel vorher endlos rechnen.
+  // Liste: Name → welche Angaben (Stellen) Kästchen sind.
+  const xy = [0, 1], rechteck = [0, 1, 2, 3], ab1 = [1, 2];
+  const KAESTCHEN = {
+    wandBauen: rechteck, abreissen: rechteck, strasseBauen: rechteck, wegBauen: rechteck, buehneBauen: rechteck, wandVorschau: rechteck,
+    tuerUmschalten: xy, fensterUmschalten: xy, stuhlVerbessern: xy, alleStuehleVerbessern: xy, aushangSetzen: xy, zelle: xy,
+    raumNrBei: xy, foyerBei: xy, bueroBei: xy, lagerBei: xy, kirchkaffeeBei: xy, veranstaltungsraumBei: xy, moebelBei: xy,
+    busBei: xy, evangelisationBei: xy, torBei: xy, schaukastenInfo: xy, stuhlInfo: xy, maschineInfo: xy, moebelStufeInfo: xy,
+    moebelVerbessern: xy, alleMoebelVerbessern: xy, rackInfo: xy, rackEinbauen: xy, automatInfo: xy,
+    moebelKaufen: ab1, moebelVorschau: ab1, personVersetzen: ab1,
+  };
+  const BEFEHLE_MIT_CODE = new Set(['wandBauen', 'abreissen', 'strasseBauen', 'wegBauen', 'buehneBauen', 'tuerUmschalten', 'fensterUmschalten',
+    'stuhlVerbessern', 'alleStuehleVerbessern', 'aushangSetzen', 'moebelVerbessern', 'alleMoebelVerbessern', 'rackEinbauen', 'moebelKaufen', 'personVersetzen']);
+  for (const [name, stellen] of Object.entries(KAESTCHEN)) {
+    const f = spiel[name];
+    spiel[name] = (...a) => {
+      for (const i of stellen) {
+        if (typeof a[i] !== 'number' || !Number.isFinite(a[i])) return BEFEHLE_MIT_CODE.has(name) ? 'ungueltig' : null;
+        const istX = (stellen === ab1 ? i - 1 : i) % 2 === 0;   // abwechselnd x und y (bei moebelKaufen usw. ab der 2. Angabe)
+        a[i] = Math.min(Math.max(Math.floor(a[i]), -2), (istX ? z.w : z.h) + 1);
+      }
+      return f(...a);
+    };
+  }
   return Object.freeze(spiel);
 }
