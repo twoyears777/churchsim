@@ -40,6 +40,11 @@ export const MOEBEL = [
   { id: 'altar', kategorie: 'gottesdienst', name: 'Altar', kosten: 40, max: 1, wirkung: { kollekte: 1.2 } },
   { id: 'blumen', kategorie: 'deko', name: 'Blumen', kosten: 10, max: 4, wirkung: { haltung: 1 } },
   { id: 'gruenpflanze', kategorie: 'deko', name: 'Grünpflanze', kosten: 10, max: 4, wirkung: { kollekte: 1.05 } },
+  // Große Anschaffungen (0.1.32, Etappe C „Wirtschaft im späten Spiel“ – VON CLAUDE FESTGELEGT, Namen/Preise/Werte sind Entwürfe):
+  // teure Ziele für das Geld, das sich im späteren Spiel ansammelt. Freigeschaltet über die Bekanntheit (abBekanntheit).
+  { id: 'taufbecken', kategorie: 'gottesdienst', name: 'Taufbecken', kosten: 400, max: 1, wirkung: { haltung: 2 }, abBekanntheit: 30 },
+  { id: 'buehnenlicht', kategorie: 'gottesdienst', name: 'Scheinwerfer', kosten: 300, max: 2, wirkung: { kollekte: 1.05 }, abBekanntheit: 40 },
+  { id: 'orgel', kategorie: 'gottesdienst', name: 'Orgel', kosten: 2500, max: 1, wirkung: { haltung: 4 }, groesse: [3, 1], abBekanntheit: 60 },
   // Instrumente (Lukas, 25.11.): jedes 1× pro Raum, jedes braucht einen eigenen Ehrenamtlichen, alle bringen gleich viel.
   // Preise der neuen Instrumente sind PLATZHALTER von Claude (wie die Gitarre 25 €) – Lukas legt sie fest.
   // Stufen (27.11.): INSTRUMENT_STUFEN unten – der Musiker an diesem Instrument bringt + musik mehr.
@@ -112,7 +117,9 @@ export const MOEBEL = [
   { id: 'bank', kategorie: 'aussen', name: 'Bank', kosten: 15, aussen: true, hindernis: true, gelaende: 2 },
   { id: 'laterne', kategorie: 'aussen', name: 'Laterne', kosten: 12, aussen: true, hindernis: true, gelaende: 2, abBekanntheit: 10 },
   { id: 'baum', kategorie: 'aussen', name: 'Baum', kosten: 20, aussen: true, hindernis: true, gelaende: 4, abBekanntheit: 10, groesse: [2, 2] },
-  { id: 'schaukasten', kategorie: 'aussen', name: 'Schaukasten', kosten: 40, aussen: true, hindernis: true, gelaende: 5, abBekanntheit: 15 }
+  { id: 'schaukasten', kategorie: 'aussen', name: 'Schaukasten', kosten: 40, aussen: true, hindernis: true, gelaende: 5, abBekanntheit: 15 },
+  // Große Anschaffung (0.1.32, VON CLAUDE FESTGELEGT, Entwurf): Brunnen für den Wert „Gelände“
+  { id: 'brunnen', kategorie: 'aussen', name: 'Brunnen', kosten: 1000, aussen: true, hindernis: true, gelaende: 12, abBekanntheit: 50, groesse: [2, 2] }
 ];
 
 // Stühle verbessern: Stufe 1 ist der gekaufte Stuhl. upgrade = Preis für den Schritt auf diese Stufe.

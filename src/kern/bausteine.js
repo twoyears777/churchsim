@@ -19,7 +19,7 @@ const hauptamtDa = (info, imRaum) => info && Array.isArray(info.hauptamt) ? info
 
 const MAX_MUSIKER = MOEBEL.filter(m => m.wirkung && m.wirkung.musik).length;   // so viele Instrumente gibt es
 const prozent = b => Math.round(b * 1000) / 10;   // eine Nachkommastelle (Bühne, 27.11.: +7,5 %)
-const DEKO = ['kanzel', 'altar', 'blumen', 'gruenpflanze'];   // Ausstattung des Gottesdienstraums, Reihenfolge der Tabelle
+const DEKO = ['kanzel', 'altar', 'blumen', 'gruenpflanze', 'taufbecken', 'buehnenlicht', 'orgel'];   // 0.1.32: große Anschaffungen   // Ausstattung des Gottesdienstraums, Reihenfolge der Tabelle
 // Erwartete spontane Spende pro Besucher (Gemeindesaal): Chance × durchschnittlicher Betrag
 const spendeJeBesucher = () => SPONTANE_SPENDE.chance * (SPONTANE_SPENDE.min + SPONTANE_SPENDE.max) / 2;
 

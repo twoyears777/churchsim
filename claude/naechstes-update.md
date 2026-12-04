@@ -9,7 +9,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.32
 
-(noch nichts)
+- **Große Anschaffungen (Von Claude festgelegt, Entwurf):** teure späte Ziele für das Geld (Vorschlag A aus `vorschlag-wirtschaft.md`). Im Gottesdienstraum: Taufbecken 400 € (ab Bekanntheit 30, 1 pro Raum, +2 Haltung), Scheinwerfer 300 € (ab 40, höchstens 2, Kollekte ×1,05 je Stück), Orgel 2.500 € (ab 60, 3 × 1 Kästchen, 1 pro Raum, +4 Haltung). Draußen: Brunnen 1.000 € (ab 50, 2 × 2, Wert „Gelände“ +12). Alle in der Bausteintabelle; Grafiken aus dem Katalog. Preise, Wirkung und Namen sind Entwürfe für Lukas. Test: `node tests/anschaffungen.test.mjs`.
 
 ## Offene Entscheidungen für Lukas
 

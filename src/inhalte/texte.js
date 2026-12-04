@@ -681,6 +681,10 @@ export const TEXTE = {
     tonpult: 'Klicke, um ein Tontechnikpult aufzustellen (Gottesdienstraum, 1 pro Raum) – braucht Lautsprecher und einen Ehrenamtlichen als Tontechniker.',
     blumen: 'Klicke, um Blumen aufzustellen (Gottesdienstraum, bis 4 pro Raum).',
     gruenpflanze: 'Klicke, um eine Grünpflanze aufzustellen (Gottesdienstraum, bis 4 pro Raum).',
+    // 0.1.32 Große Anschaffungen – Entwürfe von Claude
+    taufbecken: 'Klicke, um ein Taufbecken aufzustellen (Gottesdienstraum, 1 pro Raum).',
+    buehnenlicht: 'Klicke, um einen Scheinwerfer aufzustellen (Gottesdienstraum, bis 2 pro Raum).',
+    orgel: 'Klicke, um eine Orgel aufzustellen (Gottesdienstraum, 3 × 1 Kästchen, 1 pro Raum).',
     // Instrumente (Muster von Lukas freigegeben 25.11.): jedes braucht einen eigenen Ehrenamtlichen
     gitarre: 'Klicke, um eine Gitarre aufzustellen (Gottesdienstraum, 1 pro Raum) – braucht einen eigenen Ehrenamtlichen, der sie spielt.',
     keyboard: 'Klicke, um ein Keyboard aufzustellen (Gottesdienstraum, 1 pro Raum) – braucht einen eigenen Ehrenamtlichen, der es spielt.',
@@ -722,6 +726,9 @@ export const TEXTE = {
     altar: 'In diesem Raum steht schon ein Altar.',
     blumen: 'In diesem Raum stehen schon 4 Blumen.',
     gruenpflanze: 'In diesem Raum stehen schon 4 Grünpflanzen.',
+    taufbecken: 'In diesem Raum steht schon ein Taufbecken.',
+    buehnenlicht: 'In diesem Raum stehen schon 2 Scheinwerfer.',
+    orgel: 'In diesem Raum steht schon eine Orgel.',
     gitarre: 'In diesem Raum steht schon eine Gitarre.',
     lautsprecher: 'In diesem Raum stehen schon 8 Lautsprecher.',   // Ton-Technik (27.11.): Texte von Claude
     subwoofer: 'In diesem Raum stehen schon 2 Subwoofer.',
@@ -825,6 +832,7 @@ export const TEXTE = {
     bank: 'Klicke, um eine Bank aufzustellen.',
     laterne: 'Klicke, um eine Laterne aufzustellen.',
     baum: 'Klicke, um einen Baum zu pflanzen (2 × 2 Kästchen).',
+    brunnen: 'Klicke, um einen Brunnen zu bauen (2 × 2 Kästchen).',   // 0.1.32, Entwurf von Claude
     schaukasten: 'Klicke, um einen Schaukasten aufzustellen. In der Spielansicht wählst du per Klick, wofür er wirbt.'
   },
   aussenMeldung: {

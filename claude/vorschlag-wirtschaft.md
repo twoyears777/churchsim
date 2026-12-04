@@ -39,6 +39,20 @@ Test-Spieler mit großem Ausbau (Bus 3 Stufen, Werbekampagne, ca. 90 Stühle, Ki
 
 **Folgerung (Von Claude festgelegt):** Punkt 2 (Dauerspenden wachsen ohne Ende) tritt seit den Haltungslevels nicht mehr auf → Vorschlag C wird nicht gebaut. Punkt 1 bleibt: auch ohne volle Ausschöpfung liegen nach einem Jahr ca. 6.000 € herum, die keinen Zweck haben. Vor A/B: einen Test-Spieler bauen, der auch Lobpreis und Spaß anbietet, und erneut messen.
 
+## Messung 04.12.2026 mit Lobpreis, 2 Jahre (0.1.31) – Von Claude
+Gleicher Test-Spieler, zusätzlich Lobpreisgottesdienst (Bedürfnis Lobpreis erfüllt), 104 Wochen:
+
+| Woche | Konto | Menschen | Einnahmen/Woche | Mitglieder | Dauerspender | davon Dauerspenden |
+|---|---|---|---|---|---|---|
+| 25 | 597 € | 120 | 292 € | 2 | 1 | 28 € |
+| 52 | ca. 10.700 € | 190 | ca. 680 € | 14 | 8 | ca. 220 € |
+| 75 | 29.911 € | 190 | 932 € | 19 | 13 | 580 € |
+| 104 | 69.459 € | 190 | 1.671 € | 24 | 23 | 1.304 € |
+
+- Wer Lobpreis anbietet, steigt im Level: nach 2 Jahren 129/31/15/9/6 Stammgäste auf Level 1–5.
+- Kollekte bleibt ab Woche 45 bei ca. 310 €, Kirchkaffee bei 40 € (Kapazität). Im zweiten Jahr wachsen nur die Dauerspenden – etwa +50 € Einnahmen pro Woche und Woche.
+- **Folgerung (Von Claude festgelegt):** Im ersten Jahr kein Problem; im zweiten Jahr wachsen die Dauerspenden doch deutlich. Vorschlag C wird wieder aufgenommen, aber erst nach den großen Anschaffungen (0.1.32) neu bewertet. Die Anschaffungen (zusammen ca. 5.000 € pro Gottesdienstraum) binden das Geld des ersten Jahres, nicht das des zweiten.
+
 ## Möglichkeiten (zum Entscheiden)
 - **A – Große Anschaffungen:** teure späte Ziele für das Geld, z. B. Grundstück erweitern, Kirchturm/Glocken, Orgel, Gemeindebus. Löst Punkt 1 direkt, ist aber neuer Inhalt.
 - **B – Gehälter:** Hauptamtliche kosten Gehalt, sobald die Gemeinde es tragen kann (z. B. ab einer Mitgliederzahl); weitere Hauptamtliche kann man einstellen. Macht Mitglieder und Dauerspender zur „Gehaltsbasis“.
