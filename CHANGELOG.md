@@ -3,6 +3,17 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.47
+
+**Baumenü**
+- Die Reiter bleiben immer sichtbar, geordnet in „Bauen · Räume einrichten · Deko & Gelände“ – jeder Raum-Reiter in der Farbe seines Raums
+- Echte Bilder: Jedes Möbel sieht im Menü genau so aus wie im Spiel
+- Karten nach Gruppen sortiert (Ausstattung, Musik, Ton-Technik, Große Anschaffungen …), gesperrte Möbel grau mit Schloss
+- Info-Karte beim Darüberfahren: Preis, warum etwas gesperrt ist und was es bringt
+- Hinweis-Schild über der Leiste zeigt, was Maus und Tasten gerade tun
+- Neue Tasten: W Wand, T Tür, F Fenster, G Raum festlegen, X Abriss, Strg+Z Rückgängig
+- Neue Karte „Raum festlegen“; der Knopf „Neu“ ist aus der Bauleiste verschwunden – ein neues Spiel startest du im Hauptmenü
+
 ## 0.1.46
 
 **Kleinigkeiten**
