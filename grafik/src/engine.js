@@ -51,6 +51,10 @@ export class Engine {
     this._ziele = null; this.figurenTempo = 1; this.raster = 0; this.wetter = new Wetter(this);
     // Wolkenschatten: wie viel Himmel bewölkt ist (0 = wolkenlos, 1 = viele Wolken), Wind = Richtung und Tempo in Kästchen/Sekunde
     this.wolken = 0.35; this.wind = { x: 0.35, y: 0.12 };
+    // Stimmung: glanz = Lichthof um Lampen bei Nacht (0 = aus), vignette = Bildränder leicht abdunkeln (0 = aus)
+    this.glanz = 0.5; this.vignette = 0.35;
+    // Jahreszeit: 'fruehling' | 'sommer' | 'herbst' | 'winter' – Bäume, Büsche und Tiere richten sich danach
+    this.jahreszeit = opt.jahreszeit || 'sommer';
     systemBilder(this.bilder);
     for (const art of opt.katalog || []) this.registriere(art);
     this.groesse();
@@ -86,7 +90,7 @@ export class Engine {
     this.welt.schritt(dt); this.wetter.schritt(dt); this.partikel.schritt(dt);
     this.bilder.setzeSchaerfe(k.zoom); z.zaehlerNull();
     const sicht = k.sicht();
-    m.beginne(this.zeit, li, dt); this.welt.male(m, sicht); this.partikel.male(m, sicht); this.waende.maleBewegliches(m, sicht);
+    m.beginne(this.zeit, li, dt); this.welt.male(m, sicht); this.partikel.male(m, sicht); this.waende.maleBewegliches(m, sicht); this.wetter.maleBoden(m, sicht);
     this.messung.dinge = this.welt.dinge.length;
 
     // Schattenbild (halbe Auflösung): alle Schatten verschmelzen, statt sich doppelt zu verdunkeln
@@ -116,10 +120,17 @@ export class Engine {
       for (const f of li.flaechen) { if (!f.an) continue; const p = k.zuSchirm(f.x, f.y), rand = 0.7 * k.zoom, s = f.staerke * kraft; z.rechteck(lf.bild, lf.u0, lf.v0, lf.u1, lf.v1, p.x - rand, p.y - rand, f.b * k.zoom + rand * 2, f.h * k.zoom + rand * 2, packe(f.farbe[0] * s, f.farbe[1] * s, f.farbe[2] * s, 1)); }
       for (let i = 0; i < m.nl; i++) { const l = m.lichter[i], s = l.s * kraft; z.rechteck(lp.bild, lp.u0, lp.v0, lp.u1, lp.v1, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2, packe(Math.min(1, l.f[0] * s), Math.min(1, l.f[1] * s), Math.min(1, l.f[2] * s), 1)); }
       z.beginne(null); z.mischung('multipliziere'); z.ganz(zi.licht);
+      // Lichthof: Um jede Lampe leuchtet die Luft ein wenig (wie bei Nebel oder durch eine Kamera gesehen).
+      // Er liegt über dem Bild und lässt Lampen nachts warm „strahlen“.
+      if (this.glanz > 0 && li.nacht > 0.05) {
+        z.mischung('addiere'); const g = this.glanz * li.nacht * 0.22;
+        for (let i = 0; i < m.nl; i++) { const l = m.lichter[i], s = l.s * g, r = l.r * 0.62; if (s < 0.01) continue; z.rechteck(lp.bild, lp.u0, lp.v0, lp.u1, lp.v1, l.x - r, l.y - r, r * 2, r * 2, packe(Math.min(1, l.f[0]), Math.min(1, l.f[1] * 0.92), Math.min(1, l.f[2] * 0.75), Math.min(1, s))); }
+      }
     }
     z.mischung('addiere'); this._zeichne(m, EBENE.leucht);
     z.mischung('normal'); this._sortiere(m, EBENE.oben); this._zeichne(m, EBENE.oben);
     this.wetter.male(z, dt);
+    if (this.vignette > 0) { const v = this.bilder.hole('sys/vignette'); z.mischung('normal'); z.rechteck(v.bild, v.u0, v.v0, v.u1, v.v1, -k.b * 0.04, -k.h * 0.04, k.b * 1.08, k.h * 1.08, packe(1, 1, 1, Math.min(1, this.vignette * (1 + li.nacht * 0.6)))); }
     for (const f of this.nachBild) f(dt, this);
     z.schicke();
     const ms = performance.now() - t0, me = this.messung; me.ms = me.ms * 0.9 + ms * 0.1; me.bps = me.bps * 0.95 + (1 / Math.max(dt, 0.001)) * 0.05; me.vierecke = z.vierecke; me.auftraege = z.auftraege;
@@ -162,6 +173,8 @@ function systemBilder(bilder) {
   bilder.definiere('sys/lichtfeld', s => { const c = s.c; for (let i = 0; i < 10; i++) { const u = i / 9, r = 100 - (1 - u) * 0 - u * 22; c.fillStyle = `rgba(255,255,255,${0.1 + u * 0.12})`; c.beginPath(); c.roundRect(-r, -r, r * 2, r * 2, 26 * (1 - u) + 4); c.fill(); } }, { feld: [-104, -104, 104, 104] });
   // Wolkenschatten: mehrere weiche Bäusche übereinander, ganz ohne Kante
   bilder.definiere('sys/wolke', s => { const c = s.c; for (const [x, y, r] of [[0, 0, 60], [-48, 10, 42], [50, 8, 46], [-15, -22, 40], [22, 24, 38]]) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.6, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); } }, { feld: [-100, -70, 100, 70] });
+  // Vignette: innen durchsichtig, zum Rand hin ein warmes Dunkelbraun (wird über das ganze Bild gezogen)
+  bilder.definiere('sys/vignette', s => { const c = s.c; c.save(); c.scale(1, 0.62); const g = c.createRadialGradient(0, 0, 40, 0, 0, 165); g.addColorStop(0, 'rgba(40,24,12,0)'); g.addColorStop(0.55, 'rgba(40,24,12,0.18)'); g.addColorStop(1, 'rgba(40,24,12,0.85)'); c.fillStyle = g; c.fillRect(-200, -200, 400, 400); c.restore(); }, { feld: [-100, -62, 100, 62] });
   bilder.definiere('sys/ring', s => { s.ellipse(0, 2, 30, 13).ritze('#ffffff', 5, 1); }, { feld: [-40, -20, 40, 24] });
   bilder.definiere('sys/punkt', s => { s.kreis(0, 0, 10).male('#fff', { linie: false, volumen: 0 }); }, { feld: [-14, -14, 14, 14] });
 }

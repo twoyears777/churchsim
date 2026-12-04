@@ -95,7 +95,7 @@ function malen() {
   if (grafik) {   // Engine: gleiche Ansicht wie die Überlagerung, damit Klicks und Hilfslinien genau passen
     const a = ui.ansicht, e = grafik.e, L = spiel.uhr();   // nur die Uhrzeit – lage() wäre pro Bild zu teuer
     e.kamera.schau((flaeche.clientWidth / 2 - a.ox) / a.k, (flaeche.clientHeight / 2 - a.oy) / a.k, a.k * e.dpr, true);
-    grafik.ansicht.zeige(karte, { stunde: (L.stunde || 0) + (L.minute || 0) / 60, markiert: f && f.art === 'besucher' ? f.id : null, getragen: ui.tragen ? ui.tragen.id : null });
+    grafik.ansicht.zeige(karte, { stunde: (L.stunde || 0) + (L.minute || 0) / 60, monat: L.monat, markiert: f && f.art === 'besucher' ? f.id : null, getragen: ui.tragen ? ui.tragen.id : null });
   }
   zeichne(ctx, karte, ui.ansicht, {
     engine: !!grafik,

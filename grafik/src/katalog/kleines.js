@@ -4,7 +4,21 @@ import { F } from './farben.js';
 import { STIL } from '../stift.js';
 
 function blase(s, fn, farbe = F.papier) { s.vieleck([[-6, 16], [6, 16], [0, 26]], 2).kreis(0, 0, 20).male(farbe, { breite: 3.5 }); fn(s); }
+// Aufgespannter Regenschirm: wird am Körper getragen (amKoerper), das Dach schwebt über dem Kopf, der Griff liegt seitlich in der Hand.
+function schirmAuf(id, name, farbe) {
+  return { id, name, kategorie: 'hand', amKoerper: true, feld: [-90, -170, 90, 40], beschreibung: 'Aufgespannter Regenschirm über dem Kopf (Passanten bei Regen).',
+    teile: { haupt(s) {
+      s.zug([[18, 22], [4, -100]]).ziehe('#4a3a30', 3.5);                                   // Stock
+      s.pfad(p => p.arc(23, 22, 5, 0, Math.PI)).ritze(STIL.linie, 3, 1);                  // Griff-Bogen
+      const y = -100, b = 66, h = 38;
+      s.pfad(p => { p.moveTo(-b, y); p.bezierCurveTo(-b, y - h * 1.3, b, y - h * 1.3, b, y); for (let i = 0; i < 6; i++) { const x0 = b - i * b / 3; p.quadraticCurveTo(x0 - b / 6, y - 12, x0 - b / 3, y); } p.closePath(); }, [-b, y - h, b, y]).male(farbe, { breite: 3.5 });
+      for (const x of [-b / 3, b / 3]) s.zug([[x * 0.35, y - h * 0.95], [x, y - 2]]).ritze(STIL.linie, 2, 0.35);   // Speichen-Nähte
+      s.pfad(p => { p.moveTo(-b * 0.6, y - h * 0.45); p.quadraticCurveTo(-b * 0.3, y - h * 0.95, b * 0.05, y - h * 0.98); }).ritze('#ffffff', 5, 0.35);   // Glanz
+      s.kreis(0, y - h * 0.98, 4).male('#4a3a30', { breite: 2 });                          // Spitze
+    } } };
+}
 export const KLEINES = [
+  schirmAuf('schirm_rot', 'Regenschirm (rot, offen)', F.stoffRot), schirmAuf('schirm_blau', 'Regenschirm (blau, offen)', F.stoffBlau), schirmAuf('schirm_gelb', 'Regenschirm (gelb, offen)', F.stoffGelb), schirmAuf('schirm_dunkel', 'Regenschirm (dunkel, offen)', '#3d4552'),
   { id: 'tasse', name: 'Kaffeetasse', kategorie: 'hand', beschreibung: 'Weiße Tasse mit Kaffee.', teile: { haupt(s) { s.pfad(p => p.arc(9, -3, 5, -1.3, 1.3)).ritze(STIL.linie, 2.6, 1); s.rund(-8, -11, 16, 15, 4).male(F.papier, { breite: 3 }); s.ellipse(0, -10, 6, 2.4).male(F.kaffee, { linie: false, volumen: 0 }); } } },
   { id: 'becher', name: 'Pappbecher', kategorie: 'hand', beschreibung: 'Pappbecher mit Deckel.', teile: { haupt(s) { s.vieleck([[-7, -14], [7, -14], [5.5, 4], [-5.5, 4]], 2).male('#d9b98a', { breite: 3 }); s.rund(-8.5, -17, 17, 5, 2).male(F.papier, { breite: 2.5 }); } } },
   { id: 'bibel', name: 'Bibel', kategorie: 'hand', beschreibung: 'Dunkles Buch mit goldenem Kreuz.', teile: { haupt(s) { s.rund(-10, -16, 20, 26, 3).male('#5b3a29', { breite: 3 }); s.zug([[0, -10], [0, 4]]).zug([[-4, -5], [4, -5]]).ritze(F.gold, 2.2, 1); s.zug([[8, -14], [8, 8]]).ritze(F.papier, 2, 0.9); } } },
