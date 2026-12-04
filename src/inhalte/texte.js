@@ -71,7 +71,7 @@ export const TEXTE = {
   ausgefallen: 'Der Gottesdienst ist ausgefallen – niemand war im Dienstplan als Leitung eingeteilt.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
   fehltRaum: 'Für den Gottesdienst fehlt ein fertiger Gottesdienstraum.',
   fehltVeranstaltung: 'Im Gottesdienstraum ist noch kein Gottesdienst eingestellt (Raum anklicken).',
-  fehltLeitung: 'Für den Gottesdienst ist noch niemand als Leitung eingeteilt: links auf „Dienstplan“ klicken, Reiter „Hauptamt“, Pastor Harder auf „Leitung“ setzen.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
+  fehltLeitung: 'Für den Gottesdienst ist noch niemand als Leitung eingeteilt: unten auf „Mitarbeiter“ klicken, Reiter „Dienstplan“, dann „Hauptamt“, Pastor Harder auf „Leitung“ setzen.',   // ENTWURF von Claude (0.1.25, Dienstplan) – Lukas formuliert selbst
   // Mehrere Veranstaltungen (25.11.): Text zu „gesperrt“ von Lukas freigegeben; die zwei Gitarren-Texte sind Platzhalter von Claude
   fehltGesperrt: n => `Veranstaltung ${n} fällt aus – Kanzel und Altar fehlen im Raum.`,
   fehltGitarre: 'Für den Lobpreisgottesdienst fehlt eine Gitarre im Raum.',
@@ -107,7 +107,7 @@ export const TEXTE = {
   },
   ausgefallenSaal: (name, grund) => `Ausgefallen: ${name}${grund ? ' – ' + grund : ''}`,
 
-  // Seitenleiste „Besucher“
+  // Besucherzahlen (seit 0.1.38 im Reiter „Menschen“, vorher Seitenleiste)
   besucherLetzter: 'Letzter Gottesdienst',
   besucherHeim: 'Heimgeschickt (kein Stuhl)',
   besucherStamm: 'Bekannte Besucher',
@@ -563,6 +563,12 @@ export const TEXTE = {
   // Rahmen aller Fenster (0.1.37)
   fenster: {
     schliessen: 'Schließen'
+  },
+  // Untere Hauptleiste und Reiter in den Fenstern (0.1.38, HUD-Schritt 2) – ENTWURF von Claude, Lukas formuliert selbst
+  hud: {
+    leiste: { bauen: 'Bauen', mitarbeiter: 'Mitarbeiter', gemeinde: 'Gemeinde', finanzen: 'Finanzen', forschung: 'Forschung' },
+    reiter: { mitarbeiter: 'Übersicht', dienstplan: 'Dienstplan', menschen: 'Menschen', mitglieder: 'Mitglieder', kalender: 'Kalender', bekanntheit: 'Bekanntheit' },
+    mitarbeiterInfo: 'Klick auf einen Namen zeigt die Karte der Person. Eingeteilt wird im Reiter „Dienstplan“.'
   },
 
   // Seelsorge-Fenster
@@ -1226,7 +1232,7 @@ export const TEXTE = {
       fertig: { titel: 'Raum fertigstellen', tipp: 'Der Raum braucht eine Tür und die Mindestgröße (siehe Spicker oben rechts beim Bauen).' },
       stuehle: { titel: 'Stühle aufstellen', tipp: 'Stelle im Gottesdienstraum mindestens 5 Stühle auf – jeder Besucher braucht einen Platz.' },
       veranstaltung: { titel: 'Gottesdienst einstellen', tipp: 'Klicke auf „Fertig“, dann auf den Raum und stelle im Raum-Fenster einen Gottesdienst ein.' },
-      leitung: { titel: 'Pastor einteilen', tipp: 'Öffne links den Dienstplan, Reiter „Hauptamt“, und setze Pastor Harder beim Gottesdienst auf „Leitung“.' },
+      leitung: { titel: 'Pastor einteilen', tipp: 'Öffne unten „Mitarbeiter“ → „Dienstplan“, Reiter „Hauptamt“, und setze Pastor Harder beim Gottesdienst auf „Leitung“.' },
       gottesdienst: { titel: 'Ersten Gottesdienst feiern', tipp: 'Lass die Zeit laufen (Knöpfe oben) bis Sonntag – die ersten Besucher kommen.' },
       kirchkaffee: { titel: 'Kirchkaffee bauen', tipp: 'Baue einen Raum „Kirchkaffee“ mit Kaffeemaschine und Theke – nach dem Gottesdienst gibt es Kaffee.' },
       ehrenamt: { titel: 'Ehrenamtliche einteilen', tipp: 'Wer mithelfen will, steht im Dienstplan unter „Ehrenamt“. Gib ihm eine Schicht, z. B. am Kirchkaffee.' }

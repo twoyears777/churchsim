@@ -27,7 +27,7 @@ export const HILFE = {
       titel: 'Worum es geht',
       inhalt: [
         'Du bist Gemeindemanager und baust eine Gemeinde von null auf. Du baust Räume, stellst Möbel auf, setzt Mitarbeiter ein und planst Veranstaltungen. Je zufriedener die Besucher sind, desto öfter kommen sie wieder, und je bekannter die Gemeinde ist, desto mehr neue Leute kommen dazu.',
-        '**Erste Schritte:** Klicke unten auf „Bauen“. Baue einen Gottesdienstraum mit Tür, lege seine Funktion fest und stelle Stühle auf. Klicke auf „Fertig“ und stelle im Raum-Fenster (Klick auf den Raum) einen Gottesdienst ein. Öffne dann links den „Dienstplan“, wähle den Reiter „Hauptamt“ und setze Pastor Harder beim Gottesdienst auf „Leitung“.'   // ENTWURF von Claude (0.1.25) – Lukas formuliert selbst
+        '**Erste Schritte:** Klicke unten auf „Bauen“. Baue einen Gottesdienstraum mit Tür, lege seine Funktion fest und stelle Stühle auf. Klicke auf „Fertig“ und stelle im Raum-Fenster (Klick auf den Raum) einen Gottesdienst ein. Öffne dann unten „Mitarbeiter“ → Reiter „Dienstplan“, wähle „Hauptamt“ und setze Pastor Harder beim Gottesdienst auf „Leitung“.'   // ENTWURF von Claude (0.1.25) – Lukas formuliert selbst
       ]
     },
     {
@@ -83,14 +83,14 @@ export const HILFE = {
       id: 'mitarbeiter',
       titel: 'Mitarbeiter',
       inhalt: [
-        'Links siehst du deine Mitarbeiter. Eingeteilt werden sie im Menü „Mitarbeiter“ (Knopf „Dienstplan“ links). Klick auf einen Namen oder eine Figur zeigt die Karte der Person.',   // ENTWURF von Claude (0.1.25)
+        'Deine Mitarbeiter siehst du unten unter „Mitarbeiter“ (Reiter „Übersicht“). Eingeteilt werden sie im Reiter „Dienstplan“. Klick auf einen Namen oder eine Figur zeigt die Karte der Person.',   // ENTWURF von Claude (0.1.25)
         { punkte: [
           '**Hauptamtliche** (blau), z. B. Pastor Harder, leiten die Veranstaltungen – im Reiter „Hauptamt“ auf die Stelle „Leitung“ setzen. Ab der 3. Woche kommt Jugendpastor Jimmy dazu.',   // ENTWURF von Claude (0.1.25)
           '**Ehrenamtliche** (orange) machen Musik (ein Ehrenamtlicher pro Instrument), bedienen im Kirchkaffee, begrüßen im Foyer, kaufen ein oder laden vor dem Laden Passanten ein.',   // ENTWURF von Claude (0.1.25)
           `Wer oft kommt, wird mit der Zeit selbst Ehrenamtlicher (ab ${EHRENAMT_AB_BESUCHEN} Besuchen).`
         ] },
         // ENTWURF von Claude (27.11.): Dienstplan und Lager – Lukas formuliert selbst
-        '**Dienstplan:** Ehrenamtliche ziehst du nicht in Räume, sondern teilst sie im Menü „Mitarbeiter“ (Knopf „Dienstplan“ links) für Stellen ein: Musik, Leitung, Begrüßung im Foyer, Kirchkaffee, Logistik oder Evangelisation. Jede Stelle bei einem Termin ist eine Schicht; jeder kann 3 Schichten pro Woche übernehmen (die Frau des Pastors 5). Ohne Schicht ist er daheim – sonntagvormittags kommt er mit 90 % in den Gottesdienst.',
+        '**Dienstplan:** Ehrenamtliche ziehst du nicht in Räume, sondern teilst sie im Bereich „Mitarbeiter“ (Reiter „Dienstplan“) für Stellen ein: Musik, Leitung, Begrüßung im Foyer, Kirchkaffee, Logistik oder Evangelisation. Jede Stelle bei einem Termin ist eine Schicht; jeder kann 3 Schichten pro Woche übernehmen (die Frau des Pastors 5). Ohne Schicht ist er daheim – sonntagvormittags kommt er mit 90 % in den Gottesdienst.',
         '**Lager** (mindestens 3 × 2 Kästchen, mit Tür): Für jedes Regal kann pro Zeitblock ein Ehrenamtlicher die Logistik übernehmen. Er kauft im Laden Kaffee und Ware für die Automaten ein und füllt auf. Ohne Logistik füllt niemand auf.',
         // ENTWURF von Claude (27.11.): Büro – Lukas formuliert selbst
         '**Büro** (mindestens 2 × 2 Kästchen, mit Tür, mit Schreibtisch): Hier kann pro Zeitblock ein Ehrenamtlicher arbeiten. Jede Büro-Schicht bringt 1 Orga-Token. Mit Orga-Tokens schaltest du im Büro-Fenster Boni frei, z. B. den Einladungsbrief für Konfis: Bis zur nächsten Konfirmation kommen jede Woche neue Jugendliche in die Gemeinde.'
@@ -131,7 +131,7 @@ export const HILFE = {
         { punkte: [
           'Mehr Haltung: Sitzplatz, guter Gottesdienst, Kaffee, gute Möbel, gute Seelsorge.',
           'Weniger Haltung: kein Stuhl frei, kein Kaffee, ausgefallene Veranstaltung.',
-          'Klick auf eine Figur zeigt ihr Kärtchen mit Haltung und Bedürfnissen. Unter „Menschen“ oben siehst du alle, die du kennst.'
+          'Klick auf eine Figur zeigt ihr Kärtchen mit Haltung und Bedürfnissen. Unter „Gemeinde“ → „Menschen“ (unten) siehst du alle, die du kennst.'
         ] }
       ]
     },

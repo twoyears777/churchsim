@@ -94,7 +94,11 @@ export function menschenFenster(f) {
     const v = typeof x === 'string' ? x.localeCompare(y, 'de') : x - y;
     return (sort.ab ? -v : v) || a.voll.localeCompare(b.voll, 'de');
   });
-  if (!liste.length) return `<h2>${T.titel}</h2><p class="leer">${T.leer}</p>`;
+  // Besucherzahlen (0.1.38): standen früher in der Seitenleiste links
+  const l = ui.letzteLage || ui.spiel.lage(), lg = l.letzterGottesdienst;
+  const besucher = `<table class="finanzen hell besucher-kurz"><tr><td>${TEXTE.besucherLetzter}</td><td class="zahl">${lg ? lg.besucher : '–'}</td></tr>
+    <tr><td>${TEXTE.besucherHeim}</td><td class="zahl">${lg ? lg.heim : '–'}</td></tr><tr><td>${TEXTE.besucherStamm}</td><td class="zahl">${l.bekannteBesucher}</td></tr></table>`;
+  if (!liste.length) return `<h2>${T.titel}</h2>${besucher}<p class="leer">${T.leer}</p>`;
   const rund = n => n === null ? T.unbekannt : Math.round(n).toLocaleString('de-DE');
   const eineStelle = n => n === null ? T.unbekannt : n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
   const statZeile = (name, g, klasse = '') => `<tr class="${klasse}"><td>${name}</td><td class="zahl">${g.anzahl}</td><td class="zahl">${rund(g.haltung)}</td>
@@ -120,7 +124,7 @@ export function menschenFenster(f) {
       <button class="gruppenkopf" data-gruppe="${g.status}"><span>${auf ? '▾' : '▸'} ${T.gruppeKopf(T.gruppen[g.status], g.anzahl)}</span>
         <small>${g.haltung === null ? '' : T.gruppeHaltung(Math.round(g.haltung))}</small></button>${inhalt}</div>`;
   }).join('');
-  return `<h2>${T.titel}</h2>${ueberblick}${gruppen}`;
+  return `<h2>${T.titel}</h2>${besucher}${ueberblick}${gruppen}`;
 }
 
 // Bekanntheit: woher, Verlauf (Kurve + letzte Änderungen), was sie bewirkt. Alle Zahlen kommen vom Spiel.

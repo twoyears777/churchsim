@@ -3,6 +3,13 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.38
+
+**Bedienung**
+- Neue Hauptleiste unten: Bauen, Mitarbeiter, Gemeinde, Finanzen, Forschung und Ziele – ein Klick öffnet den Bereich, ein zweiter schließt ihn
+- Fenster mit Reitern: Mitarbeiter (Übersicht, Dienstplan) und Gemeinde (Menschen, Mitglieder, Kalender, Bekanntheit)
+- Die Seitenleiste links und die Knöpfe oben sind weg – die Karte hat mehr Platz; Mitarbeiterliste und Besucherzahlen stehen jetzt in den Fenstern
+
 ## 0.1.37
 
 **Bedienung**

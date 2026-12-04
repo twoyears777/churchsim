@@ -10,6 +10,7 @@ import { mitgliederFenster } from './mitglieder.js';   // Menü „Mitglieder“
 import { raumTypFenster, personenKarte, raumFenster, foyerFenster, bueroFenster, stuhlFenster } from './fenster/raum.js';
 import { maschinenFenster, verbessernFenster, rackFenster, automatFenster, kaffeeFenster, lagerFenster } from './fenster/kaffee.js';
 import { torFenster, evangelisationFenster, besucherKarte, menschenFenster, bekanntheitFenster, schaukastenFenster, busFenster, seelsorgeFenster } from './fenster/gemeinde.js';
+import { mitarbeiterFenster } from './fenster/mitarbeiter.js';   // Bereich „Mitarbeiter“, Reiter „Übersicht“ (0.1.38)
 import { finanzFenster, zieleFenster, hilfeFenster, kirchenjahrFenster, festFenster, forschungFenster, kalenderFenster, jugendpastorFenster, zeitungFenster, wochenberichtFenster } from './fenster/verwaltung.js';
 
 const maske = () => $('maske');
@@ -20,18 +21,37 @@ const GROESSE = {
   gross: ['finanzen', 'kalender', 'menschen', 'dienstplan'],
   mittel: ['ziele', 'raum', 'kaffee', 'lager', 'rack', 'changelog', 'bekanntheit', 'hilfe', 'kirchenjahr', 'fest', 'mitglieder']
 };
+// Bereiche der unteren Hauptleiste (0.1.38, HUD-Schritt 2 – Entwurf von Claude): Fenster eines Bereichs teilen sich
+// einen Rahmen mit Reitern oben. Die Reihenfolge hier ist die Reihenfolge der Reiter.
+export const BEREICHE = {
+  mitarbeiter: ['mitarbeiter', 'dienstplan'],
+  gemeinde: ['menschen', 'mitglieder', 'kalender', 'bekanntheit'],
+  finanzen: ['finanzen'],
+  forschung: ['forschung'],
+  ziele: ['ziele']
+};
+export const bereichVon = art => Object.keys(BEREICHE).find(b => BEREICHE[b].includes(art)) || null;
+// Wohin ein Reiter (oder Knopf der Hauptleiste) führt – der Kalender startet in dieser Woche
+const ZIEL = art => art === 'kalender' ? { art, versatz: 0 } : { art };
+export const bereichOeffnen = b => fensterOeffnen(ZIEL(BEREICHE[b][0]));
 function groesse(f) {
   if (f.art === 'zeitung' || f.art === 'wochenbericht') return null;   // eigene Größe in der Mitte
+  const b = bereichVon(f.art);
+  if (b && BEREICHE[b].length > 1) return 'gross';   // Fenster mit Reitern: gleiche Breite, damit beim Umschalten nichts springt
   if (f.art === 'raum' && f.platz !== undefined) return 'gross';   // Bausteintabelle braucht mehr Platz
   return GROESSE.gross.includes(f.art) ? 'gross' : GROESSE.mittel.includes(f.art) ? 'mittel' : 'klein';
 }
 // Rahmen: die erste Überschrift des Inhalts wandert in die Kopfzeile, daneben das ✕ (wenn man schließen darf)
-function rahmen(inhalt, zu) {
+// Darunter (0.1.38) die Reiter des Bereichs, wenn er mehr als ein Fenster hat
+function rahmen(inhalt, zu, art) {
   const t = /^\s*<h2[^>]*>([\s\S]*?)<\/h2>/.exec(inhalt);
   const titel = t ? t[1] : '', rest = t ? inhalt.slice(t[0].length) : inhalt;
   const x = zu ? `<button class="fenster-x" data-zu aria-label="${TEXTE.fenster.schliessen}" title="${TEXTE.fenster.schliessen}">✕</button>` : '';
   const kopf = titel || x ? `<div class="fenster-kopf"><h2>${titel}</h2>${x}</div>` : '';
-  return `${kopf}<div class="fenster-koerper">${rest}</div>`;
+  const b = bereichVon(art), liste = b ? BEREICHE[b] : [];
+  const reiter = liste.length > 1 ? `<div class="fenster-reiter" role="tablist">${liste.map(r =>
+    `<button role="tab" data-reiter="${r}" aria-selected="${r === art}">${TEXTE.hud.reiter[r]}</button>`).join('')}</div>` : '';
+  return `${kopf}${reiter}<div class="fenster-koerper">${rest}</div>`;
 }
 
 export function fensterOeffnen(f) { ui.fenster = f; letzterInhalt = ''; letzteArt = null; ui.anzeigeErzwingen(); ui.malen(); }
@@ -53,7 +73,7 @@ export function fensterOffen() { return !maske().hidden; }
 function fensterInhalt(f) {
   return { raumtyp: raumTypFenster, raum: raumFenster, kaffee: kaffeeFenster, lager: lagerFenster, maschine: maschinenFenster, automat: automatFenster, besucher: besucherKarte, person: personenKarte,
     menschen: menschenFenster, seelsorge: seelsorgeFenster, stuhl: stuhlFenster, verbessern: verbessernFenster, rack: rackFenster, tor: torFenster, evangelisation: evangelisationFenster, changelog: changelogFenster, bekanntheit: bekanntheitFenster, bus: busFenster, schaukasten: schaukastenFenster, hilfe: hilfeFenster, finanzen: finanzFenster,
-    kirchenjahr: kirchenjahrFenster, fest: festFenster, forschung: forschungFenster, foyer: foyerFenster, kalender: kalenderFenster, zeitung: zeitungFenster, jugendpastor: jugendpastorFenster, wochenbericht: wochenberichtFenster, dienstplan: dienstplanFenster, mitglieder: mitgliederFenster, buero: bueroFenster, ziele: zieleFenster }[f.art](f);
+    kirchenjahr: kirchenjahrFenster, fest: festFenster, forschung: forschungFenster, foyer: foyerFenster, kalender: kalenderFenster, zeitung: zeitungFenster, jugendpastor: jugendpastorFenster, wochenbericht: wochenberichtFenster, dienstplan: dienstplanFenster, mitarbeiter: mitarbeiterFenster, mitglieder: mitgliederFenster, buero: bueroFenster, ziele: zieleFenster }[f.art](f);
 }
 // Wird bei jeder Anzeige-Aktualisierung aufgerufen; baut das Fenster nur neu, wenn sich der Inhalt geändert hat.
 export function fensterAktualisieren() {
@@ -67,7 +87,7 @@ export function fensterAktualisieren() {
   if (inhalt === null) { ui.fenster = null; m.hidden = true; return; }
   // Einheitlicher Rahmen (0.1.37, HUD-Schritt 1 – Entwurf von Claude): Kopfzeile mit Titel und ✕, darunter der Inhalt,
   // der für sich scrollt. Die Größe steht für alle Fenster an einer Stelle (GROESSE).
-  if (f.art !== 'zeitung') inhalt = rahmen(inhalt, schliessbar(f));
+  if (f.art !== 'zeitung') inhalt = rahmen(inhalt, schliessbar(f), f.art);
   m.classList.toggle('zeitung', f.art === 'zeitung');
   m.classList.toggle('wochenbericht', f.art === 'wochenbericht');   // Wochenzusammenfassung (27.11.): in der Mitte wie die Zeitung
   const g = groesse(f);
@@ -112,6 +132,7 @@ export function fensterEinrichten() {
     const b = e.target.closest('button'), f = ui.fenster, spiel = ui.spiel;
     if (!b || b.disabled || !f) return;
     if (b.hasAttribute('data-zu')) return fensterSchliessen();
+    if (b.dataset.reiter) return fensterOeffnen(ZIEL(b.dataset.reiter));   // Reiter im Fensterkopf (0.1.38)
     if (b.hasAttribute('data-wochenbericht-weiter')) { spiel.wochenberichtWeiter(); ui.speichern(); ui.fenster = null; maske().hidden = true; letzterInhalt = ''; ui.anzeigeErzwingen(); return ui.malen(); }
     if (dienstplanKlick(b, f)) { ui.speichern(); ui.anzeigeErzwingen(); return ui.malen(); }   // Menü „Mitarbeiter“ (27.11.)
     if (b.hasAttribute('data-jugendpastor-weiter')) { spiel.jugendpastorWeiter(); ui.speichern(); ui.fenster = null; maske().hidden = true; letzterInhalt = ''; ui.anzeigeErzwingen(); return ui.malen(); }

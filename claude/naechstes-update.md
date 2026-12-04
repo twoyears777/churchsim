@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.37 (04.12.2026)
-**Nächste Version:** 0.1.38
+**Live im Spiel:** 0.1.38 (04.12.2026)
+**Nächste Version:** 0.1.39
 
-## Gesammelt für 0.1.38
+## Gesammelt für 0.1.39
 
 (noch nichts)
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.38 (04.12.2026)
+- **HUD-Schritt 2: Hauptleiste unten und Fenster mit Reitern (Wunsch von Lukas „HUD genretypisch“, Aufteilung, Aussehen und Texte Entwurf von Claude):** Unten in der Mitte eine Leiste `.hauptleiste` mit Bauen · Mitarbeiter · Gemeinde · Finanzen · Forschung · Ziele (`data-bereich`, Texte `TEXTE.hud.leiste`); ein zweiter Klick schließt den Bereich, der offene Knopf ist gedrückt. Bereiche in `BEREICHE` (`src/oberflaeche/fenster.js`): Mitarbeiter = Übersicht (neues Fenster `fenster/mitarbeiter.js`, früher Seitenleiste) + Dienstplan; Gemeinde = Menschen (oben die Besucherzahlen der früheren Seitenleiste) + Mitglieder + Kalender + Bekanntheit; Fenster mit mehreren Reitern sind „groß“. Reiter im Fensterkopf (`.fenster-reiter`, `data-reiter`, Texte `TEXTE.hud.reiter`). Seitenleiste links und die Knöpfe Menschen/Forschung/Kalender/Mitglieder/Ziele oben entfallen; Bekanntheit oben bleibt anklickbar. Hinweise unten rechts sitzen über der Leiste. Hilfe- und Hinweistexte (Entwürfe von Claude) zeigen auf die neuen Orte. Schulungen bleiben im Dienstplan (Kasten der Person) statt eigenem Reiter. Test `tests/fenster.test.mjs`: Reiter je Bereich, Übersicht, Besucherzahlen, jeder Bereich hat einen Knopf, alle `data-text` haben Texte. Bildschirmfoto fehlt (Browser gesperrt).
 
 ### 0.1.37 (04.12.2026)
 - **HUD-Schritt 1: einheitlicher Fensterrahmen (Wunsch von Lukas „HUD genretypisch“, Aussehen Entwurf von Claude):** `fensterAktualisieren` in `src/oberflaeche/fenster.js` legt jeden Fensterinhalt in einen Rahmen (`rahmen`): die erste Überschrift wandert in die Kopfzeile `.fenster-kopf` mit ✕, der Rest in `.fenster-koerper`, der für sich scrollt (Scroll-Stelle bleibt beim Neuaufbau erhalten). Größen an einer Stelle (`GROESSE`: klein 340 / mittel 520 / groß 760 px) statt der Klassen breit/sehr-breit/mittel. Zeitung bleibt ohne Rahmen, Wochenbericht in der Mitte. Text `TEXTE.fenster.schliessen`. Test `tests/fenster.test.mjs` prüft den Rahmen bei allen 52 Fenstern. Bildschirmfoto fehlt (Browser in der Testumgebung gesperrt).

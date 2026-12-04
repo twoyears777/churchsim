@@ -1,21 +1,19 @@
-// Anzeigen: Leiste oben (Geld, Bekanntheit, Zeit-Knöpfe), Datum mit Kirchenjahr-Rad, Seitenleiste, Hinweis unten rechts.
+// Anzeigen: Leiste oben (Geld, Bekanntheit, Zeit-Knöpfe), Datum mit Kirchenjahr-Rad, Hauptleiste unten (0.1.38), Hinweis unten rechts.
 // Holt sich alles über spiel.lage() und macht daraus nur Text.
 import { TEXTE } from '../inhalte/texte.js';
 import { HILFE } from '../inhalte/hilfe.js';
 import { ui, $, euro } from './ui.js';
 import { VERSION } from '../version.js';
-import { fensterAktualisieren, fensterOeffnen } from './fenster.js';
+import { fensterAktualisieren, fensterOeffnen, bereichOeffnen, bereichVon, fensterSchliessen } from './fenster.js';
 
-const LISTE = { hauptamt: 'listeHauptamt', ehrenamt: 'listeEhrenamt' };
-const LEERTEXT = { hauptamt: TEXTE.seite.keineHauptamtlichen, ehrenamt: TEXTE.seite.keineEhrenamtlichen };
-let letzteListe = '', letzteZeit = 0, letztesRad = '';
+let letzteZeit = 0, letztesRad = '';
 
 export function anzeigenEinrichten() {
   ui.anzeigeErzwingen = () => { letzteZeit = 0; };
-  document.querySelector('.seitenleiste').addEventListener('click', e => {
-    const li = e.target.closest('li[data-person]');
-    if (li) fensterOeffnen({ art: 'person', id: li.dataset.person });
-  });
+  // Hauptleiste unten (0.1.38, HUD-Schritt 2 – Entwurf von Claude): ein Knopf je Bereich; ist der Bereich schon offen, schließt der Knopf ihn wieder
+  document.querySelectorAll('[data-bereich]').forEach(b => b.addEventListener('click', () => {
+    if (ui.fenster && bereichVon(ui.fenster.art) === b.dataset.bereich) fensterSchliessen(); else bereichOeffnen(b.dataset.bereich);
+  }));
   document.querySelectorAll('[data-tempo]').forEach(b => {
     b.textContent = TEXTE.tempo[b.dataset.tempo];
     b.addEventListener('click', () => { ui.spiel.tempoSetzen(Number(b.dataset.tempo)); ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); });
@@ -28,25 +26,8 @@ export function anzeigenEinrichten() {
   });
   $('textBekanntheit').textContent = TEXTE.bekanntheit;
   $('textKonto').textContent = TEXTE.kontostand;
-  $('textLetzter').textContent = TEXTE.besucherLetzter;
-  $('textHeim').textContent = TEXTE.besucherHeim;
-  $('textStamm').textContent = TEXTE.besucherStamm;
-  $('menschenAuf').textContent = TEXTE.menschen.knopf;
-  $('menschenAuf').addEventListener('click', () => fensterOeffnen({ art: 'menschen' }));
   $('textHeiligkeit').textContent = TEXTE.heiligkeit;
-  $('forschungAuf').textContent = TEXTE.forschung.knopf;
-  $('forschungAuf').addEventListener('click', () => fensterOeffnen({ art: 'forschung' }));
-  $('dienstplanAuf').textContent = TEXTE.dienstplan.knopf;   // Menü „Mitarbeiter“ (27.11.): Dienstplan der Ehrenamtlichen
-  $('dienstplanAuf').addEventListener('click', () => fensterOeffnen({ art: 'dienstplan' }));
-  $('mitgliederAuf').textContent = TEXTE.mitglieder.knopf;   // Menü „Mitglieder“ (27.11.)
-  $('mitgliederAuf').addEventListener('click', () => fensterOeffnen({ art: 'mitglieder' }));
-  $('zieleAuf').addEventListener('click', () => fensterOeffnen({ art: 'ziele' }));   // Etappenziele (0.1.25)
-  $('kalenderAuf').textContent = TEXTE.kalender.knopf;
-  $('kalenderAuf').addEventListener('click', () => fensterOeffnen({ art: 'kalender', versatz: 0 }));
   $('bekanntheitAuf').addEventListener('click', () => fensterOeffnen({ art: 'bekanntheit' }));
-  // Finanzen in der Seitenleiste → Finanz-Fenster (Maus oder Enter/Leertaste)
-  $('finanzenAuf').addEventListener('click', () => fensterOeffnen({ art: 'finanzen' }));
-  $('finanzenAuf').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fensterOeffnen({ art: 'finanzen' }); } });
   // Kirchenjahr rechts oben (Datum + Rad) anklicken → Fenster „Kirchenjahr“
   $('kirchenjahrAuf').title = TEXTE.hinweisKirchenjahr;
   $('kirchenjahrAuf').addEventListener('click', () => fensterOeffnen({ art: 'kirchenjahr' }));
@@ -64,24 +45,12 @@ export function anzeigenAktualisieren() {
   if (jetzt - letzteZeit < 100) return;   // höchstens 10-mal pro Sekunde
   letzteZeit = jetzt;
   const l = ui.spiel.lage();
-  $('anzHauptamt').textContent = `${l.verfuegbarkeit.hauptamt.frei}/${l.verfuegbarkeit.hauptamt.gesamt}`;
-  $('anzEhrenamt').textContent = `${l.verfuegbarkeit.ehrenamt.frei}/${l.verfuegbarkeit.ehrenamt.gesamt}`;
-  // live: wie viele Ehrenamtliche gerade frei haben (Schichtbetrieb, 27.11.: wie viele gerade daheim sind)
-  $('anzEaFrei').textContent = l.schichtbetrieb ? TEXTE.schichtbetrieb.daheim(l.ehrenamtFrei) : TEXTE.evangelisation.frei(l.ehrenamtFrei);
-  $('dienstplanAuf').hidden = !l.schichtbetrieb;
-  personenListen(l.personen);
-  for (const id of ['kontostand', 'kontoEditor', 'kontoKurz', 'kontoOben']) $(id).textContent = euro(l.konto);
+  ui.letzteLage = l;   // die Fenster „Übersicht“ und „Menschen“ lesen daraus, statt lage() ein zweites Mal zu rechnen
+  for (const id of ['kontoEditor', 'kontoOben']) $(id).textContent = euro(l.konto);
   $('bekanntheit').textContent = Math.round(l.bekanntheit);
   $('zieleAuf').textContent = TEXTE.ziele.knopf(l.ziele.erreicht, l.ziele.gesamt);
   $('heiligkeit').textContent = Math.floor(l.heiligkeit);
   $('heiligkeitWert').title = TEXTE.heiligkeitHinweis(l.heiligkeitProBesucher);   // Regel beim Darüberfahren mit der Maus
-  const lg = l.letzterGottesdienst;
-  $('besucherLetzter').textContent = lg ? lg.besucher : '–';
-  $('besucherKurz').textContent = lg ? lg.besucher : '–';
-  $('besucherHeim').textContent = lg ? lg.heim : '–';
-  $('besucherStamm').textContent = l.bekannteBesucher;
-  $('progEinnahmen').textContent = euro(l.finanzen.einnahmen);
-  $('progAusgaben').textContent = euro(l.finanzen.ausgaben);
   const uhr = `${String(l.stunde).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`;
   $('uhr').textContent = TEXTE.zeitAnzeige(l.datum, TEXTE.tage[l.tag], uhr);
   $('countdown').textContent = TEXTE.countdown(l.tageBisSonntag);
@@ -103,25 +72,9 @@ export function anzeigenAktualisieren() {
   // Jugendpastor ist da (27.11.): nach der Wochenzusammenfassung nach vorn holen (die Zeit steht, bis man „Weiter“ klickt)
   else if (l.jugendpastor && (!ui.fenster || ui.fenster.art !== 'jugendpastor')) ui.fenster = { art: 'jugendpastor' };
   fensterAktualisieren();
-}
-
-// Personenlisten nur neu aufbauen, wenn sich etwas geändert hat (sonst flackert die Maus-Hervorhebung)
-function personenListen(personen) {
-  const schluessel = JSON.stringify(personen);
-  if (schluessel === letzteListe) return;
-  letzteListe = schluessel;
-  for (const art of ['hauptamt', 'ehrenamt']) {
-    const ul = $(LISTE[art]); ul.replaceChildren();
-    const eigene = personen.filter(x => x.art === art);
-    if (!eigene.length) { const li = document.createElement('li'); li.className = 'leer'; li.textContent = LEERTEXT[art]; ul.append(li); }
-    for (const x of eigene) {
-      const li = document.createElement('li'), n = document.createElement('span'), o = document.createElement('small');
-      n.textContent = x.name; li.append(n, o); li.dataset.person = x.id;
-      // Hauptamtliche (27.11.) gehen nicht heim: ohne Einsatz „verfügbar“ statt „unterwegs“
-      o.textContent = x.schichten ? TEXTE.schichtbetrieb.seiteEA(x.einsatz || (x.art === 'hauptamt' ? 'verfügbar' : null), x.daheim, x.schichten.belegt, x.schichten.max, x.schulung) : x.einsatz || 'verfügbar';
-      ul.append(li);
-    }
-  }
+  // Hauptleiste: der Knopf des offenen Bereichs ist gedrückt
+  const offen = ui.fenster ? bereichVon(ui.fenster.art) : null;
+  document.querySelectorAll('[data-bereich]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bereich === offen)));
 }
 
 // Hinweis unten rechts: Das Spiel meldet einen Zustand, hier wird der passende Text gewählt.

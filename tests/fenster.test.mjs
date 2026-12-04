@@ -271,7 +271,7 @@ console.log('fenster: alles ok');
     { art: 'menschen' }, { art: 'menschen', offen: ['besucher', 'passant'] }, { art: 'tor' }, { art: 'evangelisation' }, { art: 'bekanntheit' }, { art: 'bus' },
     { art: 'hilfe' }, ...HILFE_THEMEN.map(t => ({ art: 'hilfe', thema: t })), { art: 'finanzen' }, { art: 'kirchenjahr' }, fest && fest.schluessel && { art: 'fest', schluessel: fest.schluessel },
     { art: 'forschung' }, { art: 'forschung', abbrechenFragen: true }, { art: 'kalender', versatz: 0 }, { art: 'kalender', versatz: -1 }, { art: 'kalender', versatz: 1 },
-    { art: 'wochenbericht', offen: [] }, { art: 'dienstplan' }, { art: 'dienstplan', tab: 'hauptamt' }, { art: 'mitglieder' }, { art: 'ziele' },
+    { art: 'wochenbericht', offen: [] }, { art: 'dienstplan' }, { art: 'dienstplan', tab: 'hauptamt' }, { art: 'mitglieder' }, { art: 'ziele' }, { art: 'mitarbeiter' },
     { art: 'seelsorge', angenommen: false }, { art: 'zeitung' }, { art: 'jugendpastor' },
   ].filter(Boolean);
   // Einheitlicher Rahmen (0.1.37): der Inhalt landet in einem festen Feld, damit wir ihn lesen können
@@ -287,9 +287,24 @@ console.log('fenster: alles ok');
     assert.ok(feld.innerHTML.includes('class="fenster-koerper"'), f.art + ': Inhalt im Rahmen');
     assert.equal((feld.innerHTML.match(/data-zu[ >]/g) || []).length <= 1, true, f.art + ': höchstens ein ✕');
     if (['menschen', 'finanzen', 'ziele', 'hilfe'].includes(f.art)) assert.ok(/fenster-kopf"><h2>[^<]/.test(feld.innerHTML) && /data-zu[ >]/.test(feld.innerHTML), f.art + ': Titel und ✕ in der Kopfzeile');
+    // Reiter (0.1.38): Fenster eines Bereichs mit mehreren Fenstern zeigen alle Reiter, der eigene ist gewählt
+    const { BEREICHE, bereichVon } = await import('../src/oberflaeche/fenster.js');
+    const bereich = bereichVon(f.art), reiter = bereich && BEREICHE[bereich].length > 1 ? BEREICHE[bereich] : [];
+    assert.equal((feld.innerHTML.match(/data-reiter="/g) || []).length, reiter.length, f.art + ': Reiter des Bereichs');
+    if (reiter.length) assert.ok(feld.innerHTML.includes(`data-reiter="${f.art}" aria-selected="true"`) && klassen.has('groesse-gross'), f.art + ': eigener Reiter gewählt, groß');
+    assert.ok(!feld.innerHTML.includes('undefined'), f.art + ': kein fehlender Text');
+    if (f.art === 'mitarbeiter') assert.ok(feld.innerHTML.includes('data-mart="person"'), 'Übersicht: Zeilen öffnen die Karte der Person');
+    if (f.art === 'menschen') assert.ok(feld.innerHTML.includes(TEXTE.besucherLetzter), 'Menschen: Besucherzahlen aus der früheren Seitenleiste');
     if (f.art !== 'wochenbericht') assert.equal(['groesse-klein', 'groesse-mittel', 'groesse-gross'].filter(k => klassen.has(k)).length, 1, f.art + ': genau eine Größe');
   }
   assert.ok(klassen.size >= 0);
   console.error = echt;
   console.log(`fenster: alle ${alle.length} Fenster ohne Fehler`);
+  // Hauptleiste (0.1.38): jede feste Beschriftung in index.html hat einen Text, jeder Bereich-Knopf einen Bereich
+  const fs = await import('node:fs'), html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const [, k] of html.matchAll(/data-text="([^"]+)"/g)) assert.equal(typeof k.split('.').reduce((o, n) => o && o[n], TEXTE), 'string', 'Text fehlt: ' + k);
+  const { BEREICHE: B } = await import('../src/oberflaeche/fenster.js');
+  const knoepfe = [...html.matchAll(/data-bereich="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(knoepfe.sort(), Object.keys(B).sort(), 'jeder Bereich hat genau einen Knopf in der Hauptleiste');
+  for (const alt of ['seitenleiste', 'menschenAuf', 'kalenderAuf', 'mitgliederAuf', 'forschungAuf', 'dienstplanAuf']) assert.ok(!html.includes(alt), 'alter Knopf weg: ' + alt);
 }
