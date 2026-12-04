@@ -49,4 +49,4 @@ Kommt vor dem Ton. Vorbild: Aufbau-/Management-Spiele wie Prison Architect, Two 
 
 ## Etappe E – Abrunden
 - [x] Balancing-Durchlauf über ein ganzes Spieljahr (04.12.: 2 Spieljahre, alle Ziele erreichbar – siehe `claude/vorschlag-wirtschaft.md`)
-- [ ] Ton (Klicks, Glocke) – nur wenn Zeit bleibt
+- [x] Ton (Klicks, Glocke) und Hintergrundmusik (0.1.43, von Lukas freigegeben)

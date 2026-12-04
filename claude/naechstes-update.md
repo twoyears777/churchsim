@@ -4,13 +4,12 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.42 (04.12.2026)
-**Nächste Version:** 0.1.43
+**Live im Spiel:** 0.1.43 (04.12.2026)
+**Nächste Version:** 0.1.44
 
-## Gesammelt für 0.1.43
+## Gesammelt für 0.1.44
 
-- **Ton (Etappe E, Entwurf von Claude – wartet auf Lukas' OK zur Hörprobe):** Klick bei Knöpfen, Fenster auf/zu, Bauen, Abriss, „geht nicht“, Benachrichtigungen je Art (Neuigkeit, Achtung, Geld, Etappenziel), Kirchenglocke mit drei Schlägen bei Beginn von Gottesdienst, Lobpreis- und Jugendgottesdienst. Lautstärke-Regler im Hauptmenü wirkt jetzt. Ohne Tondateien, alles in `src/oberflaeche/ton.js`.
-- **Hintergrundmusik (Wunsch von Lukas, 04.12.):** 8 Lieder aus dem Drive-Ordner „musik“ laufen unsichtbar in zufälliger Reihenfolge (kein Spieler, keine Titelanzeige). Hauptmenü → Einstellungen: drei Regler Gesamt, Musik, Effekte (alter Lautstärke-Wert wird zu „Gesamt“). Von Claude festgelegt: Standard Gesamt 80 %, Musik 60 %, Effekte 80 %, 3 s Pause zwischen Liedern, Credits-Zeile „Musik – andriig (Pixabay)“.
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -33,6 +32,10 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.43 (04.12.2026)
+- **Ton (Etappe E, Entwurf von Claude; von Lukas freigegeben):** Klick bei Knöpfen, Fenster auf/zu, Bauen, Abriss, „geht nicht“, Benachrichtigungen je Art (Neuigkeit, Achtung, Geld, Etappenziel), Kirchenglocke mit drei Schlägen bei Beginn von Gottesdienst, Lobpreis- und Jugendgottesdienst. Lautstärke-Regler im Hauptmenü wirkt jetzt. Ohne Tondateien, alles in `src/oberflaeche/ton.js`.
+- **Hintergrundmusik (Wunsch von Lukas, 04.12.):** 8 Lieder aus dem Drive-Ordner „musik“ laufen unsichtbar in zufälliger Reihenfolge (kein Spieler, keine Titelanzeige). Hauptmenü → Einstellungen: drei Regler Gesamt, Musik, Effekte (alter Lautstärke-Wert wird zu „Gesamt“). Von Claude festgelegt: Standard Gesamt 80 %, Musik 60 %, Effekte 80 %, 3 s Pause zwischen Liedern, Credits-Zeile „Musik – andriig (Pixabay)“.
 
 ### 0.1.42 (04.12.2026)
 - **HUD-Schritt 5: richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“; Anordnung, Texte und Einstellungen Entwurf von Claude – Lukas: „ok“ nach den Fotos):** Holz und Messing (Lukas, 25.11.) bleiben. Menü links mit Untertitel, dahinter die eigene Gemeinde mit langsamer Kamerafahrt, die Leisten sind ausgeblendet; unten rechts Studio und Version. Knöpfe: Weiterspielen (mit Platz, Woche, Datum, Konto, Menschen), Neues Spiel, Spielstände, Einstellungen, Credits, Spiel beenden (nur wo möglich, wie bisher). **Drei Speicherplätze** (`src/oberflaeche/speicher.js`: Platz 1 = bisheriger Name `churchsim-editor`, also alte Spielstände automatisch dort; Platz 2/3 `churchsim-editor-platz2/3`; zuletzt gespielter Platz `churchsim-platz`): „Spielstände“ lädt einen Platz, „Neues Spiel“ fragt nach dem Platz (belegt → Rückfrage; ohne jeden Spielstand geht es sofort los). Kurzinfo über die neue Abfrage `spielstandInfo(text)` in `spiel.js`; Wechsel über `ui.spielWechseln` in `start.js`. **Einstellungen** (`src/oberflaeche/einstellungen.js`, im Browser unter `churchsim-einstellungen`): Vollbild, Lautstärke (gemerkt, wirkt mit dem Ton), „Nach dem Laden pausieren“, Sprache (vorerst nur Deutsch). **Credits** (`TEXTE.hauptmenue.creditsListe`). Escape führt von Unterseiten zurück. Test `tests/hauptmenue.test.mjs`; Foto-Werkzeug `--menue`. **Von Claude festgelegt:** Untertitel, Credits-Texte, Auswahl der Einstellungen, Kamerafahrt, Anordnung.

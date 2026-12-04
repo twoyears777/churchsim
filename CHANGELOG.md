@@ -3,6 +3,14 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.43
+
+**Ton und Musik**
+- Hintergrundmusik: ruhige Lieder laufen im Hintergrund, in zufälliger Reihenfolge
+- Geräusche: Klick bei Knöpfen, Fenster auf und zu, Bauen, Abriss, „geht nicht“, eigene Klänge für Neuigkeiten, Achtung, Spenden und Etappenziele
+- Die Kirchenglocke läutet dreimal, wenn ein Gottesdienst, Lobpreis- oder Jugendgottesdienst beginnt
+- Einstellungen: drei Regler für Gesamt, Musik und Effekte
+
 ## 0.1.42
 
 **Hauptmenü**
