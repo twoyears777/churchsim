@@ -3,6 +3,12 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.34
+
+**Ziele**
+- Neue Etappe 5 „Gemeinde fertig“: große Anschaffungen, alle Raumarten, 250 Menschen, 60 Mitglieder, 20 Dauerspender
+- Abschluss-Ziel: Sind alle Ziele erreicht, ist deine Gemeinde fertig aufgebaut – das Spiel geht danach weiter
+
 ## 0.1.33
 
 **Einstieg**

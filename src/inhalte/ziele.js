@@ -28,7 +28,17 @@ export const ZIELE = [
   { etappe: 4, id: 'mitglieder50', mass: 'mitglieder', ab: 50 },
   { etappe: 4, id: 'bekanntheit100', mass: 'bekanntheit', ab: 100 },
   { etappe: 4, id: 'raeume7', mass: 'raumtypen', ab: 7 },
-  { etappe: 4, id: 'forschung6', mass: 'forschungen', ab: 6 }
+  { etappe: 4, id: 'forschung6', mass: 'forschungen', ab: 6 },
+
+  // Etappe 5 (0.1.34, Abschluss-Ziel „Gemeinde fertig“): ENTWURF von Claude. Sind alle Ziele erreicht, gilt die Gemeinde als fertig aufgebaut –
+  // das Spiel läuft danach einfach weiter.
+  { etappe: 5, id: 'anschaffungen4', mass: 'anschaffungen', ab: 4 },
+  { etappe: 5, id: 'raeume8', mass: 'raumtypen', ab: 8 },
+  { etappe: 5, id: 'menschen250', mass: 'menschen', ab: 250 },
+  { etappe: 5, id: 'mitglieder60', mass: 'mitglieder', ab: 60 },
+  { etappe: 5, id: 'dauerspender20', mass: 'dauerspender', ab: 20 }
 ];
+// Maß „anschaffungen“: wie viele dieser großen Anschaffungen (0.1.32) mindestens einmal gebaut sind
+export const GROSSE_ANSCHAFFUNGEN = ['orgel', 'taufbecken', 'buehnenlicht', 'brunnen'];
 // Wie oft geprüft wird, ob ein Ziel erreicht ist (Spielminuten)
 export const ZIELE_PRUEFEN = 60;

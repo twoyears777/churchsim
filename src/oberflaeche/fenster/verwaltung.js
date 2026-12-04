@@ -72,7 +72,7 @@ export function zieleFenster() {
     : `<span class="ziel-stand"><span class="balken mini"><span style="width:${Math.round(100 * x.stand / x.ab)}%"></span></span><b>${T.stand(x.stand, x.ab)}</b></span>`}</li>`;
   const etappe = e => `<h3 class="${z.aktuell !== null && e.nr > z.aktuell ? 'ziel-spaeter' : ''}">${T.etappe(e.nr, esc(T.etappen[e.nr] || ''))}${e.fertig ? ' ✓' : ''}</h3>
     <ul class="protokoll ziele${z.aktuell !== null && e.nr > z.aktuell ? ' ziel-spaeter' : ''}">${e.ziele.map(zeile).join('')}</ul>`;
-  return `<h2>${T.titel}</h2><p class="unter staerker">${T.knopf(z.erreicht, z.gesamt)}</p><p class="unter">${z.aktuell === null ? T.alleErreicht : T.info}</p>${z.etappen.map(etappe).join('')}`;
+  return `<h2>${T.titel}</h2><p class="unter staerker">${T.knopf(z.erreicht, z.gesamt)}</p><p class="unter">${z.aktuell === null ? (z.abschluss !== null ? T.abschluss(Math.max(1, Math.ceil(z.abschluss / 10080))) : T.alleErreicht) : T.info}</p>${z.etappen.map(etappe).join('')}`;
 }
 
 // Hilfe: Themenliste → ein Thema (Texte aus inhalte/hilfe.js). Solange sie offen ist, steht die Zeit (start.js).

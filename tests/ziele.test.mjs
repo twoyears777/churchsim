@@ -1,7 +1,8 @@
 // Prüft die Etappenziele (0.1.25): Maße, Abhaken, Einblendung, alte Spielstände, Abfrage.
 // Starten mit: node tests/ziele.test.mjs
 import assert from 'node:assert';
-import { ZIELE, ZIELE_PRUEFEN } from '../src/inhalte/ziele.js';
+import { ZIELE, ZIELE_PRUEFEN, GROSSE_ANSCHAFFUNGEN } from '../src/inhalte/ziele.js';
+import { MOEBEL } from '../src/inhalte/moebel.js';
 import { FORSCHUNGEN } from '../src/inhalte/forschung.js';
 import { RAUMTYPEN } from '../src/inhalte/raumtypen.js';
 import { TEXTE } from '../src/inhalte/texte.js';
@@ -84,5 +85,25 @@ import { zieleAnlegen, zielStaende, zieleSchritt, zielMeldung, zieleInfo } from 
   const t = spielStarten(JSON.stringify({ version: SPEICHER_VERSION, zustand: stand.zustand }), () => 0.5);
   assert.equal(t.lage().ziele.erreicht, 1);
   assert.ok(t.zieleInfo().etappen[0].ziele.find(x => x.id === 'ehrenamt3').erreicht);
+}
+// Etappe 5 / Abschluss-Ziel (0.1.34): Maß „anschaffungen“ zählt jede große Anschaffung einmal; sind alle Ziele erreicht,
+// wird einmalig der Abschluss gemerkt (mit Einblendung „alleZiele“), alte Spielstände still
+{
+  for (const id of GROSSE_ANSCHAFFUNGEN) assert.ok(MOEBEL.some(m => m.id === id), 'große Anschaffung gibt es: ' + id);
+  assert.equal(typeof TEXTE.meldung.alleZiele(), 'string');
+  const z = neuesSpiel(() => 0.5), raeume = raeumeAuswerten(z);
+  z.moebel.push({ art: 'orgel', x: 1, y: 1 }, { art: 'orgel', x: 5, y: 1 }, { art: 'brunnen', x: 9, y: 1 });
+  assert.equal(zielStaende(z, raeume).anschaffungen, 2, 'zwei verschiedene Anschaffungen');
+  zieleSchritt(z).tun(z, raeume);   // erster Schritt: still
+  for (const ziel of ZIELE.slice(0, -1)) z.ziele.erreicht[ziel.id] = 0;
+  z.minuten += ZIELE_PRUEFEN; zieleSchritt(z).tun(z, raeume);
+  assert.equal(zieleInfo(z, raeume).abschluss, null, 'noch ein Ziel offen');
+  z.ziele.erreicht[ZIELE[ZIELE.length - 1].id] = z.minuten;
+  z.minuten += ZIELE_PRUEFEN; zieleSchritt(z).tun(z, raeume);
+  const info = zieleInfo(z, raeume);
+  assert.equal(info.abschluss, z.minuten, 'Abschluss gemerkt'); assert.equal(info.aktuell, null);
+  assert.equal(zielMeldung(z).code, 'alleZiele');
+  const t = z.ziele.abschluss; z.minuten += ZIELE_PRUEFEN; zieleSchritt(z).tun(z, raeume);
+  assert.equal(z.ziele.abschluss, t, 'Abschluss nur einmal');
 }
 console.log('ziele.test.mjs: alles in Ordnung');

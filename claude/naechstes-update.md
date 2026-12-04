@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.33 (04.12.2026)
-**Nächste Version:** 0.1.34
+**Live im Spiel:** 0.1.34 (04.12.2026)
+**Nächste Version:** 0.1.35
 
-## Gesammelt für 0.1.34
+## Gesammelt für 0.1.35
 
 (noch nichts)
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.34 (04.12.2026)
+- **Etappe 5 „Gemeinde fertig“ und Abschluss-Ziel (Von Claude festgelegt, Entwurf):** 5 neue Ziele (4 große Anschaffungen, alle 8 Raumarten, 250 Menschen, 60 Mitglieder, 20 Dauerspender); sind alle Ziele erreicht, wird einmalig „Gemeinde fertig“ gemerkt und eingeblendet, im Ziele-Fenster steht nach wie vielen Wochen; das Spiel läuft weiter. Zahlen geschätzt nach den Messläufen (2 Jahre: 24–37 Mitglieder, 23 Spender) – ob 60 Mitglieder gut erreichbar sind, prüft der Balancing-Durchlauf (Etappe E).
 
 ### 0.1.33 (04.12.2026)
 - **Einführung „Erste Schritte“ (Von Claude festgelegt, Entwurf):** Liste oben links mit 8 Schritten (Gottesdienstraum bauen, fertigstellen, 5 Stühle, Gottesdienst einstellen, Pastor einteilen, ersten Gottesdienst feiern, Kirchkaffee, Ehrenamtliche einteilen), hakt sich am Spielstand ab, ausblendbar, über die Hilfe wieder einblendbar; alte Spielstände mit Gottesdienst starten ohne Liste. Schritte, Texte und Aussehen sind Entwürfe für Lukas. Test: `node tests/einfuehrung.test.mjs`.

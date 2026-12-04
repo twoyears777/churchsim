@@ -3,7 +3,7 @@
 // Geprüft wird alle ZIELE_PRUEFEN Spielminuten. Einmal erreicht bleibt erreicht (auch wenn der Wert später wieder sinkt).
 // Gespeichert in z.ziele: erreicht (Ziel → Spielminute), rekord (meiste Besucher einer Veranstaltung), gottesdienste (hat schon einer stattgefunden?).
 // Alte Spielstände: Was beim ersten Prüfen schon erreicht ist, wird still abgehakt (ohne Einblendung).
-import { ZIELE, ZIELE_PRUEFEN } from '../inhalte/ziele.js';
+import { ZIELE, ZIELE_PRUEFEN, GROSSE_ANSCHAFFUNGEN } from '../inhalte/ziele.js';
 import { HEILIGKEIT } from '../inhalte/forschung.js';
 import { MELDUNG_DAUER } from '../inhalte/zeit.js';
 import { daten } from './personen.js';
@@ -39,7 +39,8 @@ export function zielStaende(z, raeume) {
     dauerspender: Object.keys((z.dauerspende && z.dauerspende.spender) || {}).length,
     bekanntheit: z.bekanntheit || 0,
     raumtypen: new Set(fertigeRaeume.map(r => r.typ.id)).size,
-    forschungen: ((z.forschung && z.forschung.fertig) || []).length
+    forschungen: ((z.forschung && z.forschung.fertig) || []).length,
+    anschaffungen: GROSSE_ANSCHAFFUNGEN.filter(id => (z.moebel || []).some(m => m.art === id)).length
   };
 }
 
@@ -49,6 +50,11 @@ function pruefen(z, raeume) {
     if (ziel.id in z.ziele.erreicht || !((s[ziel.mass] || 0) >= ziel.ab)) continue;
     z.ziele.erreicht[ziel.id] = z.minuten;
     if (!still) z.ziele.meldung = { code: 'zielErreicht', name: ziel.id, zeit: z.minuten };
+  }
+  // Abschluss-Ziel (0.1.34): alle Ziele erreicht → die Gemeinde ist fertig aufgebaut (einmalig, mit Einblendung)
+  if (!z.ziele.abschluss && ZIELE.every(x => x.id in z.ziele.erreicht)) {
+    z.ziele.abschluss = z.minuten;
+    if (!still) z.ziele.meldung = { code: 'alleZiele', zeit: z.minuten };
   }
   delete z.ziele.still;
   z.ziele.naechste = z.minuten + ZIELE_PRUEFEN;
@@ -78,5 +84,5 @@ export function zieleInfo(z, raeume) {
   etappen.sort((a, b) => a.nr - b.nr);
   for (const e of etappen) e.fertig = e.ziele.every(x => x.erreicht);
   const offen = etappen.find(e => !e.fertig);
-  return { etappen, aktuell: offen ? offen.nr : null, erreicht: Object.keys(z.ziele.erreicht).filter(id => ZIELE.some(x => x.id === id)).length, gesamt: ZIELE.length };
+  return { etappen, aktuell: offen ? offen.nr : null, abschluss: typeof z.ziele.abschluss === 'number' ? z.ziele.abschluss : null, erreicht: Object.keys(z.ziele.erreicht).filter(id => ZIELE.some(x => x.id === id)).length, gesamt: ZIELE.length };
 }

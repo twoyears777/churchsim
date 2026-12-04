@@ -542,6 +542,7 @@ export const TEXTE = {
   },
   // Meldung unten rechts
   meldung: {
+    alleZiele: () => 'Alle Ziele erreicht – deine Gemeinde ist fertig aufgebaut!',   // ENTWURF von Claude (0.1.34)
     zielErreicht: id => { const ziel = ZIELE.find(x => x.id === id); return ziel ? `Ziel erreicht: ${TEXTE.ziele.ziel[ziel.mass](ziel.ab)}` : ''; },   // ENTWURF von Claude (0.1.25)
     neugierig: name => `${name} ist am Tor stehen geblieben und schaut neugierig herein.`,
     keinGeldKaffee: name => `Nicht genug Geld – ${name} konnte keinen Kaffee einkaufen.`,   // Lukas, 25.11.
@@ -1231,10 +1232,11 @@ export const TEXTE = {
     titel: 'Ziele',
     info: 'Ziele zeigen dir, wohin die Reise gehen kann. Sie bringen kein Geld und keine Boni – sie werden einfach abgehakt.',
     etappe: (nr, name) => `Etappe ${nr}: ${name}`,
-    etappen: { 1: 'Aufbruch', 2: 'Fuß fassen', 3: 'Die Gemeinde wächst', 4: 'Feste Größe im Ort' },
+    etappen: { 1: 'Aufbruch', 2: 'Fuß fassen', 3: 'Die Gemeinde wächst', 4: 'Feste Größe im Ort', 5: 'Gemeinde fertig' },   // 5: ENTWURF von Claude (0.1.34)
     stand: (stand, ab) => `${stand}/${ab}`,
     erreicht: 'erreicht',
     alleErreicht: 'Alle Ziele erreicht – herzlichen Glückwunsch!',
+    abschluss: wochen => `Deine Gemeinde ist fertig aufgebaut – nach ${wochen} ${wochen === 1 ? 'Woche' : 'Wochen'}. Das Spiel geht weiter, so lange du magst.`,   // ENTWURF von Claude (0.1.34)
     ziel: {
       gottesdienste: () => 'Den ersten Gottesdienst feiern',
       besucherRekord: n => `${n} Besucher in einer Veranstaltung`,
@@ -1244,7 +1246,8 @@ export const TEXTE = {
       dauerspender: n => `${n} Dauerspender`,
       bekanntheit: n => `Bekanntheit ${n}`,
       raumtypen: n => `${n} verschiedene fertige Räume`,
-      forschungen: n => n === 1 ? 'Die erste Forschung abschließen' : `${n} Forschungen abschließen`
+      forschungen: n => n === 1 ? 'Die erste Forschung abschließen' : `${n} Forschungen abschließen`,
+      anschaffungen: n => `${n} große Anschaffungen (Orgel, Taufbecken, Scheinwerfer, Brunnen)`   // ENTWURF von Claude (0.1.34)
     }
   },
   schichtbetrieb: {

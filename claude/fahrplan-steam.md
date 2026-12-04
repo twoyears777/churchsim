@@ -33,7 +33,7 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 
 ## Etappe D – Inhalt: Einstieg und Ziele
 - [x] Einführung für die erste Spielstunde (Schritt für Schritt) – 0.1.33: Liste „Erste Schritte“ (Entwurf)
-- [ ] Etappenziele ausbauen, Abschluss-Ziel („Gemeinde fertig“)
+- [x] Etappenziele ausbauen, Abschluss-Ziel („Gemeinde fertig“) – 0.1.34: Etappe 5 mit 5 Zielen, Abschluss mit Einblendung (Entwurf)
 
 ## Etappe E – Abrunden
 - [ ] Balancing-Durchlauf über ein ganzes Spieljahr
