@@ -4,12 +4,12 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.31 (04.12.2026)
-**Nächste Version:** 0.1.32
+**Live im Spiel:** 0.1.32 (04.12.2026)
+**Nächste Version:** 0.1.33
 
-## Gesammelt für 0.1.32
+## Gesammelt für 0.1.33
 
-- **Große Anschaffungen (Von Claude festgelegt, Entwurf):** teure späte Ziele für das Geld (Vorschlag A aus `vorschlag-wirtschaft.md`). Im Gottesdienstraum: Taufbecken 400 € (ab Bekanntheit 30, 1 pro Raum, +2 Haltung), Scheinwerfer 300 € (ab 40, höchstens 2, Kollekte ×1,05 je Stück), Orgel 2.500 € (ab 60, 3 × 1 Kästchen, 1 pro Raum, +4 Haltung). Draußen: Brunnen 1.000 € (ab 50, 2 × 2, Wert „Gelände“ +12). Alle in der Bausteintabelle; Grafiken aus dem Katalog. Preise, Wirkung und Namen sind Entwürfe für Lukas. Test: `node tests/anschaffungen.test.mjs`.
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.32 (04.12.2026)
+- **Große Anschaffungen (Von Claude festgelegt, Entwurf):** teure späte Ziele für das Geld (Vorschlag A aus `vorschlag-wirtschaft.md`). Im Gottesdienstraum: Taufbecken 400 € (ab Bekanntheit 30, 1 pro Raum, +2 Haltung), Scheinwerfer 300 € (ab 40, höchstens 2, Kollekte ×1,05 je Stück), Orgel 2.500 € (ab 60, 3 × 1 Kästchen, 1 pro Raum, +4 Haltung). Draußen: Brunnen 1.000 € (ab 50, 2 × 2, Wert „Gelände“ +12). Alle in der Bausteintabelle; Grafiken aus dem Katalog. Preise, Wirkung und Namen sind Entwürfe für Lukas. Test: `node tests/anschaffungen.test.mjs`.
 
 ### 0.1.31 (04.12.2026)
 - **Sicherheit:** Kästchen-Angaben an der Schalterwand werden geprüft – unsinnige Werte (keine Zahl, unendlich, riesig) ließen das Spiel vorher endlos rechnen bzw. kaputte Zahlen speichern (`KAESTCHEN` in `spiel.js`). Mitgliedsbeitrag lehnt „keine Zahl“ ab (vorher wurden Beitrag und Haltung zu NaN). Gefunden vom erweiterten Zufallsbedienung-Test.

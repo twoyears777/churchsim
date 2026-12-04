@@ -3,6 +3,14 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.32
+
+**Inhalt**
+- Große Anschaffungen für volle Kassen: Orgel, Taufbecken und Scheinwerfer für den Gottesdienstraum, ein Brunnen fürs Gelände – freigeschaltet mit steigender Bekanntheit
+
+**Technik**
+- Lange Messläufe über zwei Spieljahre prüfen die Wirtschaft
+
 ## 0.1.31
 
 **Sicherheit**
