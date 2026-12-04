@@ -3,6 +3,14 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.35
+
+**Leistung**
+- Große Gemeinden laufen flüssiger: der Dienstplan wird pro Spielschritt nur noch einmal durchgegangen (ca. ein Drittel weniger Rechenzeit bei über 250 Menschen)
+
+**Balancing**
+- Alle Etappenziele über zwei Spieljahre mit dem Test-Spieler geprüft – alle sind erreichbar
+
 ## 0.1.34
 
 **Ziele**

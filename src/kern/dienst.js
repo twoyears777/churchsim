@@ -233,15 +233,24 @@ function personAuf(z, termin, stelleId) {
   return s && darf(s, p) && !p.schulung ? p : null;   // Prüfung 01.12.: wer auf Schulung ist, arbeitet nicht (auch nicht über alte Einträge)
 }
 // Termine einer Person (mit ihrer Stelle)
-// Leistung (27.11.): im Durchgang je Person nur einmal ausgerechnet (der Plan ändert sich nur über stelleSetzen, nie während die Zeit läuft)
+// Leistung (27.11.): im Durchgang nur einmal ausgerechnet (der Plan ändert sich nur über stelleSetzen, nie während die Zeit läuft)
+// Leistung (04.12.): beim ersten Aufruf im Durchgang wird der ganze Dienstplan einmal durchgegangen und für alle Personen
+// zugleich einsortiert – vorher wurde für jede Person der ganze Plan durchsucht (bei vielen Menschen spürbar).
 function termineVon(z, raeume, p) {
   const m = merker && merker.z === z && merker.raeume === raeume ? merker : null;
-  if (m && m.anzahl !== z.personen.length) { m.vonPerson = new Map(); m.anzahl = z.personen.length; }
-  if (m && m.vonPerson.has(p)) return m.vonPerson.get(p);
-  const liste = dienstTermine(z, raeume).flatMap(t => t.stellen.filter(s => personAuf(z, t, s.id) === p).map(s => ({ t, s })));
-  if (m) m.vonPerson.set(p, liste);
-  return liste;
+  if (!m) return dienstTermine(z, raeume).flatMap(t => t.stellen.filter(s => personAuf(z, t, s.id) === p).map(s => ({ t, s })));
+  if (!m.vonPerson || m.anzahl !== z.personen.length) {
+    m.vonPerson = new Map(); m.anzahl = z.personen.length;
+    for (const t of dienstTermine(z, raeume)) for (const s of t.stellen) {
+      const wer = personAuf(z, t, s.id);
+      if (!wer) continue;
+      if (!m.vonPerson.has(wer)) m.vonPerson.set(wer, []);
+      m.vonPerson.get(wer).push({ t, s });
+    }
+  }
+  return m.vonPerson.get(p) || KEINE;
 }
+const KEINE = Object.freeze([]);
 export function schichtenBelegt(z, raeume, p) { return new Set(termineVon(z, raeume, p).map(x => x.t.key)).size; }
 const ueberschneiden = (a, b) => a.von < b.bis - EPS && b.von < a.bis - EPS;
 

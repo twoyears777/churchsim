@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.34 (04.12.2026)
-**Nächste Version:** 0.1.35
+**Live im Spiel:** 0.1.35 (04.12.2026)
+**Nächste Version:** 0.1.36
 
-## Gesammelt für 0.1.35
+## Gesammelt für 0.1.36
 
 (noch nichts)
 
@@ -32,6 +32,10 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.35 (04.12.2026)
+- **Leistung bei großen Gemeinden (Von Claude festgelegt):** `termineVon` in `src/kern/dienst.js` sortiert den Dienstplan beim ersten Aufruf im Durchgang einmal für alle Personen ein, statt ihn für jede Person neu zu durchsuchen. Spielstand mit 268 Menschen: 3,2 s → 2,2 s Rechenzeit je Spielwoche.
+- **Balancing-Durchlauf (Etappe E):** 2 Spieljahre mit dem Test-Spieler, alle Etappenziele erreichbar (Besucher 100 braucht einen Gottesdienstraum mit über 100 Plätzen). Ergebnisse in `claude/vorschlag-wirtschaft.md`. Keine Zahlen geändert.
 
 ### 0.1.34 (04.12.2026)
 - **Etappe 5 „Gemeinde fertig“ und Abschluss-Ziel (Von Claude festgelegt, Entwurf):** 5 neue Ziele (4 große Anschaffungen, alle 8 Raumarten, 250 Menschen, 60 Mitglieder, 20 Dauerspender); sind alle Ziele erreicht, wird einmalig „Gemeinde fertig“ gemerkt und eingeblendet, im Ziele-Fenster steht nach wie vielen Wochen; das Spiel läuft weiter. Zahlen geschätzt nach den Messläufen (2 Jahre: 24–37 Mitglieder, 23 Spender) – ob 60 Mitglieder gut erreichbar sind, prüft der Balancing-Durchlauf (Etappe E).
