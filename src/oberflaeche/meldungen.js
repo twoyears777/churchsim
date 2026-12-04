@@ -4,6 +4,7 @@
 // ältere rutschen nach oben. Jedes Kärtchen bleibt ANZEIGE_MS echte Sekunden stehen (Maus darauf hält es fest),
 // dann gleitet es weg. Klick auf das Kärtchen öffnet das passende Fenster, ✕ schließt es.
 // Die Zeit ist echte Zeit, nicht Spielzeit – so verschwinden Meldungen auch bei Tempo x50 nicht sofort.
+import { tonSpielen } from './ton.js';
 import { TEXTE } from '../inhalte/texte.js';
 import { $ } from './ui.js';
 import { svgSymbol } from './symbole.js';
@@ -64,6 +65,7 @@ function kaertchen(m) {
   el.querySelector('small').textContent = T.titel[art];
   el.querySelector('.meldung-text > span').textContent = text;
   if (oeffne) el.title = T.oeffnen;
+  tonSpielen(art === 'ziel' ? 'ziel' : art === 'warnung' ? 'warnung' : m.code === 'neuerDauerspender' ? 'geld' : 'meldung');   // Ton (0.1.43)
   const stapel = $('meldungen');
   stapel.appendChild(el);
   while (stapel.children.length > HOECHSTENS) stapel.firstElementChild.remove();

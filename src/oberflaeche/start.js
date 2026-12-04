@@ -10,6 +10,7 @@ import { fensterEinrichten } from './fenster.js';
 import { eingabenEinrichten, figurenMerken } from './eingaben.js';
 import { aktualisierungStarten } from './aktualisieren.js';
 import { zeichne } from '../ansicht/zeichnen.js';
+import { tonEinrichten, glockePruefen } from './ton.js';
 import { bauleisteAktualisieren, spickerMarkieren } from './bauleiste.js';
 // Grafik-Engine (02.12.): eigenes Projekt „twoyears-grafik“, hier als Kopie im Ordner grafik/. Sie malt die Welt
 // (Boden, Wände, Möbel, Menschen, Licht); die bisherige Zeichnung legt nur noch Bau-Hilfen und Beschriftungen darüber.
@@ -85,6 +86,7 @@ function zahlenAnzeigen(liste) {
 function malen() {
   const spiel = ui.spiel, karte = spiel.karte();
   figurenMerken(karte);   // wer läuft gerade? (Klickfläche, 27.11.)
+  glockePruefen(karte.laeufe);   // Ton (0.1.43): Glocke, wenn ein Gottesdienst beginnt
   ctx.clearRect(0, 0, leinwand.width, leinwand.height);
   const z = ui.ziehen;
   const vorschau = z && z.art === 'wand' ? { art: 'wand', ...spiel.wandVorschau(z.x0, z.y0, z.x1, z.y1) } : z;
@@ -166,6 +168,7 @@ anzeigenEinrichten();
 einfuehrungEinrichten();
 fensterEinrichten();
 eingabenEinrichten();
+tonEinrichten();   // Klick-Geräusch für alle Knöpfe (0.1.43)
 new ResizeObserver(groesseAnpassen).observe(flaeche);
 aktualisierungStarten(() => ui.spiel.lage().beschaeftigt || !!ui.ziehen || !!ui.tragen);
 requestAnimationFrame(schleife);

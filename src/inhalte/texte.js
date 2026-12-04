@@ -72,7 +72,7 @@ export const TEXTE = {
     vollbild: 'Vollbild',
     an: 'An', aus: 'Aus',
     lautstaerke: 'Lautstärke',
-    lautstaerkeHinweis: 'Wirkt, sobald es Töne gibt.',
+    lautstaerkeHinweis: 'Klicks, Meldungen und Kirchenglocke. 0 % = stumm.',
     startPause: 'Nach dem Laden pausieren',
     sprache: 'Sprache',
     sprachen: { de: 'Deutsch' },

@@ -1,4 +1,5 @@
 // Eingaben: Maus, Finger und Tastatur → Befehle ans Spiel. Rechnet nur aus, welches Kästchen gemeint ist.
+import { tonSpielen } from './ton.js';
 import { TEXTE } from '../inhalte/texte.js';
 import { ui, $, euro } from './ui.js';
 import { evangelisationsStandTrifft } from '../ansicht/zeichnen.js';
@@ -73,12 +74,20 @@ const stuhlBei = f => { const m = ui.spiel.moebelBei(f.x, f.y); return m && m.ar
 const schaukastenBei = f => { const m = ui.spiel.moebelBei(f.x, f.y); return m && m.art === 'schaukasten' ? m : null; };
 
 // Nach jedem Befehl: speichern, Anzeigen auffrischen, neu zeichnen
-function fertig() { ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); }
+function fertig() { bauTon(); ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); }
+// Ton (0.1.43): Hat der letzte Befehl wirklich etwas gebaut oder abgerissen? Das sagt der Zähler der Schalterwand.
+let bauStand = null;
+function bauTon() {
+  const b = ui.spiel.bauSchritte();
+  if (bauStand !== null && b.anzahl > bauStand) tonSpielen(b.geld > 0 || ui.werkzeug === 'abriss' ? 'abriss' : 'bauen');
+  bauStand = b.anzahl;
+}
 
 // Kurzer Hinweis in der Editor-Zeile, danach wieder der normale Werkzeug-Hinweis
 let hinweisTimer = null;
 function kurzerHinweis(text) {
   const h = $('hinweis'); h.textContent = text; h.classList.add('warnung');
+  tonSpielen('fehler');   // Ton (0.1.43)
   clearTimeout(hinweisTimer);
   hinweisTimer = setTimeout(() => { h.textContent = hinweisFuer(ui.werkzeug); h.classList.remove('warnung'); }, 3000);
 }
@@ -150,6 +159,7 @@ function bewegen(e) {
   if (f.x !== ui.ziehen.x1 || f.y !== ui.ziehen.y1) { ui.ziehen.x1 = f.x; ui.ziehen.y1 = f.y; ui.malen(); }
 }
 function loslassen(e) {
+  bauStand = ui.spiel.bauSchritte().anzahl;   // Ton (0.1.43): Stand vor dem Befehl merken
   const spiel = ui.spiel;
   const sz = ui.verschieben; ui.verschieben = null;
   if (sz && sz.aktiv) { ui.klickStart = null; ui.moebelStart = null; mauszeiger(e); return; }   // Karte wurde verschoben: kein Klick

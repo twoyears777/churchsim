@@ -1,6 +1,7 @@
 // Fenster: Raumfunktion (Editor), Raum-Fenster (Gottesdienstraum), Kaffeemaschine, Besucher-Kärtchen, Mitarbeiter-Karte,
 // Menschen im Ort (Liste) und Seelsorge (Dialog, solange er offen ist, steht die Zeit).
 // Inhalte kommen als Zahlen und Zustände vom Spiel; hier wird nur HTML daraus. Knöpfe schicken Befehle ans Spiel.
+import { tonSpielen } from './ton.js';
 import { TEXTE } from '../inhalte/texte.js';
 import { ui, $, esc } from './ui.js';
 import { changelogHolen } from './changelog.js';
@@ -54,7 +55,7 @@ function rahmen(inhalt, zu, art) {
   return `${kopf}${reiter}<div class="fenster-koerper">${rest}</div>`;
 }
 
-export function fensterOeffnen(f) { ui.fenster = f; letzterInhalt = ''; letzteArt = null; ui.anzeigeErzwingen(); ui.malen(); }
+export function fensterOeffnen(f) { if (!ui.fenster) tonSpielen('auf'); ui.fenster = f; letzterInhalt = ''; letzteArt = null; ui.anzeigeErzwingen(); ui.malen(); }
 // Manche Fenster müssen erst beantwortet werden, bevor man sie schließen darf
 function schliessbar(f) {
   if (f.art === 'seelsorge' && ui.spiel.seelsorgeOffen()) return false;   // Seelsorge erst beantworten
@@ -66,6 +67,7 @@ function schliessbar(f) {
 }
 export function fensterSchliessen() {
   if (ui.fenster && !schliessbar(ui.fenster)) return;
+  if (ui.fenster) tonSpielen('zu');
   ui.fenster = null; maske().hidden = true; letzterInhalt = ''; ui.malen();
 }
 export function fensterOffen() { return !maske().hidden; }

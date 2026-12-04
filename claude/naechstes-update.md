@@ -9,7 +9,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.43
 
-(noch nichts)
+- **Ton (Etappe E, Entwurf von Claude – wartet auf Lukas' OK zur Hörprobe):** Klick bei Knöpfen, Fenster auf/zu, Bauen, Abriss, „geht nicht“, Benachrichtigungen je Art (Neuigkeit, Achtung, Geld, Etappenziel), Kirchenglocke mit drei Schlägen bei Beginn von Gottesdienst, Lobpreis- und Jugendgottesdienst. Lautstärke-Regler im Hauptmenü wirkt jetzt. Ohne Tondateien, alles in `src/oberflaeche/ton.js`.
 
 ## Offene Entscheidungen für Lukas
 
@@ -19,7 +19,7 @@ Aus der Bestandsaufnahme vom 01.12.2026 (0.1.25):
 - **Etappenziele:** Ziele, Zahlen, Namen und Texte sind Entwürfe (`claude/spielprinzip-etappenziele.md`, `src/inhalte/ziele.js`, `TEXTE.ziele`).
 - **Neue Entwurfs-Texte:** Liste „Erste Schritte“ (`TEXTE.einfuehrung`, 0.1.33), Hinweise zum Dienstplan (`fehltLeitung`, `fehltSaal`, Kacheln), Hilfe „Erste Schritte“, „Mitarbeiter“, „Kirchkaffee“, Zeile „Tasten“.
 - **Tests:** Die meisten älteren Tests laufen weiter ohne Dienstplan (`tests/hilfen/ohne-erster.mjs`); umgestellt ist noch keiner, neu ist nur der Dauerlauf.
-- **Noch nicht gebaut:** mehrere Spielstände/Export, Ton. (Zoom gibt es seit 0.1.26.)
+- **Noch nicht gebaut:** Export von Spielständen. (Speicherplätze seit 0.1.42, Ton seit 0.1.43.) (Zoom gibt es seit 0.1.26.)
 - **Grafik (0.1.26):** Alles Aussehen ist Entwurf – Farbwelt, Umriss, Bodenbelag je Raumtyp, Oberteil-Farben für Haupt- und Ehrenamt (Lila, Orange), Details an Möbeln. Siehe Tabelle „Church-Sim – Grafikplan“ im Drive. Für den Zoom gibt es noch keinen Hilfe-Text.
 
 Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim – Prüfbericht 0.1.24“ (Ordner „Church-Sim – Release-Pläne“):

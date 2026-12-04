@@ -253,6 +253,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
   let raeume = raeumeAuswerten(z), bauModus = false;
   lagerUmstellen(z, raeume);   // alte Spielstände (27.11.): bisherige Logistik-Einteilungen werden zu Logistik-Zeiten der Lager
   const wegSpeicher = new Map(), verlauf = [];
+  let bauZaehler = 0, bauGeld = 0;   // Ton (0.1.43): zählt erfolgreiche Bau-Schritte, damit die Oberfläche das passende Geräusch spielt
   const kopie = x => JSON.parse(JSON.stringify(x));
   const raumNr = (x, y) => (x >= 0 && y >= 0 && x < z.w && y < z.h ? raeume.gruppe[idx(z, x, y)] : -1);
   const personAuf = (x, y) => z.personen.some(p => p.x === x && p.y === y);
@@ -281,6 +282,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     // Prüfung 01.12.: Hat der Befehl nichts verändert (z. B. Antwort 'platz'), gibt es keinen leeren Rückgängig-Schritt
     if (!buchungen.length && z.konto === kontoVor && JSON.stringify(BAU.map(k => z[k])) === vorher) { raeume = raeumeAuswerten(z); return ergebnis; }
     verlauf.push({ bau: vorher, geld: z.konto - kontoVor, buchungen, woche: z.buchWoche });
+    bauZaehler++; bauGeld = z.konto - kontoVor;
     if (verlauf.length > 60) verlauf.shift();
     raeume = raeumeAuswerten(z);
     dienstAufraeumen(z, raeume);   // Prüfung 01.12.: Termine können sich geändert haben – Dienstplan bereinigen
@@ -537,6 +539,8 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       aendern(() => { e = schichtEntfernen(z, r, i); });
       return e;
     },
+    // Ton (0.1.43): Anzahl erfolgreicher Bau-Schritte seit dem Start und ob der letzte Geld gekostet (bauen) oder gebracht hat (Abriss)
+    bauSchritte() { return { anzahl: bauZaehler, geld: bauGeld }; },
     rueckgaengig() {
       const e = verlauf[verlauf.length - 1];
       if (!e) return false;
