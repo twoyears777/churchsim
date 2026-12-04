@@ -3,6 +3,18 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.31
+
+**Sicherheit**
+- Unsinnige Eingaben an das Spiel (keine Zahl, riesige Werte) werden abgefangen – vorher konnte das Spiel daran hängen bleiben
+- Behoben: Ein ungültiger Mitgliedsbeitrag konnte Beitrag und Haltung kaputt machen
+
+**Stabilität**
+- Der Zufalls-Prüflauf bedient jetzt jede Funktion des Spiels: Feste, Forschung, Büro, Schulungen, Seelsorge, Tontechnik, Bus und Werbung
+
+**Technik**
+- Aufgeräumt: Hilfsfunktionen, die mehrfach vorhanden waren, stehen jetzt nur noch an einer Stelle – im Spiel ändert sich nichts
+
 ## 0.1.30
 
 **Stabilität**

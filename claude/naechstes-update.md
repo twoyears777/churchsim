@@ -4,14 +4,12 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.30 (04.12.2026)
-**Nächste Version:** 0.1.31
+**Live im Spiel:** 0.1.31 (04.12.2026)
+**Nächste Version:** 0.1.32
 
-## Gesammelt für 0.1.31
+## Gesammelt für 0.1.32
 
-- **Sicherheit:** Kästchen-Angaben an der Schalterwand werden geprüft – unsinnige Werte (keine Zahl, unendlich, riesig) ließen das Spiel vorher endlos rechnen bzw. kaputte Zahlen speichern (`KAESTCHEN` in `spiel.js`). Mitgliedsbeitrag lehnt „keine Zahl“ ab (vorher wurden Beitrag und Haltung zu NaN). Gefunden vom erweiterten Zufallsbedienung-Test.
-- **Stabilität:** Zufallsbedienung-Test bedient jetzt alle Befehle und Abfragen der Schalterwand (Feste, Forschung, Büro-Boni, Schulungen, Seelsorge, Rack, Bus, Werbung …).
-- **Ordnung:** doppelt abgeschriebene Helfer (Weglänge, Ehrenamtliche, Menschen suchen) stehen nur noch an einer Stelle (`pfadLaenge` in `wege.js`, Rest in `personen.js`).
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -34,6 +32,11 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.31 (04.12.2026)
+- **Sicherheit:** Kästchen-Angaben an der Schalterwand werden geprüft – unsinnige Werte (keine Zahl, unendlich, riesig) ließen das Spiel vorher endlos rechnen bzw. kaputte Zahlen speichern (`KAESTCHEN` in `spiel.js`). Mitgliedsbeitrag lehnt „keine Zahl“ ab (vorher wurden Beitrag und Haltung zu NaN). Gefunden vom erweiterten Zufallsbedienung-Test.
+- **Stabilität:** Zufallsbedienung-Test bedient jetzt alle Befehle und Abfragen der Schalterwand (Feste, Forschung, Büro-Boni, Schulungen, Seelsorge, Rack, Bus, Werbung …).
+- **Ordnung:** doppelt abgeschriebene Helfer (Weglänge, Ehrenamtliche, Menschen suchen) stehen nur noch an einer Stelle (`pfadLaenge` in `wege.js`, Rest in `personen.js`).
 
 ### 0.1.30 (04.12.2026)
 
