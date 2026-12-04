@@ -89,6 +89,11 @@ for (let schritte = 0; wochen < WOCHEN; schritte++) {
     besucherMax = Math.max(besucherMax, ...statt.map(v => v.besucher));
     s.wochenberichtWeiter();
     alleAbfragen();
+    if (process.env.ZAHLEN && (wochen % 5 === 0 || wochen === WOCHEN)) {   // 0.1.31: Wirtschafts-Messung (ZAHLEN=1)
+      const f = s.finanzInfo(), v = f.verlauf[0] || {};   // Verlauf: neueste Woche zuerst
+      console.log(JSON.stringify({ woche: wochen, konto: Math.round(f.konto), menschen: s.lage().bekannteBesucher, mitglieder: s.mitgliederInfo().anzahl,
+        spender: f.dauerspender.length, letzteWoche: v }));
+    }
     while (ausbau.length && s.lage().konto >= ausbau[0][0]) { ausbau.shift()[1](); gebaut++; }
     einteilen(); forschen();
     if (wochen % 13 === 0) {   // jedes Vierteljahr: speichern, laden und mit dem geladenen Stand weiterspielen
