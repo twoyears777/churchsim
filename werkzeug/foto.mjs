@@ -6,6 +6,7 @@
 //              --stand=datei.json   lädt vorher diesen Spielstand (z. B. aus `SPIELSTAND=… node tests/jahreslauf.test.mjs`)
 //              --groesse=1280x720   andere Fenstergröße (Standard 1440x900)
 //              --meldungen        zeigt Beispiel-Benachrichtigungen und fotografiert sie (meldungen.png)
+//              --menue            fotografiert zusätzlich die Seiten des Hauptmenüs (Spielstände, Einstellungen, Credits)
 //              --klick=x,y          klickt nach den Bereichen an diese Stelle der Karte und fotografiert (mehrfach möglich)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -81,7 +82,18 @@ try {
     await seite.mouse.click(x, y); await seite.waitForTimeout(700); await foto('klick-' + (++n));
     await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
   }
-  await seite.click('#hauptmenueAuf'); await seite.waitForTimeout(500); await foto('hauptmenue');
+  await seite.click('#hauptmenueAuf'); await seite.waitForTimeout(900); await foto('hauptmenue');
+  if (process.argv.includes('--menue')) {   // Seiten des Hauptmenüs (0.1.42); für das Foto liegt der Spielstand zusätzlich auf Platz 2
+    await seite.evaluate(() => localStorage.setItem('churchsim-editor-platz2', localStorage.getItem('churchsim-editor')));
+    for (const [knopf, name] of [['#menueLaden', 'menue-spielstaende'], ['#menueEinstellungen', 'menue-einstellungen'], ['#menueCredits', 'menue-credits']]) {
+      await seite.click(knopf); await seite.waitForTimeout(400); await foto(name);
+      await seite.click('[data-menue="zurueck"]'); await seite.waitForTimeout(300);
+    }
+    await seite.click('#menueNeu'); await seite.waitForTimeout(400); await foto('menue-neu');
+    await seite.click('[data-platz="2"]'); await seite.waitForTimeout(300); await foto('menue-rueckfrage');
+    await seite.click('#menueAbbrechen'); await seite.waitForTimeout(200); await seite.click('[data-menue="zurueck"]'); await seite.waitForTimeout(200);
+    await seite.evaluate(() => localStorage.removeItem('churchsim-editor-platz2'));
+  }
   await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
   await seite.click('#editorAuf'); await seite.waitForTimeout(700); await foto('bauen');
 } finally {

@@ -3,7 +3,7 @@
 import { introStarten } from './intro.js';
 import { spielStarten, spielstandLesen } from '../kern/spiel.js';
 import { ui, $, euro } from './ui.js';
-import { ladenText, speichern, sicherungAnlegen } from './speicher.js';
+import { ladenText, speichern, sicherungAnlegen, hatSpielstand, platzSetzen, PLAETZE } from './speicher.js';
 import { anzeigenEinrichten, anzeigenAktualisieren } from './anzeigen.js';
 import { einfuehrungEinrichten, einfuehrungAktualisieren } from './einfuehrung.js';
 import { fensterEinrichten } from './fenster.js';
@@ -22,6 +22,8 @@ import * as UMGEBUNG from '../inhalte/umgebung.js';
 import { TEXTE } from '../inhalte/texte.js';
 
 introStarten();   // schwarzes Intro „twoyears 2026“, danach ist das Hauptmenü zu sehen
+// Speicherplätze (0.1.42): Ist der zuletzt benutzte Platz leer, ein anderer aber nicht, geht es mit dem ersten belegten weiter
+if (!hatSpielstand()) for (let n = 1; n <= PLAETZE; n++) if (hatSpielstand(n)) { platzSetzen(n); break; }
 const gespeichert = ladenText();
 if (gespeichert && !spielstandLesen(gespeichert)) sicherungAnlegen(gespeichert);   // unlesbarer Spielstand: aufheben statt still überschreiben
 ui.spiel = spielStarten(gespeichert);
@@ -140,6 +142,14 @@ function schleife(t) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') speichern(ui.spiel); });
 ui.speichern = () => speichern(ui.spiel);
+// Anderen Speicherplatz laden (0.1.42, Hauptmenü): das Spiel wird aus dem Text neu gestartet wie beim Öffnen der App
+ui.spielWechseln = text => {
+  if (text && !spielstandLesen(text)) sicherungAnlegen(text);
+  ui.spiel = spielStarten(text);
+  ui.fenster = null;
+  groesseAnpassen();
+  if (ui.anzeigeErzwingen) ui.anzeigeErzwingen();
+};
 
 // Zoom und Verschieben der Karte
 leinwand.addEventListener('wheel', e => { e.preventDefault(); const r = leinwand.getBoundingClientRect(); zoomen(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });

@@ -9,7 +9,7 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.42
 
-(noch nichts)
+- **HUD-Schritt 5: richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“; Anordnung, Texte und Einstellungen Entwurf von Claude – wartet auf Lukas' OK nach den Fotos):** Holz und Messing (Lukas, 25.11.) bleiben. Menü links mit Untertitel, dahinter die eigene Gemeinde mit langsamer Kamerafahrt, die Leisten sind ausgeblendet; unten rechts Studio und Version. Knöpfe: Weiterspielen (mit Platz, Woche, Datum, Konto, Menschen), Neues Spiel, Spielstände, Einstellungen, Credits, Spiel beenden (nur wo möglich, wie bisher). **Drei Speicherplätze** (`src/oberflaeche/speicher.js`: Platz 1 = bisheriger Name `churchsim-editor`, also alte Spielstände automatisch dort; Platz 2/3 `churchsim-editor-platz2/3`; zuletzt gespielter Platz `churchsim-platz`): „Spielstände“ lädt einen Platz, „Neues Spiel“ fragt nach dem Platz (belegt → Rückfrage; ohne jeden Spielstand geht es sofort los). Kurzinfo über die neue Abfrage `spielstandInfo(text)` in `spiel.js`; Wechsel über `ui.spielWechseln` in `start.js`. **Einstellungen** (`src/oberflaeche/einstellungen.js`, im Browser unter `churchsim-einstellungen`): Vollbild, Lautstärke (gemerkt, wirkt mit dem Ton), „Nach dem Laden pausieren“, Sprache (vorerst nur Deutsch). **Credits** (`TEXTE.hauptmenue.creditsListe`). Escape führt von Unterseiten zurück. Test `tests/hauptmenue.test.mjs`; Foto-Werkzeug `--menue`. **Von Claude festgelegt:** Untertitel, Credits-Texte, Auswahl der Einstellungen, Kamerafahrt, Anordnung.
 
 ## Offene Entscheidungen für Lukas
 

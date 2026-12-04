@@ -77,20 +77,27 @@
 </footer>
 <div id="tipp" class="tipp" role="tooltip" hidden></div>
 <div id="intro" class="intro"><p id="introText" class="intro-text"></p></div>
+<!-- Hauptmenü (Holz und Messing, Lukas 25.11.; seit 0.1.42 mit Speicherplätzen, Einstellungen und Credits – Anordnung Entwurf von Claude) -->
 <div id="hauptmenue" class="hauptmenue" hidden>
   <div class="menue-schild" role="dialog" aria-modal="true" aria-labelledby="menueTitel">
     <h1 id="menueTitel" class="menue-titel"></h1>
+    <p id="menueUntertitel" class="menue-untertitel"></p>
     <div id="menueKnoepfe" class="menue-knoepfe">
-      <button id="menueWeiter" class="menue-knopf"></button>
+      <button id="menueWeiter" class="menue-knopf haupt"><span id="menueWeiterText"></span><small id="menueWeiterInfo" class="menue-info"></small></button>
       <button id="menueNeu" class="menue-knopf"></button>
+      <button id="menueLaden" class="menue-knopf"></button>
+      <button id="menueEinstellungen" class="menue-knopf"></button>
+      <button id="menueCredits" class="menue-knopf"></button>
       <button id="menueBeenden" class="menue-knopf" hidden></button>
     </div>
+    <div id="menueSeite" class="menue-seite" hidden></div>
     <div id="menueRueckfrage" class="menue-knoepfe" hidden>
       <p id="menueFrage" class="menue-frage"></p>
       <button id="menueJa" class="menue-knopf"></button>
       <button id="menueAbbrechen" class="menue-knopf"></button>
     </div>
   </div>
+  <div class="menue-fuss"><span id="menueStudio"></span><span id="menueVersion"></span></div>
 </div>
 <script type="module" src="src/oberflaeche/start.js"></script>
 </body>

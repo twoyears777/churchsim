@@ -803,3 +803,47 @@ button:focus-visible, .zeitleiste .datum:focus-visible { outline: 3px solid var(
 @keyframes meldung-rein { from { opacity: 0; transform: translateX(60px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes meldung-raus { to { opacity: 0; transform: translateX(60px); } }
 @media (prefers-reduced-motion: reduce) { .meldung-karte, .meldung-karte.geht { animation-duration: .01ms; } .meldung-zeit { transition: none !important; } }
+
+/* --- Hauptmenü 0.1.42 (Holz und Messing von Lukas bleibt; Anordnung links, Unterseiten, Hintergrund – Entwurf von Claude) --- */
+.hauptmenue { justify-content: flex-start; padding-left: max(24px, 7vw);
+  background: linear-gradient(90deg, rgba(25,18,10,.72) 0%, rgba(25,18,10,.38) 38%, rgba(25,18,10,.08) 70%, rgba(25,18,10,0) 100%);
+  backdrop-filter: blur(1.5px) saturate(1.05); -webkit-backdrop-filter: blur(1.5px) saturate(1.05); }
+body.menue-offen .hud, body.menue-offen .meldungen, body.menue-offen .einfuehrung, body.menue-offen .unten-rechts { visibility: hidden; }
+/* Langsame Kamerafahrt über die eigene Gemeinde, solange das Menü offen ist */
+body.menue-offen #karteGrafik, body.menue-offen #karte { animation: menue-fahrt 38s ease-in-out infinite alternate; transform-origin: 55% 45%; }
+@keyframes menue-fahrt { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.12) translate(-2.5%, -1.5%); } }
+@media (prefers-reduced-motion: reduce) { body.menue-offen #karteGrafik, body.menue-offen #karte { animation: none; } }
+.menue-schild { width: 400px; min-width: 0; max-width: calc(100vw - 48px); padding: 30px 32px 30px; animation: fenster-auf .25s ease-out; }
+.menue-titel { margin: 0; font-size: 46px; }
+.menue-untertitel { margin: 2px 0 22px; font-size: 16px; font-style: italic; color: #d9bf86; letter-spacing: .5px; }
+.menue-knopf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.menue-knopf.haupt { min-height: 62px; font-size: 22px; background: linear-gradient(180deg, #a77a45 0%, #7d5631 100%); border-color: #f0cf7a; }
+.menue-info { font-size: 12.5px; font-style: italic; color: #e3cf9e; letter-spacing: .2px; }
+.menue-knopf.klein { min-height: 40px; font-size: 16px; margin-top: 16px; width: 100%; }
+.menue-seite[hidden] { display: none; }
+.menue-seitentitel { margin: 0 0 14px; font-size: 21px; font-weight: normal; color: #e9c873; text-shadow: 0 1px 0 #3a2614; }
+.menue-plaetze { display: flex; flex-direction: column; gap: 10px; }
+.menue-platz { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 14px; text-align: left; cursor: pointer; font-family: inherit;
+  border-radius: 10px; border: 2px solid #8a6a36; background: rgba(40,26,13,.45); color: #f3e6c4; box-shadow: inset 0 1px 0 rgba(255,230,170,.1); }
+.menue-platz b { font-size: 18px; font-weight: normal; }
+.menue-platz em { margin-left: 6px; font-size: 12px; color: #e9c873; }
+.menue-platz small { font-size: 13.5px; color: #d6c39a; }
+.menue-platz.aktuell { border-color: #c9a24a; }
+.menue-platz:hover:not(:disabled), .menue-platz:focus-visible { border-color: #f0cf7a; background: rgba(90,60,30,.55); outline: none; }
+.menue-platz:disabled { cursor: default; opacity: .55; }
+.menue-einstellungen { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 14px; text-align: left; color: #f3e6c4; font-size: 16px; }
+.menue-einstellungen .menue-hinweis { grid-column: 1 / -1; margin-top: -6px; font-size: 12.5px; font-style: italic; color: #c9b285; }
+.menue-schalter { min-width: 72px; min-height: 34px; padding: 0 12px; font-family: inherit; font-size: 15px; border-radius: 17px; cursor: pointer;
+  border: 2px solid #8a6a36; background: rgba(40,26,13,.5); color: #d6c39a; }
+.menue-schalter.an { border-color: #f0cf7a; background: linear-gradient(180deg, #a77a45, #7d5631); color: #fff3d6; }
+.menue-schalter:disabled { opacity: .5; cursor: default; }
+.menue-regler { display: flex; align-items: center; gap: 8px; }
+.menue-regler input { width: 120px; accent-color: #e9c873; }
+.menue-regler output { min-width: 44px; text-align: right; font-size: 14px; color: #e9c873; }
+.menue-einstellungen select { font-family: inherit; font-size: 15px; padding: 4px 8px; border-radius: 8px; border: 2px solid #8a6a36; background: rgba(40,26,13,.5); color: #f3e6c4; }
+.menue-credits { margin: 0; display: flex; flex-direction: column; gap: 2px; color: #f3e6c4; }
+.menue-credits dt { margin-top: 10px; font-size: 12.5px; letter-spacing: .6px; text-transform: uppercase; color: #c9b285; }
+.menue-credits dd { margin: 0; font-size: 18px; }
+.menue-dank { margin: 18px 0 0; font-size: 17px; font-style: italic; color: #e9c873; }
+.menue-fuss { position: absolute; right: 18px; bottom: 14px; display: flex; gap: 14px; font-family: Georgia, 'Palatino Linotype', serif; font-size: 13px;
+  padding: 5px 12px; border-radius: 8px; background: rgba(40,26,13,.72); border: 1px solid rgba(201,162,74,.6); color: #f3e6c4; }

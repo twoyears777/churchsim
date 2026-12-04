@@ -1,7 +1,22 @@
 // Speichern im Browser. Was gespeichert wird, liefert das Spiel selbst als Text (spiel.speicherText()).
+// Speicherplätze (0.1.42): drei Plätze. Platz 1 nutzt den bisherigen Namen – alte Spielstände liegen also automatisch dort.
+// Welcher Platz gerade gespielt wird, merkt sich der Browser unter PLATZ_NAME.
 const SPEICHER = 'churchsim-editor';
-export function ladenText() { try { return localStorage.getItem(SPEICHER); } catch (e) { return null; } }
-export function speichern(spiel) { try { localStorage.setItem(SPEICHER, spiel.speicherText()); } catch (e) {} }
+const PLATZ_NAME = 'churchsim-platz';
+export const PLAETZE = 3;
+
+const schluessel = n => (n === 1 ? SPEICHER : `${SPEICHER}-platz${n}`);
+const lesen = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+export function aktiverPlatz() {
+  const n = Number(lesen(PLATZ_NAME));
+  return n >= 1 && n <= PLAETZE ? n : 1;
+}
+export function platzSetzen(n) { try { localStorage.setItem(PLATZ_NAME, String(n)); } catch (e) {} }
+
+export function ladenText(n = aktiverPlatz()) { return lesen(schluessel(n)); }
+export function speichern(spiel, n = aktiverPlatz()) { try { localStorage.setItem(schluessel(n), spiel.speicherText()); } catch (e) {} }
 // Prüfung 01.12.: Ließ sich ein Spielstand nicht laden, wird der alte Text hier aufgehoben, bevor das automatische Speichern ihn überschreibt
 export function sicherungAnlegen(text) { try { localStorage.setItem(SPEICHER + '-sicherung', text); } catch (e) {} }
-export function hatSpielstand() { try { return localStorage.getItem(SPEICHER) !== null; } catch (e) { return false; } }
+export function hatSpielstand(n = aktiverPlatz()) { return lesen(schluessel(n)) !== null; }
+export function irgendeinSpielstand() { for (let n = 1; n <= PLAETZE; n++) if (hatSpielstand(n)) return true; return false; }

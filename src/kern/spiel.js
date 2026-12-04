@@ -163,6 +163,16 @@ export function spielstandLesen(text) {
 }
 
 // Räume erkennen und prüfen (Funktion, Probleme)
+// Kurzinfo zu einem gespeicherten Spielstand (0.1.42, Speicherplätze im Hauptmenü) – nur lesen, ohne das Spiel zu starten.
+// → { woche, datum, konto, menschen, gottesdienste } oder null, wenn der Text kein lesbarer Spielstand ist.
+export function spielstandInfo(text) {
+  const z = text ? spielstandLesen(text) : null;
+  if (!z) return null;
+  const zp = zeitpunkt(z.minuten);
+  return { woche: zp.woche + 1, datum: tagAnzeige(Math.floor(z.minuten / TAG_MIN)).datum, konto: Math.round(z.konto || 0),
+    menschen: (z.besucher || []).length, ehrenamt: (z.personen || []).filter(p => (daten(p) || {}).art === 'ehrenamt').length };
+}
+
 export function raeumeAuswerten(z) {
   const { raeume: liste, gruppe } = erkenneRaeume(z);
   for (const r of liste) { r.typ = raumTypVon(z, r); r.probleme = pruefeRaum(z, r, r.typ); }
