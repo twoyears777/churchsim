@@ -9,7 +9,16 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.46
 
-(noch nichts)
+- **Redesign Baumenü (Auftrag von Lukas, 04.12.2026) – wartet auf Lukas' OK zu den Fotos, erst dann Release.** Ideen aus Two Point Hospital, Prison Architect, RimWorld, Die Sims, Cities: Skylines und Planet Coaster:
+  - Reiter immer sichtbar (kein Untermenü mit Zurück-Kachel mehr), in drei Gruppen „Bauen · Räume einrichten · Deko & Gelände“; Raum-Reiter tragen die Raumfarbe, im Spicker leuchtet die passende Zeile; Tooltip mit Mindestgröße. Beim Öffnen steht der Reiter „Bauen“ offen.
+  - Karten mit echten Vorschaubildern aus dem Grafik-Katalog (`src/ansicht/vorschaubilder.js`), nach Gruppen geordnet (Wände & Türen, Raum, Boden, Ausstattung, Automaten, Musik, Ton-Technik, Große Anschaffungen, Wege & Parken, Pflanzen & Deko); gesperrte Möbel grau mit Schloss; Blättern mit Mausrad und Pfeilen; zweiter Klick wählt ab.
+  - Info-Karte beim Darüberfahren: großes Bild, Preis, Sperrgrund, Wirkung aus den Zahlen (z. B. „+2 Haltung je Besucher“, „Ton für 15 Personen“, „Bis zu 8 pro Raum“).
+  - Hinweis-Schild über der Leiste mit Maus-/Tastenbefehlen; neue Tasten W/T/F/G/X und Strg+Z (stehen auf den Karten).
+  - Neue Karte „Raum festlegen“ (vorher nur versteckt per Klick ohne Auswahl).
+  - Knopf „Neu“ (ganzes Spiel leeren) aus der Bauleiste entfernt – neues Spiel über das Hauptmenü. Von Claude festgelegt.
+  - Ordnung ohne Bildschirm in `src/oberflaeche/baukatalog.js`, Test `tests/baukatalog.test.mjs`; `moebelArten()` liefert zusätzlich `wirkung`, `foyer`, `ton`, `automat`, `hindernis`, `stufen`.
+  - Alle Texte (`TEXTE.bauMenue`, Hilfe „Bauen“) und das Aussehen sind ENTWURF von Claude.
+  - Beobachtung (nicht geändert, schon vorher so): Solange eine Seelsorge-Anfrage offen ist, öffnet ein Klick in einen Raum kein Raum-Menü (Seelsorge muss erst beantwortet werden).
 
 ## Offene Entscheidungen für Lukas
 

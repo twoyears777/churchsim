@@ -42,7 +42,7 @@ export function anzeigenEinrichten() {
   $('kirchenjahrAuf').addEventListener('click', () => fensterOeffnen({ art: 'kirchenjahr' }));
   $('kirchenjahrAuf').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fensterOeffnen({ art: 'kirchenjahr' }); } });
   for (const id of ['hilfeAuf', 'hilfeEditor']) $(id).addEventListener('click', () => fensterOeffnen({ art: 'hilfe' }));   // Hilfe: unten links und beim Bauen
-  $('hilfeEditor').textContent = HILFE.knopf;
+  $('hilfeEditor').setAttribute('aria-label', HILFE.knopf);   // Redesign Baumenü: runder Knopf mit „?“
   tippSetzen($('hilfeAuf'), HILFE.knopf);   // unten links nur das Symbol, der Name im Tooltip
   $('versionAuf').textContent = TEXTE.changelog.version(VERSION);
   tippSetzen($('versionAuf'), TEXTE.hud.tipp.version);

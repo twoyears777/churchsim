@@ -61,20 +61,27 @@
   </main>
 </div>
 <footer class="bauleiste editor" aria-label="Bauen">
-  <div class="hinweis-zeile"><p id="hinweis" class="hinweis"></p><button id="drehen" class="klein-knopf" hidden></button></div>
+  <!-- Redesign Baumenü (04.12.2026, Entwurf von Claude): Hinweis-Schild schwebt über der Leiste, darunter Reiter und Ablage -->
+  <div class="hinweis-zeile"><p id="hinweis" class="hinweis"></p><span id="tastenHilfe" class="tasten-hilfe"></span><button id="drehen" class="klein-knopf" hidden></button></div>
+  <div class="bau-kopf">
+    <div class="bau-reiter" role="tablist" id="bauReiter"></div>
+    <span class="kontoEditor"><span data-sym="geld"></span><span class="konto-text"><small data-text="kontostand"></small><b id="kontoEditor">0 €</b></span></span>
+  </div>
   <div class="bau-zeile">
-    <div class="reiter" role="tablist" id="bauReiter"></div>
-    <div class="bau-karten" id="bauKarten" role="toolbar" aria-label="Werkzeuge"></div>
+    <div class="bau-ablage">
+      <button id="kartenLinks" class="karten-pfeil links" aria-label="&lt;" hidden>‹</button>
+      <div class="bau-karten" id="bauKarten" role="toolbar" aria-label="Werkzeuge"></div>
+      <button id="kartenRechts" class="karten-pfeil rechts" aria-label="&gt;" hidden>›</button>
+    </div>
     <div class="bau-rechts">
-      <button data-werkzeug="abriss" class="abriss-knopf" aria-pressed="false"><canvas class="symbol" data-symbol="abriss" width="56" height="56"></canvas><span id="textAbriss"></span></button>
-      <span class="kontoEditor"><span data-text="kontostand"></span> <b id="kontoEditor">0 €</b></span>
-      <button id="hilfeEditor"></button>
-      <button id="zurueck" data-text="seite.rueckgaengig"></button>
-      <button id="neu"></button>
-      <button id="editorZu" class="haupt" data-text="seite.fertig"></button>
+      <button id="abrissKnopf" data-werkzeug="abriss" class="abriss-knopf" aria-pressed="false"><canvas class="bild" data-bild="abriss" width="96" height="96"></canvas><span id="textAbriss"></span></button>
+      <button id="zurueck" class="bau-knopf"><span class="pfeil" aria-hidden="true">↶</span><span data-text="seite.rueckgaengig"></span></button>
+      <button id="hilfeEditor" class="bau-knopf hilfe-knopf"><span data-sym="hilfe"></span></button>
+      <button id="editorZu" class="haupt"><span aria-hidden="true">✓</span> <span data-text="seite.fertig"></span></button>
     </div>
   </div>
 </footer>
+<div id="bauInfo" class="bau-info" hidden></div>
 <div id="tipp" class="tipp" role="tooltip" hidden></div>
 <div id="intro" class="intro"><p id="introText" class="intro-text"></p></div>
 <!-- Hauptmenü (Holz und Messing, Lukas 25.11.; seit 0.1.42 mit Speicherplätzen, Einstellungen und Credits – Anordnung Entwurf von Claude) -->

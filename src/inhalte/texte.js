@@ -735,6 +735,7 @@ export const TEXTE = {
     tuer: 'Klicke auf eine Wand, um eine Tür zu setzen oder zu entfernen.',   // TODO Lukas: Preis dazuschreiben? (Vorschlag vorgelegt 26.11.)
     abriss: 'Zieh über den Bereich, der abgerissen werden soll.',
     buehne: `Bühne: ${BUEHNE.kosten} € pro Kachel. Möbel auf der Bühne wirken ${BUEHNE.bonus.toLocaleString('de-DE')}-fach, jede Kachel bringt +${BUEHNE.kollekteProKachel.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € Kollekte pro Besucher.`,   // 27.11., von Lukas freigegeben
+    raum: 'Klicke in einen Raum und lege fest, was er sein soll.',   // Redesign Baumenü 04.12. – ENTWURF von Claude
     keinWerkzeug: 'Wähle unten aus, was du bauen möchtest.',   // nach Rechtsklick: nichts gewählt (Entwurf von Claude, von Lukas freigegeben 25.11.)
     stuhl: 'Klicke, um einen Stuhl aufzustellen – oder auf einen Stuhl, um ihn zu verbessern.',
     kaffeemaschine: 'Klicke, um eine Kaffeemaschine aufzustellen (fürs Kirchkaffee) – oder auf eine, um sie zu verbessern.',   // 27.11.: Verbessern (ENTWURF)
@@ -889,9 +890,50 @@ export const TEXTE = {
   // ---- Bauleiste unten (25.11.; Reiter von Lukas freigegeben, übrige Texte ENTWÜRFE von Claude) ----
   // Spicker rechts im Bau-Modus: Mindestgröße je Raum. ENTWURF von Claude (27.11.) – Lukas formuliert selbst
   raumSpicker: { titel: 'Mindestgröße', groesse: (b, h) => `${b} × ${h}` },
+  // Redesign Baumenü (04.12.2026) – alle Texte ENTWURF von Claude, Lukas legt sie fest
+  bauMenue: {
+    gruppen: { bauen: 'Bauen', raeume: 'Räume einrichten', draussen: 'Deko & Gelände' },
+    untergruppen: { waende: 'Wände & Türen', raum: 'Raum', boden: 'Boden', ausstattung: 'Ausstattung', automaten: 'Automaten', musik: 'Musik',
+      technik: 'Ton-Technik', gross: 'Große Anschaffungen', verkehr: 'Wege & Parken', gelaende: 'Pflanzen & Deko' },
+    mindestgroesse: (b, h) => `Mindestgröße ${b} × ${h} Kästchen`,
+    reiterTipp: { bauen: 'Wände, Türen, Fenster – und festlegen, was ein Raum sein soll', deko: 'Blumen und Pflanzen für drinnen', aussen: 'Wege, Parkplätze, Bäume und Deko fürs Gelände' },
+    gesperrt: 'Noch gesperrt',
+    zuTeuer: 'Zu wenig Geld',
+    taste: t => `Taste ${t}`,
+    abrissTipp: 'Abriss (X)\nZieh über Wände, Möbel oder Böden. Du bekommst einen Teil des Preises zurück.',
+    rueckgaengigTipp: 'Rückgängig (Strg+Z)',
+    fertigTipp: 'Bau-Modus verlassen (B oder Esc)',
+    hilfeTipp: 'Hilfe',
+    tasten: { klick: 'Klick: aufstellen', ziehen: 'Ziehen: Fläche', rechts: 'Rechtsklick: abwählen', drehen: 'R: drehen', raum: 'Klick in einen Raum' },
+    info: {
+      wand: 'Neue Wände kosten Geld, stehende nicht.',
+      ziehen: 'Zieh ein Rechteck auf.',
+      tuer: 'Wird in eine Wand gesetzt.',
+      fensterHaltung: `+${FENSTER.haltung} Haltung je Fenster im Raum`,
+      buehneBonus: `Möbel darauf wirken ${BUEHNE.bonus.toLocaleString('de-DE')}-fach · nur im Gottesdienstraum`,
+      raum: 'Ein Raum braucht ringsum Wände und eine Tür.',
+      bus: 'Vergrößert das Einzugsgebiet',
+      haltung: n => `+${n} Haltung je Besucher`,
+      kollekte: f => `Kollekte ×${f}`,
+      musik: 'Braucht einen Musiker aus dem Ehrenamt',
+      tonPlaetze: n => `Ton für ${n} Personen`,
+      subwoofer: p => `+${p} % Ton-Bonus`,
+      pult: 'Platz für den Tontechniker',
+      rack: 'Mehr Ausbau für die Ton-Technik',
+      foyer: n => `+${n} Haltung für alle, die durchlaufen`,
+      gelaende: n => `+${n} Gelände`,
+      automat: 'Besucher kaufen hier – bringt Geld und Haltung',
+      max: n => n === 1 ? 'Einmal pro Raum' : `Bis zu ${n} pro Raum`,
+      groesse: (b, h) => `${b} × ${h} Kästchen`,
+      drehbar: 'drehbar mit R',
+      stufen: n => `In ${n} Stufen verbesserbar`,
+      draussen: 'Nur draußen auf dem Gelände',
+      draussenBegehbar: 'Nur draußen · man kann darüber laufen'
+    }
+  },
   bauleiste: {
     kategorien: { bauen: 'Bauen', gottesdienst: 'Gottes\u00addienst', kirchkaffee: 'Kirch\u00adkaffee', gemeindesaal: 'Gemeinde\u00adsaal', foyer: 'Foyer', toiletten: 'Toiletten', lager: 'Lager', buero: 'Büro', wohnung: 'Wohnung', deko: 'Deko', aussen: 'Außen' },   // \u00ad = unsichtbare Trennstelle für schmale Bildschirme (0.1.39)   // „Wohnung“: ENTWURF 0.1.28   // „Foyer“, „Toiletten“, „Büro“: ENTWURF
-    werkzeuge: { wand: 'Wand', tuer: 'Tür', fenster: 'Fenster', abriss: 'Abriss', bushaltestelle: 'Bushaltestelle', buehne: 'Bühne' },   // „Bühne“: 27.11., von Lukas freigegeben   // „Fenster“: ENTWURF
+    werkzeuge: { wand: 'Wand', tuer: 'Tür', fenster: 'Fenster', abriss: 'Abriss', bushaltestelle: 'Bushaltestelle', buehne: 'Bühne', raum: 'Raum festlegen' },   // „Raum festlegen“: ENTWURF von Claude (Redesign Baumenü 04.12.)   // „Bühne“: 27.11., von Lukas freigegeben   // „Fenster“: ENTWURF
     jeStueck: preis => `${preis} je Stück`,   // Preis der Wand (ENTWURF von Claude, 25.11.)
     abBekanntheit: n => `ab Bekanntheit ${n}`,
     forschung: name => `Forschung: ${name}`,   // 27.11.: gesperrt, bis die Forschung fertig ist (ENTWURF von Claude)

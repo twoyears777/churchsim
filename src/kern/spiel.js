@@ -864,7 +864,10 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
         abBekanntheit: abBekanntheit(m),
         // Forschung nötig (27.11.): forschung = Name der Forschung, solange sie nicht fertig ist
         forschung: m.forschung && !istErforscht(z, m.forschung) ? (FORSCHUNGEN.find(f => f.id === m.forschung) || {}).name || m.forschung : null,
-        gesperrt: (!!abBekanntheit(m) && z.bekanntheit < abBekanntheit(m)) || !!(m.forschung && !istErforscht(z, m.forschung)) }));
+        gesperrt: (!!abBekanntheit(m) && z.bekanntheit < abBekanntheit(m)) || !!(m.forschung && !istErforscht(z, m.forschung)),
+        // Für die Info-Karte im Baumenü (Redesign 04.12.): was das Möbel bewirkt – nur Zahlen aus den Inhaltsdateien, die Texte macht die Oberfläche
+        wirkung: m.wirkung ? { ...m.wirkung } : null, foyer: m.foyer ? m.foyer.haltung : null, ton: m.ton ? { ...m.ton } : null,
+        automat: !!m.automat, hindernis: !!m.hindernis, stufen: (stufenVon(m.id) || []).length }));
     },
     // Welche Kästchen würde dieses Möbel hier belegen, und ginge das? (Vorschau beim Bauen)
     moebelVorschau(art, x, y, dreh = false) {

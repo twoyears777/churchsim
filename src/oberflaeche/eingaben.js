@@ -4,7 +4,8 @@ import { TEXTE } from '../inhalte/texte.js';
 import { ui, $, euro } from './ui.js';
 import { evangelisationsStandTrifft } from '../ansicht/zeichnen.js';
 import { fensterOeffnen, fensterSchliessen, fensterOffen } from './fenster.js';
-import { bauleisteEinrichten, werkzeugWaehlen, imUntermenue, hauptmenueZeigen } from './bauleiste.js';
+import { bauleisteEinrichten, werkzeugWaehlen, werkzeugGewaehlt, bauleisteZuruecksetzen } from './bauleiste.js';
+import { TASTEN } from './baukatalog.js';
 import { hauptmenueEinrichten, menueOeffnen, menueEscape } from './hauptmenue.js';
 
 const HINWEISE = {
@@ -96,14 +97,13 @@ function abbrechen() { ui.verschieben = null; if (ui.ziehen || ui.tragen) { ui.z
 // (keine Person, kein Rechteck für Wand/Straße/Weg). Erst ab 6 Pixeln Bewegung – ein kurzer Klick bleibt ein Klick.
 function schiebenMerken(e) { ui.verschieben = e.button === 0 && ui.verschiebbar && ui.verschiebbar() ? { x: e.clientX, y: e.clientY, aktiv: false } : null; }
 // Rechtsklick im Editor, der Reihe nach: laufendes Ziehen abbrechen → Raummenü am Mauszeiger schließen →
-// Bauauswahl aufheben (dann baut ein Klick nichts) → aus dem Untermenü zurück ins Hauptmenü der Bauleiste
+// Bauauswahl aufheben (dann baut ein Klick nichts). Seit dem Redesign (04.12.) bleiben die Reiter immer sichtbar – kein Untermenü mehr.
 const raumMenueOffen = () => !!(ui.fenster && ui.fenster.art === 'raumtyp');
 function rechtsklick() {
   if (ui.ziehen || ui.tragen) return abbrechen();
   if (!ui.editorOffen) return;
   if (raumMenueOffen()) return fensterSchliessen();
   if (ui.werkzeug) return werkzeugWaehlen(null);
-  if (imUntermenue()) hauptmenueZeigen();
 }
 
 // Mauszeiger zeigt, was man tun kann
@@ -112,7 +112,7 @@ function mauszeiger(e) {
   if (ui.tragen) c = 'grabbing';
   else if (!ui.editorOffen) { const f = feldAus(e); c = figurBei(e) ? 'grab' : besucherBei(e) || maschineBei(f) || automatBei(f) || stuhlBei(f) || schaukastenBei(f) || ui.spiel.veranstaltungsraumBei(f.x, f.y) !== null
       || ui.spiel.kirchkaffeeBei(f.x, f.y) !== null || ui.spiel.torBei(f.x, f.y) || ui.spiel.busBei(f.x, f.y) || aufEvangelisationsFeld(e) ? 'pointer' : 'default'; }
-  else if (!ui.werkzeug) { const f = feldAus(e); c = ui.spiel.raumNrBei(f.x, f.y) >= 0 ? 'pointer' : 'default'; }   // nichts gewählt: Raum anklickbar (Raumfunktion)
+  else if (!ui.werkzeug || ui.werkzeug === 'raum') { const f = feldAus(e); c = ui.spiel.raumNrBei(f.x, f.y) >= 0 ? 'pointer' : 'default'; }   // nichts gewählt: Raum anklickbar (Raumfunktion)
   else if (ui.werkzeug === 'stuhl' && stuhlBei(feldAus(e))) c = 'pointer';
   else if (istMoebelWerkzeug()) c = 'crosshair';
   else c = ui.werkzeug === 'tuer' || ui.werkzeug === 'fenster' ? 'pointer' : 'crosshair';
@@ -258,7 +258,8 @@ function loslassen(e) {
   }
   // Nichts zum Bauen gewählt (26.11.): Klick in einen Raum → Raumfunktion wählen, das Menü erscheint neben dem Mauszeiger.
   // Klick daneben (kein Raum) schließt es; dort, wo kein Raum ist, passiert sonst nichts.
-  if (!ui.werkzeug) {
+  // Werkzeug „Raum festlegen“ (Redesign 04.12.) macht genau dasselbe – nur sichtbar als Karte unter „Bauen“.
+  if (!ui.werkzeug || ui.werkzeug === 'raum') {
     const s = ui.klickStart; ui.klickStart = null;
     if (!s || s.feld.x !== f.x || s.feld.y !== f.y) return;     // nur Tippen, kein Ziehen
     const nr = spiel.raumNrBei(f.x, f.y);
@@ -280,23 +281,13 @@ function drehen() {
 
 function editorUmschalten(offen) {
   ui.editorOffen = offen; ui.ziehen = null; ui.tragen = null;
-  if (offen) hauptmenueZeigen();                             // Bauleiste startet im Hauptmenü, nichts gewählt
+  if (offen) bauleisteZuruecksetzen();                       // Bauleiste startet beim Reiter „Bauen“, nichts gewählt
   ui.spiel.bauModus(offen);                                  // im Editor steht die Zeit still
   document.body.classList.toggle('modus-editor', offen);
   document.body.classList.toggle('modus-spiel', !offen);
   fensterSchliessen();
 }
 
-// Zweimal klicken zum Bestätigen
-function sicherKnopf(knopf, text, sicherText, aktion) {
-  let timer = null;
-  knopf.textContent = text;
-  knopf.addEventListener('click', () => {
-    if (knopf.dataset.sicher) { clearTimeout(timer); delete knopf.dataset.sicher; knopf.textContent = text; aktion(); return; }
-    knopf.dataset.sicher = '1'; knopf.textContent = sicherText;
-    timer = setTimeout(() => { delete knopf.dataset.sicher; knopf.textContent = text; }, 3000);
-  });
-}
 function zuruecksetzen() { ui.spiel.zuruecksetzen(); ui.fenster = null; fensterSchliessen(); fertig(); }
 
 export function eingabenEinrichten() {
@@ -311,7 +302,17 @@ export function eingabenEinrichten() {
   // Tastenkürzel (0.1.25, PC hat Vorrang): Leertaste = Pause an/aus, 1–5 = Geschwindigkeit, B = Bauen an/aus.
   // Nicht im Hauptmenü, nicht beim Tippen in ein Eingabefeld und nicht zusammen mit Strg/Alt/Cmd (Browser-Kürzel bleiben frei).
   const TEMPO_TASTEN = { 1: 1, 2: 2, 3: 10, 4: 25, 5: 50 };
+  // Bau-Modus (Redesign 04.12.): W Wand, T Tür, F Fenster, G Raum festlegen, X Abriss, Strg+Z Rückgängig – stehen auch auf den Karten.
+  const WERKZEUG_TASTE = Object.fromEntries(Object.entries(TASTEN).map(([id, t]) => [t.toLowerCase(), id]));
+  function bauTasten(e) {
+    if (!ui.editorOffen || ui.menueOffen || ui.ziehen || ui.tragen || e.altKey || e.metaKey || e.repeat || e.target.closest('input, select, textarea')) return false;
+    if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); $('zurueck').click(); return true; }
+    const id = !e.ctrlKey && WERKZEUG_TASTE[e.key.toLowerCase()];
+    if (!id) return false;
+    e.preventDefault(); fensterSchliessen(); werkzeugWaehlen(ui.werkzeug === id ? null : id); return true;
+  }
   function tastenkuerzel(e) {
+    if (bauTasten(e)) return;
     if (ui.menueOffen || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.closest('input, select, textarea')) return;
     const tempo = t => { ui.spiel.tempoSetzen(t); ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); };
     const fertig = () => { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); };   // sonst drückt die Leertaste zusätzlich den zuletzt angeklickten Knopf
@@ -324,14 +325,14 @@ export function eingabenEinrichten() {
     if ((e.key === 'b' || e.key === 'B') && !ui.ziehen && !ui.tragen && (ui.editorOffen || !fensterOffen())) { editorUmschalten(!ui.editorOffen); return fertig(); }
   }
 
-  // Escape: erst Ziehen abbrechen, dann Fenster schließen (auch das Raummenü), dann Untermenü der Bauleiste, dann Editor schließen, dann Hauptmenü öffnen
+  // Escape: erst Ziehen abbrechen, dann Fenster schließen (auch das Raummenü), dann Werkzeug abwählen, dann Editor schließen, dann Hauptmenü öffnen
   document.addEventListener('keydown', e => {
     if ((e.key === 'r' || e.key === 'R') && ui.editorOffen && !e.target.closest('input')) { drehen(); return; }
     if (e.key !== 'Escape') return tastenkuerzel(e);
     if (ui.menueOffen) return menueEscape();
     if (ui.ziehen || ui.tragen) return abbrechen();
     if (fensterOffen()) return fensterSchliessen();
-    if (ui.editorOffen && imUntermenue()) return hauptmenueZeigen();   // Bauleiste: aus dem Untermenü zurück (26.11.)
+    if (ui.editorOffen && werkzeugGewaehlt()) return werkzeugWaehlen(null);   // Bauleiste: erst abwählen, dann schließen (Redesign 04.12.)
     if (ui.editorOffen) return editorUmschalten(false);
     menueOeffnen();   // nichts mehr offen: Hauptmenü
   });
@@ -356,7 +357,6 @@ export function eingabenEinrichten() {
   $('testGeld').textContent = TEXTE.testGeld;
   $('testGeldBetrag').setAttribute('aria-label', TEXTE.testGeldFeld);
   $('testGeld').addEventListener('click', () => { if (ui.spiel.testGeld($('testGeldBetrag').value) === 'ok') fertig(); });
-  sicherKnopf($('neu'), TEXTE.seite.neu, TEXTE.seite.neuSicher, zuruecksetzen);
   $('editorAuf').addEventListener('click', () => editorUmschalten(true));
   $('editorZu').addEventListener('click', () => editorUmschalten(false));
   $('hinweis').textContent = hinweisFuer(ui.werkzeug);

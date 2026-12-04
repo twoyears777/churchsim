@@ -34,7 +34,8 @@ export const HILFE = {
       id: 'bauen',
       titel: 'Bauen',
       inhalt: [
-        'Mit „Bauen“ öffnest du den Bau-Modus. Die Zeit ist dann angehalten. Unten siehst du die Bauleiste mit den Reitern Bauen, Gottesdienst, Kirchkaffee, Deko und Außen. Ein Klick auf ein Kärtchen wählt das Werkzeug.',
+        // Redesign Baumenü (04.12.) – ENTWURF von Claude, Lukas formuliert selbst
+        'Mit „Bauen“ (Taste B) öffnest du den Bau-Modus. Die Zeit ist dann angehalten. Oben in der Bauleiste stehen die Reiter: „Bauen“ für Wände, Türen und Fenster, darunter je ein Reiter für jeden Raum (in der Farbe des Raums) und „Deko & Gelände“ für Pflanzen, Wege und Außendeko. Ein Klick auf ein Kärtchen wählt das Werkzeug, ein zweiter Klick wählt es wieder ab. Fährst du mit der Maus über ein Kärtchen, siehst du, was es kostet und was es bringt.',
         { punkte: [
           `**Wand:** Zieh ein Rechteck – daraus werden die Wände eines Raums. Jedes neue Wandstück kostet ${BAUKOSTEN.wand} €.`,   // Zusatz ENTWURF 25.11.
           '**Tür:** Klicke auf eine Wand, um eine Tür zu setzen oder wieder zu entfernen. Jeder Raum braucht eine Tür.',
@@ -44,7 +45,8 @@ export const HILFE = {
           `**Abriss:** Zieh über einen Bereich, um Wände und Möbel abzureißen. Zurück gibt es anfangs ${Math.round(ABRISS.anteil * 100)} % des Preises, mit jeder Woche seit dem Bauen ${Math.round(ABRISS.anteil * 100 / ABRISS.wochen)} % weniger – nach ${ABRISS.wochen} Wochen nichts mehr.`,
           '**Außen:** Straße, Parkplätze und Bushaltestelle (siehe „Einzugsgebiet“). Parkplätze dreht man mit R. Dazu Wege und Außendeko (siehe „Bekanntheit, Passanten und Pforte“).',   // Zusatz ENTWURF 25.11.
           'Unter der Maus zeigt ein grüner oder roter Umriss, ob ein Möbel dort passt.',
-          '**Rückgängig** nimmt den letzten Schritt zurück, **Neu** fängt das Grundstück neu an.',
+          '**Rückgängig** (Strg+Z) nimmt den letzten Schritt zurück. Ein neues Spiel startest du im Hauptmenü.',
+          '**Tasten:** W Wand, T Tür, F Fenster, G Raum festlegen, X Abriss, R drehen, Rechtsklick oder Esc wählt ab.',   // ENTWURF von Claude (04.12.)
           'Gebaut werden kann nur auf dem eigenen Grundstück.'
         ] }
       ]
@@ -53,7 +55,7 @@ export const HILFE = {
       id: 'raeume',
       titel: 'Räume',
       inhalt: [
-        'Mit „Raum festlegen“ klickst du in einen fertigen Raum und gibst ihm eine Funktion.',
+        'Mit „Raum festlegen“ (Reiter „Bauen“) klickst du in einen fertigen Raum und gibst ihm eine Funktion. Ohne gewähltes Werkzeug geht das auch direkt.',
         { punkte: [
           `**Gottesdienstraum** (mindestens ${groesse('gottesdienst')} Kästchen): Hier finden Gottesdienste und Lobpreisgottesdienste statt.`,
           `**Kirchkaffee** (mindestens ${groesse('kirchkaffee')} Kästchen): braucht eine Verbindungstür zu einem Gottesdienstraum. Nach dem Gottesdienst und zu eigenen Öffnungszeiten gibt es hier Kaffee.`,

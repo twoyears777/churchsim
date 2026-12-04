@@ -105,7 +105,7 @@ function malen() {
   zeichne(ctx, karte, ui.ansicht, {
     engine: !!grafik,
     vorschau, konflikte: vorschau && vorschau.konflikte || [], auswahl, preisSchild, geist, raster: ui.editorOffen,
-    schwebe: ui.editorOffen && !z && ui.werkzeug ? ui.schwebe : null, tragen: ui.tragen, getragen: ui.tragen ? ui.tragen.id : null,
+    schwebe: ui.editorOffen && !z && ui.werkzeug && ui.werkzeug !== 'raum' ? ui.schwebe : null, tragen: ui.tragen, getragen: ui.tragen ? ui.tragen.id : null,
     markiert: f && f.art === 'besucher' ? f.id : null, zahlen: zahlenAnzeigen(karte.zahlen)
   });
   anzeigenAktualisieren();
