@@ -9,7 +9,9 @@ Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
 ## Gesammelt für 0.1.31
 
-(noch nichts)
+- **Sicherheit:** Kästchen-Angaben an der Schalterwand werden geprüft – unsinnige Werte (keine Zahl, unendlich, riesig) ließen das Spiel vorher endlos rechnen bzw. kaputte Zahlen speichern (`KAESTCHEN` in `spiel.js`). Mitgliedsbeitrag lehnt „keine Zahl“ ab (vorher wurden Beitrag und Haltung zu NaN). Gefunden vom erweiterten Zufallsbedienung-Test.
+- **Stabilität:** Zufallsbedienung-Test bedient jetzt alle Befehle und Abfragen der Schalterwand (Feste, Forschung, Büro-Boni, Schulungen, Seelsorge, Rack, Bus, Werbung …).
+- **Ordnung:** doppelt abgeschriebene Helfer (Weglänge, Ehrenamtliche, Menschen suchen) stehen nur noch an einer Stelle (`pfadLaenge` in `wege.js`, Rest in `personen.js`).
 
 ## Offene Entscheidungen für Lukas
 
