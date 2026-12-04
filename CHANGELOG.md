@@ -3,6 +3,16 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.30
+
+**Stabilität**
+- Neuer Prüflauf: Das Spiel wird tausende Male zufällig bedient (bauen, abreißen, Möbel, Dienstplan, Rückgängig, Speichern und Laden) – ohne Absturz
+- Behoben: Die Frau des Pastors bekam in einem neuen Spiel ihre Fähigkeiten erst nach dem ersten Laden
+- Alle Fenster des Spiels werden jetzt bei jeder Prüfung einmal geöffnet
+
+**Technik**
+- Aufgeräumt: Die Fenster sind nach Bereichen in eigene Dateien aufgeteilt, ungenutzte Teile entfernt – im Spiel ändert sich nichts
+
 ## 0.1.29
 
 **Stabilität**
