@@ -3,6 +3,19 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.29
+
+**Stabilität**
+- Neuer Prüflauf: Ein ganzes Spieljahr wird automatisch durchgespielt (Ausbau, Forschung, Speichern und Laden) – ohne Fehler
+- Auch mit 250 Menschen in der Gemeinde läuft das Spiel flüssig
+
+**Leistung**
+- Deutlich weniger Rechenarbeit: Wege, Möbel und Parkplätze werden gemerkt, solange nichts gebaut wird
+- Pro Bild wird nur noch das Nötigste abgefragt – das Spiel läuft ruhiger, besonders bei hohem Tempo
+
+**Sicherheit**
+- Geladene Spielstände werden vorher geprüft und gesäubert: kaputte oder manipulierte Dateien können das Spiel nicht mehr stören
+
 ## 0.1.28
 
 **Bauen**

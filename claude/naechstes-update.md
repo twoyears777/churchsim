@@ -4,17 +4,12 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.28 (03.12.2026)
-**Nächste Version:** 0.1.29
+**Live im Spiel:** 0.1.29 (04.12.2026)
+**Nächste Version:** 0.1.30
 
-## Gesammelt für 0.1.29
+## Gesammelt für 0.1.30
 
-Schwerpunkt: Stabilität, Leistung, Sicherheit (Lukas, 03.12.2026: „ausführliche Stabilitäts-, Performance- und Sicherheitsupdates … Qualität vor Tempo“).
-
-- **Jahreslauf-Test** (`tests/jahreslauf.test.mjs`): spielt ein ganzes Spieljahr im echten Betrieb mit Ausbau, Forschung und Speichern/Laden; prüft jede Abfrage auf kaputte Zahlen. Ergebnis: 52 Wochen ohne Fehler (Ostern ersetzt den Gottesdienst – richtig so).
-- **Leistung:** Möbel-Verzeichnis ohne Textschlüssel, Wegsuche ohne Speicher-Müll, Dauer-Merkzettel für Wege/Wiesen-Karte/Parkplätze (`dauerhaftGemerkt` in `durchgang.js`), Zeichnen fragt pro Bild nur noch `uhr()` statt `lage()` ab. Jahreslauf 107 s → 41 s bei identischem Ergebnis, `lage()` 2,0 → 1,1 ms.
-- **Große Gemeinde (250 Menschen) geprüft:** läuft flüssig (0,6 ms je Bild). Wegsuche nutzt jetzt eine fertige Hindernis-Karte (`figurenHindernis` in `wege.js`) statt bei jedem Kästchen alle Personen durchzugehen – Ergebnis identisch. Bleibt: ein kurzer Ruckler (ca. 0,2 s) beim Auslosen der Gäste und zum Beginn, weil jeder Gast seinen Weg berechnet; schneller ginge es nur mit leicht anderen Laufwegen – von Claude festgelegt: so gelassen.
-- **Sicherheit:** geladene Spielstände werden gesäubert und geprüft (`src/kern/sicherheit.js`, Test `tests/sicherheit.test.mjs`): kein HTML-Code in Namen, keine gefährlichen Schlüssel, keine riesigen Karten, keine kaputten Zahlen.
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -37,6 +32,15 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.29 (04.12.2026)
+
+Schwerpunkt: Stabilität, Leistung, Sicherheit (Lukas, 03.12.2026: „ausführliche Stabilitäts-, Performance- und Sicherheitsupdates … Qualität vor Tempo“).
+
+- **Jahreslauf-Test** (`tests/jahreslauf.test.mjs`): spielt ein ganzes Spieljahr im echten Betrieb mit Ausbau, Forschung und Speichern/Laden; prüft jede Abfrage auf kaputte Zahlen. Ergebnis: 52 Wochen ohne Fehler (Ostern ersetzt den Gottesdienst – richtig so).
+- **Leistung:** Möbel-Verzeichnis ohne Textschlüssel, Wegsuche ohne Speicher-Müll, Dauer-Merkzettel für Wege/Wiesen-Karte/Parkplätze (`dauerhaftGemerkt` in `durchgang.js`), Zeichnen fragt pro Bild nur noch `uhr()` statt `lage()` ab. Jahreslauf 107 s → 41 s bei identischem Ergebnis, `lage()` 2,0 → 1,1 ms.
+- **Große Gemeinde (250 Menschen) geprüft:** läuft flüssig (0,6 ms je Bild). Wegsuche nutzt jetzt eine fertige Hindernis-Karte (`figurenHindernis` in `wege.js`) statt bei jedem Kästchen alle Personen durchzugehen – Ergebnis identisch. Bleibt: ein kurzer Ruckler (ca. 0,2 s) beim Auslosen der Gäste und zum Beginn, weil jeder Gast seinen Weg berechnet; schneller ginge es nur mit leicht anderen Laufwegen – von Claude festgelegt: so gelassen.
+- **Sicherheit:** geladene Spielstände werden gesäubert und geprüft (`src/kern/sicherheit.js`, Test `tests/sicherheit.test.mjs`): kein HTML-Code in Namen, keine gefährlichen Schlüssel, keine riesigen Karten, keine kaputten Zahlen.
 
 ### 0.1.28 (03.12.2026)
 Seit 03.12.2026 arbeitet Claude als „Gamestudio“ selbstständig auf ein Steam-reifes Spiel hin (Fahrplan: `claude/fahrplan-steam.md`).
