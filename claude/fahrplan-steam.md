@@ -37,8 +37,8 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 
 ## Etappe F – HUD und Menüführung (Wunsch von Lukas, 04.12.2026: „sehr, sehr viel – sollte genretypisch sein“)
 Kommt vor dem Ton. Vorbild: Aufbau-/Management-Spiele wie Prison Architect, Two Point Hospital, Cities: Skylines.
-- [ ] Bestandsaufnahme: alle Leisten, Knöpfe, Fenster und Einblendungen auflisten, mit Bildschirmfoto (`claude/hud-bestand.md`)
-- [ ] Entwurf „genretypisches HUD“ (`claude/spielprinzip-hud.md`): oben schmale Leiste nur mit dem Wichtigsten (Geld, Datum/Uhr, Tempo, Bekanntheit/Heiligkeit), Menüs nach Bereichen gebündelt (Bauen · Gemeinde · Mitarbeiter · Finanzen · Ziele), Fenster einheitlich (gleiche Größe, Kopf, Schließen, Reiter), Einblendungen als Benachrichtigungs-Stapel statt Text in der Leiste, Tooltips statt Dauertexte
+- [x] Bestandsaufnahme: alle Leisten, Knöpfe, Fenster und Einblendungen (`claude/hud-bestand.md`, 04.12.; Bildschirmfoto fehlt noch)
+- [x] Entwurf „genretypisches HUD“ (`claude/spielprinzip-hud.md`): oben schmale Leiste nur mit dem Wichtigsten (Geld, Datum/Uhr, Tempo, Bekanntheit/Heiligkeit), Menüs nach Bereichen gebündelt (Bauen · Gemeinde · Mitarbeiter · Finanzen · Ziele), Fenster einheitlich (gleiche Größe, Kopf, Schließen, Reiter), Einblendungen als Benachrichtigungs-Stapel statt Text in der Leiste, Tooltips statt Dauertexte
 - [ ] Umbau in kleinen Schritten, je Schritt eine Version, Tests + Bildschirmfoto je Schritt
 - [ ] Lukas entscheidet über Aussehen und Texte (alles Entwurf bis zur Freigabe)
 
