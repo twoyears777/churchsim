@@ -88,5 +88,8 @@ assert.deepEqual(b.dienst, a.dienst, 'Dienstplan bleibt beim Laden gleich');
 wieder.tempoSetzen(50);
 for (let i = 0; i < 300; i++) wieder.tick(0.04);
 assert.ok(wieder.lage().stunde !== undefined && Number.isFinite(wieder.lage().konto));
+// Einführung „Erste Schritte“ (0.1.33): ein normal aufgebautes Spiel hakt alle Schritte ab
+const ef = wieder.einfuehrungInfo();
+assert.ok(ef.fertig, 'Erste Schritte erledigt: ' + JSON.stringify(ef.schritte.filter(x => !x.erledigt)));
 assert.doesNotThrow(() => { wieder.karte(); wieder.kalenderInfo(); wieder.kalenderInfo(-1); wieder.finanzInfo(); wieder.menschen(); wieder.mitgliederInfo(); wieder.dienstplan(); });
 console.log(`dauerlauf.test.mjs: alles in Ordnung (${WOCHEN} Wochen, ${tassen} Tassen, Seelsorge ${gesehen.seelsorge}×, Feste ${gesehen.fest}×)`);

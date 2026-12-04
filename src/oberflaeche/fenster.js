@@ -113,6 +113,7 @@ export function fensterEinrichten() {
     else if (b.hasAttribute('data-zurueck')) { delete f.platz; delete f.waehlen; }
     else if (b.dataset.hilfe) f.thema = b.dataset.hilfe;               // Hilfe: Thema öffnen
     else if (b.hasAttribute('data-hilfe-zurueck')) delete f.thema;     // Hilfe: zurück zur Themenliste
+    else if (b.hasAttribute('data-einfuehrung-an')) { spiel.einfuehrungZeigen(true); ui.speichern(); }   // Erste Schritte wieder zeigen (0.1.33)
     else if (b.hasAttribute('data-schicht-neu')) f.waehlen = true;
     else if (b.dataset.schichtWeg !== undefined) (f.art === 'lager' ? spiel.lagerZeitEntfernen : spiel.schichtEntfernen)(f.nr, Number(b.dataset.schichtWeg));
     else if (b.dataset.schicht) {   // Öffnungszeit (Kirchkaffee) bzw. Logistik-Zeit (Lager, 27.11.) hinzufügen

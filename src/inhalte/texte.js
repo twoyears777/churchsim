@@ -1208,6 +1208,24 @@ export const TEXTE = {
   },
   // Schichtbetrieb (27.11.) – ENTWÜRFE von Claude: geänderte Texte, wo Ehrenamtliche über den Dienstplan kommen
   // ---- Etappenziele (0.1.25) – ENTWÜRFE von Claude, Lukas formuliert selbst ----
+  // Einführung „Erste Schritte“ (0.1.33, Etappe D). ENTWURF von Claude – Lukas formuliert selbst.
+  einfuehrung: {
+    titel: 'Erste Schritte',
+    stand: (n, g) => `${n}/${g}`,
+    ausblenden: 'Ausblenden',
+    einblenden: 'Erste Schritte wieder zeigen',
+    fertig: 'Geschafft! Deine Gemeinde läuft. Weiter geht es mit den Zielen oben.',
+    schritte: {
+      raum: { titel: 'Gottesdienstraum bauen', tipp: 'Klicke unten auf „Bauen“, ziehe Wände auf und lege mit einem Klick in den Raum seine Funktion „Gottesdienstraum“ fest.' },
+      fertig: { titel: 'Raum fertigstellen', tipp: 'Der Raum braucht eine Tür und die Mindestgröße (siehe Spicker oben rechts beim Bauen).' },
+      stuehle: { titel: 'Stühle aufstellen', tipp: 'Stelle im Gottesdienstraum mindestens 5 Stühle auf – jeder Besucher braucht einen Platz.' },
+      veranstaltung: { titel: 'Gottesdienst einstellen', tipp: 'Klicke auf „Fertig“, dann auf den Raum und stelle im Raum-Fenster einen Gottesdienst ein.' },
+      leitung: { titel: 'Pastor einteilen', tipp: 'Öffne links den Dienstplan, Reiter „Hauptamt“, und setze Pastor Harder beim Gottesdienst auf „Leitung“.' },
+      gottesdienst: { titel: 'Ersten Gottesdienst feiern', tipp: 'Lass die Zeit laufen (Knöpfe oben) bis Sonntag – die ersten Besucher kommen.' },
+      kirchkaffee: { titel: 'Kirchkaffee bauen', tipp: 'Baue einen Raum „Kirchkaffee“ mit Kaffeemaschine und Theke – nach dem Gottesdienst gibt es Kaffee.' },
+      ehrenamt: { titel: 'Ehrenamtliche einteilen', tipp: 'Wer mithelfen will, steht im Dienstplan unter „Ehrenamt“. Gib ihm eine Schicht, z. B. am Kirchkaffee.' }
+    }
+  },
   ziele: {
     knopf: (erreicht, gesamt) => `Ziele ${erreicht}/${gesamt}`,
     titel: 'Ziele',

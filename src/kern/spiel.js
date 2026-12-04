@@ -68,6 +68,7 @@ import { ortAnlegen, passantenPositionen, ortMeldung, mensch, neugierChance, neu
 import { gelaende, aushaenge, aushangGilt, aushangSetzen } from './gelaende.js';
 import { GELAENDE, SCHAUKASTEN } from '../inhalte/gelaende.js';
 import { zieleAnlegen, zieleInfo, zielMeldung } from './ziele.js';
+import { einfuehrungAnlegen, einfuehrungInfo, einfuehrungZeigen } from './einfuehrung.js';
 import { wohnungBoni } from './wohnung.js';
 import { seelsorgeAnlegen, anfrageOffen, anfrageInfo, anfrageSeelsorger, ablehnen as seelsorgeAblehnen, raten as seelsorgeRaten,
   schliessen as seelsorgeZu, seelsorgePositionen, seelsorgeUnterwegs } from './seelsorge.js';
@@ -106,6 +107,7 @@ export function spielAnlegen(z, zufall = Math.random) {
   jugendpastorAnlegen(z);   // Jugendpastor (27.11.): kommt am Montag 8:00 der 3. Woche
   buehneAnlegen(z);   // Bühne im Gottesdienstraum (27.11.)
   zieleAnlegen(z);   // Etappenziele (0.1.25)
+  einfuehrungAnlegen(z);   // Einführung „Erste Schritte“ (0.1.33): alte Spielstände mit Gottesdienst starten ohne Liste
   dienstAnlegen(z);   // Dienstplan der Ehrenamtlichen (27.11.): Schichtbetrieb für neue und alte Spielstände
   return z;
 }
@@ -667,6 +669,10 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     },
     // Etappenziele (0.1.25): Etappen mit Zielen, Stand und ob erreicht (ziele.js)
     zieleInfo() { return kopie(zieleInfo(z, raeume)); },
+    // Einführung „Erste Schritte“ (0.1.33): Schritte mit erledigt, aktueller Schritt, ausgeblendet? (einfuehrung.js)
+    einfuehrungInfo() { return kopie(einfuehrungInfo(z, raeume)); },
+    // Liste „Erste Schritte“ ein- (true) oder ausblenden (false) → 'ok'
+    einfuehrungZeigen(an) { return einfuehrungZeigen(z, !!an); },
     // Menü „Mitarbeiter“ (27.11.): Ehrenamtliche mit Schichten, Termine der Woche mit ihren Stellen (dienst.js)
     dienstplan() { return kopie(dienstplanInfo(z, raeume)); },
     // Schulungen eines Ehrenamtlichen fürs Menü „Mitarbeiter“ (null bei Hauptamtlichen); ende = Spielminute, Text macht die Oberfläche

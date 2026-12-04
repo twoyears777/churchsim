@@ -5,6 +5,7 @@ import { spielStarten, spielstandLesen } from '../kern/spiel.js';
 import { ui, $, euro } from './ui.js';
 import { ladenText, speichern, sicherungAnlegen } from './speicher.js';
 import { anzeigenEinrichten, anzeigenAktualisieren } from './anzeigen.js';
+import { einfuehrungEinrichten, einfuehrungAktualisieren } from './einfuehrung.js';
 import { fensterEinrichten } from './fenster.js';
 import { eingabenEinrichten, figurenMerken } from './eingaben.js';
 import { aktualisierungStarten } from './aktualisieren.js';
@@ -101,6 +102,7 @@ function malen() {
     markiert: f && f.art === 'besucher' ? f.id : null, zahlen: zahlenAnzeigen(karte.zahlen)
   });
   anzeigenAktualisieren();
+  einfuehrungAktualisieren();   // Liste „Erste Schritte“ (0.1.33)
   if (ui.editorOffen) bauleisteAktualisieren();
 }
 ui.malen = malen;
@@ -149,6 +151,7 @@ document.addEventListener('keydown', e => {
 });
 
 anzeigenEinrichten();
+einfuehrungEinrichten();
 fensterEinrichten();
 eingabenEinrichten();
 new ResizeObserver(groesseAnpassen).observe(flaeche);

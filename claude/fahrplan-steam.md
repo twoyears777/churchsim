@@ -32,7 +32,7 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 - [x] Kirchkaffee wächst mit der Gemeinde (Vorschlag D) – nicht nötig: wächst mit dem Ausbau von 40 € auf ca. 190 € pro Woche (Messung 04.12., Von Claude festgelegt)
 
 ## Etappe D – Inhalt: Einstieg und Ziele
-- [ ] Einführung für die erste Spielstunde (Schritt für Schritt)
+- [x] Einführung für die erste Spielstunde (Schritt für Schritt) – 0.1.33: Liste „Erste Schritte“ (Entwurf)
 - [ ] Etappenziele ausbauen, Abschluss-Ziel („Gemeinde fertig“)
 
 ## Etappe E – Abrunden

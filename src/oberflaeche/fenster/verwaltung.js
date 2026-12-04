@@ -81,7 +81,8 @@ export function hilfeFenster(f) {
   const H = HILFE, thema = f.thema !== undefined ? H.themen.find(t => t.id === f.thema) : null;
   if (!thema) {
     const liste = H.themen.map(t => `<button class="hilfe-thema" data-hilfe="${t.id}">${esc(t.titel)}</button>`).join('');
-    return `<h2>${H.titel}</h2><p class="unter">${H.info}</p><div class="hilfe-themen">${liste}</div>`;
+    const wieder = ui.spiel.einfuehrungInfo().aus ? `<div class="zeile"><button data-einfuehrung-an>${TEXTE.einfuehrung.einblenden}</button></div>` : '';   // 0.1.33
+    return `<h2>${H.titel}</h2><p class="unter">${H.info}</p><div class="hilfe-themen">${liste}</div>${wieder}`;
   }
   const inhalt = thema.inhalt.map(b => typeof b === 'string' ? `<p class="hilfe-text">${fett(b)}</p>`
     : `<ul class="hilfe-punkte">${b.punkte.map(pk => `<li>${fett(pk)}</li>`).join('')}</ul>`).join('');

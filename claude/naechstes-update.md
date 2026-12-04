@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.32 (04.12.2026)
-**Nächste Version:** 0.1.33
+**Live im Spiel:** 0.1.33 (04.12.2026)
+**Nächste Version:** 0.1.34
 
-## Gesammelt für 0.1.33
+## Gesammelt für 0.1.34
 
 (noch nichts)
 
@@ -17,7 +17,7 @@ Aus der Bestandsaufnahme vom 01.12.2026 (0.1.25):
 
 - **Wirtschaft im mittleren/späten Spiel:** Messungen in `claude/vorschlag-wirtschaft.md`. Gebaut: große Anschaffungen (0.1.32). Kirchkaffee wächst mit dem Ausbau (kein Umbau nötig). **Offen für Lukas:** Dauerspenden werden im 2. Spieljahr zur größten Einnahme (bis 100 € je Spender) – deckeln oder so lassen?
 - **Etappenziele:** Ziele, Zahlen, Namen und Texte sind Entwürfe (`claude/spielprinzip-etappenziele.md`, `src/inhalte/ziele.js`, `TEXTE.ziele`).
-- **Neue Entwurfs-Texte:** Hinweise zum Dienstplan (`fehltLeitung`, `fehltSaal`, Kacheln), Hilfe „Erste Schritte“, „Mitarbeiter“, „Kirchkaffee“, Zeile „Tasten“.
+- **Neue Entwurfs-Texte:** Liste „Erste Schritte“ (`TEXTE.einfuehrung`, 0.1.33), Hinweise zum Dienstplan (`fehltLeitung`, `fehltSaal`, Kacheln), Hilfe „Erste Schritte“, „Mitarbeiter“, „Kirchkaffee“, Zeile „Tasten“.
 - **Tests:** Die meisten älteren Tests laufen weiter ohne Dienstplan (`tests/hilfen/ohne-erster.mjs`); umgestellt ist noch keiner, neu ist nur der Dauerlauf.
 - **Noch nicht gebaut:** mehrere Spielstände/Export, Ton. (Zoom gibt es seit 0.1.26.)
 - **Grafik (0.1.26):** Alles Aussehen ist Entwurf – Farbwelt, Umriss, Bodenbelag je Raumtyp, Oberteil-Farben für Haupt- und Ehrenamt (Lila, Orange), Details an Möbeln. Siehe Tabelle „Church-Sim – Grafikplan“ im Drive. Für den Zoom gibt es noch keinen Hilfe-Text.
@@ -32,6 +32,10 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.33 (04.12.2026)
+- **Einführung „Erste Schritte“ (Von Claude festgelegt, Entwurf):** Liste oben links mit 8 Schritten (Gottesdienstraum bauen, fertigstellen, 5 Stühle, Gottesdienst einstellen, Pastor einteilen, ersten Gottesdienst feiern, Kirchkaffee, Ehrenamtliche einteilen), hakt sich am Spielstand ab, ausblendbar, über die Hilfe wieder einblendbar; alte Spielstände mit Gottesdienst starten ohne Liste. Schritte, Texte und Aussehen sind Entwürfe für Lukas. Test: `node tests/einfuehrung.test.mjs`.
+- **Messung:** Kirchkaffee wächst mit dem Ausbau (40 € → ca. 190 € pro Woche) – Vorschlag D nicht nötig (Von Claude festgelegt).
 
 ### 0.1.32 (04.12.2026)
 - **Große Anschaffungen (Von Claude festgelegt, Entwurf):** teure späte Ziele für das Geld (Vorschlag A aus `vorschlag-wirtschaft.md`). Im Gottesdienstraum: Taufbecken 400 € (ab Bekanntheit 30, 1 pro Raum, +2 Haltung), Scheinwerfer 300 € (ab 40, höchstens 2, Kollekte ×1,05 je Stück), Orgel 2.500 € (ab 60, 3 × 1 Kästchen, 1 pro Raum, +4 Haltung). Draußen: Brunnen 1.000 € (ab 50, 2 × 2, Wert „Gelände“ +12). Alle in der Bausteintabelle; Grafiken aus dem Katalog. Preise, Wirkung und Namen sind Entwürfe für Lukas. Test: `node tests/anschaffungen.test.mjs`.

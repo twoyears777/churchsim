@@ -3,6 +3,15 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.33
+
+**Einstieg**
+- Neu: Liste „Erste Schritte“ führt durch die erste Spielstunde – vom ersten Raum bis zum ersten Ehrenamtlichen; jeder Schritt hakt sich von selbst ab
+- Die Liste lässt sich ausblenden und über die Hilfe wieder zeigen
+
+**Technik**
+- Messung: Das Kirchkaffee wächst mit, wenn man es ausbaut
+
 ## 0.1.32
 
 **Inhalt**
