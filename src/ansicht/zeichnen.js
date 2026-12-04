@@ -237,6 +237,11 @@ export function zeichne(ctx, z, ansicht, extra = {}) {
     const fs = extra.geist.felder, minX = Math.min(...fs.map(f => f.x)), minY = Math.min(...fs.map(f => f.y));
     const w = Math.max(...fs.map(f => f.x)) - minX + 1, h = Math.max(...fs.map(f => f.y)) - minY + 1;
     ctx.strokeRect(ox + minX * k + 1.5, oy + minY * k + 1.5, w * k - 3, h * k - 3);
+    // Stuhl: Pfeil zeigt, wohin er schauen wird (04.12.)
+    if (extra.geist.blick != null) {
+      const [dx, dy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][extra.geist.blick], cx = ox + (minX + 0.5) * k, cy = oy + (minY + 0.5) * k, l = k * 0.32, q = k * 0.14;
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(cx + dx * l, cy + dy * l); ctx.lineTo(cx - dx * q * 0.5 - dy * q * 1.6, cy - dy * q * 0.5 + dx * q * 1.6); ctx.lineTo(cx - dx * q * 0.5 + dy * q * 1.6, cy - dy * q * 0.5 - dx * q * 1.6); ctx.closePath(); ctx.fill();
+    }
   }
 
   // „+1 €“ über Kunden, „−5 €“ über dem Ehrenamtlichen: steigen kurz auf und verblassen (anteil 0 → 1)

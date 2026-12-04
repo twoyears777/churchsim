@@ -171,6 +171,8 @@ export function fensterEinrichten() {
     else if (b.dataset.plan) { const [tag, slot] = b.dataset.plan.split(':'); spiel.terminSetzen(f.nr, f.platz ?? 0, Number(tag), slot); }
     else if (b.hasAttribute('data-verbessern')) spiel.stuhlVerbessern(f.x, f.y);
     else if (b.hasAttribute('data-alle-verbessern')) spiel.alleStuehleVerbessern(f.x, f.y);
+    else if (b.hasAttribute('data-stuhl-drehen')) spiel.stuhlDrehen(f.x, f.y);           // Stuhl drehen (04.12.)
+    else if (b.hasAttribute('data-stuhl-ausrichten')) spiel.stuehleAusrichten(f.x, f.y);
     else if (b.hasAttribute('data-moebel-verbessern')) spiel.moebelVerbessern(f.x, f.y);   // Stufen (27.11.)
     else if (b.hasAttribute('data-moebel-alle')) spiel.alleMoebelVerbessern(f.x, f.y);
     else if (b.dataset.rack) spiel.rackEinbauen(f.x, f.y, b.dataset.rack, b.dataset.rackId || null);   // Tontechnikrack (27.11.)

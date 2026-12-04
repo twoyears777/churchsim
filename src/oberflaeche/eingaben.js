@@ -237,7 +237,7 @@ function loslassen(e) {
         if (da.art === 'tonrack') return fensterOeffnen({ art: 'rack', x: da.x, y: da.y });
         if (ui.spiel.moebelStufeInfo(da.x, da.y)) return fensterOeffnen({ art: 'verbessern', x: da.x, y: da.y });
       } }
-    const ergebnis = spiel.moebelKaufen(ui.werkzeug, f.x, f.y, ui.dreh);      // entfernen nur per Abriss
+    const ergebnis = spiel.moebelKaufen(ui.werkzeug, f.x, f.y, ui.dreh, ui.werkzeug === 'stuhl' ? ui.stuhlBlick ?? null : null);      // entfernen nur per Abriss
     const typ = spiel.moebelArten().find(m => m.id === ui.werkzeug);
     if (ergebnis === 'geld') {
       kurzerHinweis(typ.id === 'stuhl' ? TEXTE.stuhl.nichtGenugGeld(euro(typ.kosten)) : TEXTE.nichtGenugGeld(typ.name, euro(typ.kosten)));
@@ -267,8 +267,16 @@ function loslassen(e) {
 }
 
 // Parkplatz drehen (quer ↔ längs)
-const drehbar = () => { const m = ui.spiel.moebelArten().find(x => x.id === ui.werkzeug); return !!(m && m.drehbar); };   // Baum 2×2: nicht drehbar
-function drehen() { if (drehbar()) { ui.dreh = !ui.dreh; ui.malen(); } }
+// Stuhl drehen (04.12.): zu Kanzel/Altar (automatisch) → oben → rechts → unten → links → automatisch …
+const drehbar = () => { if (ui.werkzeug === 'stuhl') return true; const m = ui.spiel.moebelArten().find(x => x.id === ui.werkzeug); return !!(m && m.drehbar); };   // Baum 2×2: nicht drehbar
+const STUHL_FOLGE = [null, 2, 1, 0, 3];
+function drehKnopf() { $('drehen').textContent = ui.werkzeug === 'stuhl' ? TEXTE.bauleiste.drehenStuhl(ui.stuhlBlick == null ? TEXTE.bauleiste.richtungAuto : TEXTE.stuhl.richtungen[ui.stuhlBlick]) : TEXTE.bauleiste.drehen; }
+function drehen() {
+  if (!drehbar()) return;
+  if (ui.werkzeug === 'stuhl') ui.stuhlBlick = STUHL_FOLGE[(STUHL_FOLGE.indexOf(ui.stuhlBlick ?? null) + 1) % STUHL_FOLGE.length];
+  else ui.dreh = !ui.dreh;
+  drehKnopf(); ui.malen();
+}
 
 function editorUmschalten(offen) {
   ui.editorOffen = offen; ui.ziehen = null; ui.tragen = null;
@@ -329,7 +337,7 @@ export function eingabenEinrichten() {
   });
 
   bauleisteEinrichten({
-    beiWahl: id => { $('hinweis').textContent = hinweisFuer(id); $('hinweis').classList.remove('warnung'); $('drehen').hidden = !drehbar(); fensterSchliessen(); ui.malen(); },
+    beiWahl: id => { $('hinweis').textContent = hinweisFuer(id); $('hinweis').classList.remove('warnung'); $('drehen').hidden = !drehbar(); drehKnopf(); fensterSchliessen(); ui.malen(); },
     beiMenue: () => { $('hinweis').textContent = hinweisFuer(null); $('hinweis').classList.remove('warnung'); fensterSchliessen(); },
     beiBus: () => { $('hinweis').textContent = HINWEISE.bushaltestelle; fensterOeffnen({ art: 'bus' }); }
   });

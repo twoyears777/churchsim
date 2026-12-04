@@ -3,6 +3,14 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.45
+
+**Stühle**
+- Jede Stufe hat jetzt ein festes Aussehen – keine zufälligen Farben mehr. Holzstuhl, Polsterstuhl, Komfortstuhl und der edle Stuhl sehen jeweils gleich aus, so sieht man sofort, was schon verbessert ist
+- Stühle haben eine Blickrichtung: beim Aufstellen mit „Drehen“ (R) wählen – „zu Kanzel/Altar“ oder eine feste Richtung
+- Im Stuhl-Fenster: „Drehen“ dreht den Stuhl, „Alle Stühle im Raum so ausrichten“ stellt alle gleich
+- Alte Spielstände: Stühle schauen zur nächsten Kanzel oder zum Altar
+
 ## 0.1.44
 
 **Stabilität**

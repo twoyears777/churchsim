@@ -55,14 +55,19 @@ export function moebelEntfernen(z, x0, y0, x1, y1) {
   return weg;
 }
 
+// Gültige Blickrichtung eines Stuhls (0–3)?
+export const istBlick = b => Number.isInteger(b) && b >= 0 && b <= 3;
+
 // Kaufen mit Geld: 'ok', 'geld' (zu wenig Geld) oder 'platz' (dort geht nichts hin)
-export function moebelKaufen(z, art, x, y, istBesetzt = () => false, dreh = false) {
+// blick (nur Stühle): wohin der Stuhl schaut – 0 nach unten, 1 nach rechts, 2 nach oben, 3 nach links (04.12., Wunsch von Lukas)
+export function moebelKaufen(z, art, x, y, istBesetzt = () => false, dreh = false, blick = null) {
   const typ = MOEBEL.find(m => m.id === art) || {}, preis = typ.kosten || 0;
   if (!felderVon(art, x, y, dreh).every(f => aufGrundstueck(f.x, f.y) && z.zellen[idx(z, f.x, f.y)] === LEER && !moebelBei(z, f.x, f.y) && !istBesetzt(f.x, f.y))) return 'platz';
   if (!kannBezahlen(z, preis)) return 'geld';
   const m = { art, x, y };
   if (typeof z.minuten === 'number') m.gebaut = z.minuten;   // Bauzeit: daraus wird der Abriss-Wert berechnet (abriss.js)
   if (typ.groesse && dreh) m.dreh = true;
+  if (art === 'stuhl' && istBlick(blick)) m.blick = blick;
   if (typeof typ.fassung === 'number') m.fuellung = typ.startFuellung || 0;   // Kaffeemaschine: Füllstand in Tassen
   if (typ.automat) m.fuellung = 0;                                           // Automat: kommt leer, der Ehrenamtliche füllt ihn auf
   z.moebel.push(m);

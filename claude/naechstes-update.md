@@ -4,10 +4,10 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.44 (04.12.2026)
-**Nächste Version:** 0.1.45
+**Live im Spiel:** 0.1.45 (04.12.2026)
+**Nächste Version:** 0.1.46
 
-## Gesammelt für 0.1.45
+## Gesammelt für 0.1.46
 
 (noch nichts)
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.45 (04.12.2026)
+- **Stühle (Wunsch von Lukas):** Keine Zufallsfarben mehr – ein festes Modell je Stufe (Engine-Update: Spiel-Stufe 1–4 = Holz, Polster rot, Komfort blau mit Armlehnen, edel dunkelrot mit Armlehnen). Blickrichtung je Stuhl (`blick` 0 unten, 1 rechts, 2 oben, 3 links): beim Kauf über „Drehen“ (R) wählbar (Standard „zu Kanzel/Altar“), im Stuhl-Fenster „Drehen ↻“ und „Alle Stühle im Raum so ausrichten“, mit Rückgängig, wird gespeichert. Alte Spielstände: zur nächsten Kanzel/zum Altar, sonst nach oben. Nebenbei: `dreh`/`felder` der Möbel in `karte()` standen versehentlich in einem Kommentar (Parkplatz längs). Texte sind ENTWURF. Test `tests/stuhlrichtung.test.mjs`.
 
 ### 0.1.44 (04.12.2026)
 - **Ordnung im Code (Fahrplan Etappe B):** gleiche Hilfsfunktionen für Laufwege, den Punkt vor dem Tor und den „festen Würfel“ standen in drei bzw. zwei Dateien – jetzt je an einer Stelle (`fussweg`/`torPunkt` in `wege.js`, `posBei` in `bewegung.js`, `festerWuerfel` in `automaten.js`). Am Spiel ändert sich nichts. Fehlersuche: 24 Zufallsbedienungs-Läufe und 20 Spielwochen Jahreslauf ohne Fehler.

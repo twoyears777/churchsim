@@ -22,6 +22,9 @@ export const SCHNEE_IM_MONAT = { 12: 0.55, 1: 0.7, 2: 0.45 };
 export const RAUM_BELAG = { gottesdienst: 'holzdielen', kirchkaffee: 'fliesen:#ead9bd', gemeindesaal: 'parkett', foyer: 'stein', toiletten: 'kacheln', lager: 'estrich', buero: 'teppich:#6f8fae', wohnung: 'teppich:#a0735f', '': 'roh' };
 // Church-Sim-Möbel → Katalog-Kennung, wo die Namen abweichen
 export const MOEBEL_ART = { wc: 'wc_kabine' };
+// Stufe im Spiel → Stufe im Katalog: Church-Sims Stühle beginnen beim Holzstuhl (Katalog-Stufe 2; Stufe 1 dort ist der Klappstuhl)
+export const STUFE_VERSATZ = { stuhl: 1 };
+const stufeFuer = m => m.stufe ? m.stufe + (STUFE_VERSATZ[m.art] || 0) : 0;
 const FLACH = { strasse: 'asphalt', weg: 'kies', parkplatz: 'asphalt' };
 const OBERTEIL = { besucher: '#5b8a72', jugend: '#2fae3c', hauptamt: '#7a5aa6', ehrenamt: '#e08a3c' };
 // Instrument → Bewegung des Musikers, und was er dabei in die Hand nimmt
@@ -151,12 +154,13 @@ export function churchsimAnsicht(e, { feld, umgebung = {}, oberteil = OBERTEIL, 
       id: m => m.art + '@' + m.x + ',' + m.y + (m.dreh ? 'd' : ''),
       art: m => { const id = MOEBEL_ART[m.art] || m.art; return e.katalog.has(id) ? id : 'unbekannt'; },
       neu: m => {
-        const id = MOEBEL_ART[m.art] || m.art, art = e.katalog.get(id) || {}, g = art.groesse || [1, 1], v = m.stufe ? { stufe: m.stufe } : {};
+        const id = MOEBEL_ART[m.art] || m.art, art = e.katalog.get(id) || {}, g = art.groesse || [1, 1], v = m.stufe ? { stufe: stufeFuer(m) } : {};
         if (m.felder && m.felder.length > 1) { const xs = m.felder.map(f => f.x), ys = m.felder.map(f => f.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys); return { x: (x0 + x1 + 1) / 2, y: y1 + 1 - (art.fuss ?? 0.14), v, dreh: x1 > x0 && g[0] < g[1] ? 1 : 0, plopp: true }; }
-        return { x: m.x + g[0] / 2, y: m.y + g[1] - (art.fuss ?? 0.14), v, dreh: m.art === 'stuhl' ? blickZiel(k, m) : 0, plopp: true };
+        return { x: m.x + g[0] / 2, y: m.y + g[1] - (art.fuss ?? 0.14), v, dreh: m.art === 'stuhl' ? (m.blick ?? blickZiel(k, m)) : 0, plopp: true };   // Stuhl: Blickrichtung aus dem Spiel (0 unten, 1 rechts, 2 oben, 3 links), sonst zum Altar/zur Kanzel
       },
       aktualisiere: (d, m) => {
-        if (m.stufe && d.v.stufe !== m.stufe) { d.aendere({ stufe: m.stufe }); d.effekt('plopp'); }
+        if (m.stufe && d.v.stufe !== stufeFuer(m)) { d.aendere({ stufe: stufeFuer(m) }); d.effekt('plopp'); }
+        if (m.art === 'stuhl' && m.blick != null && d.dreh !== m.blick) { d.dreh = m.blick; d.effekt('plopp'); }   // gedreht
         if (m.anteil != null && 'fuellung' in d.z) d.z.fuellung = m.anteil;
         if (m.art === 'stuhl') stuhlBlick.set(m.x + ',' + m.y, BLICK[d.dreh | 0]);
         const nr = raumVon.get(m.y * k.w + m.x), ton = musik(nr); if ('an' in d.z && (m.art === 'lautsprecher' || m.art === 'subwoofer' || m.art === 'tonpult' || m.art === 'tonrack')) d.z.an = ton; if ('gespielt' in d.z) d.z.gespielt = false;

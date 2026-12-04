@@ -218,6 +218,8 @@ export function stuhlFenster(f) {
     : `<p class="unter">${T.alleHoechste}</p>`;
   return `<h2>${s.name}</h2>
     <p class="unter staerker">${T.stufe(s.stufe, s.maxStufe)}</p>
+    <p class="unter">${T.richtung(T.richtungen[s.blick])}</p>
+    <div class="typen"><button data-stuhl-drehen>${T.drehen}</button>${a ? `<button data-stuhl-ausrichten>${T.ausrichten}</button>` : ''}</div>
     <p class="unter">${T.wirkung(s.haltung, faktor(s.kollekte))}</p>
     <p class="unter">${T.trinkgeld(faktor(s.trinkgeld))}</p>
     ${naechste}${alle}`;

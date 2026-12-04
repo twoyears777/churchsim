@@ -815,6 +815,11 @@ export const TEXTE = {
   },
   // Menü eines Stuhls (im Editor auf einen Stuhl tippen)
   stuhl: {
+    // Blickrichtung (04.12., Wunsch von Lukas). ENTWURF von Claude
+    richtungen: ['nach unten', 'nach rechts', 'nach oben', 'nach links'],
+    richtung: r => `Schaut ${r}`,
+    drehen: 'Drehen ↻',
+    ausrichten: 'Alle Stühle im Raum so ausrichten',
     stufe: (n, max) => `Stufe ${n} von ${max}`,
     wirkung: (haltung, kollekte) => `Haltung +${haltung} pro Gottesdienst · Kollekte ×${kollekte}`,
     trinkgeld: f => `Im Kirchkaffee: Trinkgeld ×${f}`,   // Lukas, 25.11.
@@ -890,7 +895,10 @@ export const TEXTE = {
     jeStueck: preis => `${preis} je Stück`,   // Preis der Wand (ENTWURF von Claude, 25.11.)
     abBekanntheit: n => `ab Bekanntheit ${n}`,
     forschung: name => `Forschung: ${name}`,   // 27.11.: gesperrt, bis die Forschung fertig ist (ENTWURF von Claude)
-    drehen: 'Drehen (R)'
+    drehen: 'Drehen (R)',
+    // Stuhl beim Aufstellen drehen (04.12.). ENTWURF von Claude
+    drehenStuhl: richtung => `Drehen (R): ${richtung}`,
+    richtungAuto: 'zu Kanzel/Altar'
   },
   hinweiseAussen: {
     strasse: 'Zieh ein Rechteck, um Straße zu bauen. Die Straße muss im Tor beginnen.',

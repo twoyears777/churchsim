@@ -15,9 +15,8 @@ function stativ(s, y0, y1, breite = 22) { s.zug([[0, y0], [0, y1 - 8]]).ziehe(F.
 export const KIRCHE = [
   {
     id: 'stuhl', name: 'Stuhl', kategorie: 'gottesdienst', groesse: [1, 1], stufen: 5, drehbar: true, sitzplatz: true,
-    beschreibung: 'Stufe 1: bunt zusammengewürfelte Klappstühle. Höhere Stufen: Holzstuhl, lackiert, gepolstert, edel.',
+    beschreibung: 'Ein Modell je Stufe, alle Stühle einer Stufe sehen gleich aus: 1 Klappstuhl, 2 Holzstuhl, 3 Polsterstuhl, 4 Komfortstuhl (dickes Polster, Armlehnen), 5 Ehrenstuhl (edel, Gold). Blickrichtung über d.dreh: 0 zur Kamera (unten), 1 rechts, 2 weg (oben), 3 links. v.farbe färbt den Klappstuhl (Stufe 1) auf Wunsch um.',
     schatten: { b: 64, h: 30, hoehe: 22, eckig: true },
-    bereite(d) { if ((d.v.stufe || 1) === 1 && d.v.farbe === undefined) d.v.farbe = d.saat % BUNT.length; },
     teile: {
       sitz(s, v) {
         const [f, pol] = stuhlFarben(v);
@@ -25,6 +24,7 @@ export const KIRCHE = [
         s.rund(-26, -36, 52, 24, 7).male(f, { material: (v.stufe || 1) >= 2 ? 'holz' : undefined });
         if (pol) s.rund(-21, -34, 42, 18, 6).male(pol, { breite: 2.5, material: 'stoff' });
         s.rund(-26, -17, 52, 7, 3).male(dunkler(f, 0.22), { breite: 3 });
+        if ((v.stufe || 1) >= 4) for (const x of [-32, 24]) s.rund(x, -48, 8, 32, 4).male(dunkler(f, 0.08), { breite: 2.5, material: 'holz' });   // Armlehnen
       },
       lehne(s, v) {
         const [f, pol] = stuhlFarben(v), st = v.stufe || 1;
@@ -38,6 +38,7 @@ export const KIRCHE = [
         const [f, pol] = stuhlFarben(v);
         beine(s, [-16, 18], -16, 6, dunkler(f, 0.3)); s.rund(-22, -74, 10, 62, 4).male(f);
         s.rund(-22, -36, 46, 22, 7).male(f); if (pol) s.rund(-10, -35, 30, 15, 5).male(pol, { breite: 2.5 });
+        if ((v.stufe || 1) >= 4) s.rund(-18, -52, 40, 7, 3).male(dunkler(f, 0.08), { breite: 2.5 });   // Armlehne
       }
     },
     aufbau(m, d) {
@@ -236,11 +237,11 @@ export const KIRCHE = [
 
 function stuhlFarben(v) {
   const st = v.stufe || 1;
-  if (st === 1) return [BUNT[(v.farbe || 0) % BUNT.length], null];
-  if (st === 2) return [F.holz, null];
-  if (st === 3) return [F.holzHell, null];
-  if (st === 4) return [F.holz, F.stoffRot];
-  return [F.holzEdel, '#7a2f3a'];
+  if (st === 1) return [v.farbe !== undefined ? BUNT[v.farbe % BUNT.length] : '#7f93a6', null];   // Klappstuhl: ein Modell, graublau
+  if (st === 2) return [F.holz, null];                // Holzstuhl
+  if (st === 3) return [F.holz, F.stoffRot];          // Polsterstuhl
+  if (st === 4) return [F.holzHell, '#3f6f8f'];       // Komfortstuhl: helles Holz, dickes blaues Polster
+  return [F.holzEdel, '#7a2f3a'];                     // Ehrenstuhl
 }
 function gitarreZeichnen(s, farbe, elektrisch, vy = 0, hals = 0) {
   s.rund(-3.5, -78 - hals + vy, 7, 46 + hals, 2).male(F.holzEdel, { breite: 2.5 }); s.rund(-6, -90 - hals + vy, 12, 14, 3).male(elektrisch ? farbe : F.holzDunkel, { breite: 2.5 });

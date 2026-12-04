@@ -14,7 +14,7 @@ import { foyerWert } from './foyer.js';
 import { abrissAnlegen, abrissWert } from './abriss.js';
 import { personenAnlegen, personHinzufuegen, personenPruefen, versetzen, verfuegbarkeit, daten, eingesetztIn } from './personen.js';
 import { buehneAnlegen, buehneBauen, buehneAbreissen, buehnePruefen, sichtbareBuehne } from './buehne.js';
-import { moebelAnlegen, moebelPruefen, moebelBei as moebelAuf, moebelKaufen as kaufen, moebelAbreissen,
+import { moebelAnlegen, moebelPruefen, moebelBei as moebelAuf, moebelKaufen as kaufen, moebelAbreissen, istBlick,
   fassung, grenzeErreicht, stuhlStufe, naechsteStufe, stuhlVerbessern as verbessern,
   alleVerbessern, alleVerbessernPreis, stuehleImRaum, moebelImRaum, felder, felderVon, instrumenteImRaum, istHindernis,
   stufenVon, stufeVon, naechsteStufeVon, istVerbesserbar, moebelVerbessern, verbesserbareImRaum, alleVerbessernPreisArt, alleArtVerbessern,
@@ -269,6 +269,15 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     return k;
   };
 
+  // Blickrichtung für einen Stuhl ohne eigene Angabe: zur nächsten Kanzel bzw. zum nächsten Altar im selben Raum, sonst nach oben
+  function blickAuto(x, y) {
+    const nr = raumNr(x, y); let best = null, bd = Infinity;
+    if (nr >= 0) for (const o of z.moebel) if ((o.art === 'kanzel' || o.art === 'altar') && raumNr(o.x, o.y) === nr) { const d = Math.abs(o.x - x) + Math.abs(o.y - y); if (d < bd) { bd = d; best = o; } }
+    if (!best) return 2;
+    const dx = best.x - x, dy = best.y - y;
+    return Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 2 : 0) : (dx > 0 ? 1 : 3);
+  }
+
   // Bauen mit Rückgängig. Gemerkt wird nur das Gebaute (Wände, Räume, Möbel, wo Mitarbeiter stehen) und das Geld dafür –
   // die Zeit, die Besucher und das Kaffeegeld laufen beim Rückgängigmachen nicht zurück.
   const BAU = ['zellen', 'raumTyp', 'veranstaltung', 'moebel', 'personen', 'kaffeeZeiten', 'gratisWaende', 'gratisTueren', 'bauzeit', 'zusatzzeit', 'lagerZeiten', 'buehne'];
@@ -410,8 +419,8 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     // → 'ok' | 'geld' | 'platz' | 'belegt' | 'grenze' (z. B. schon eine Kanzel im Raum)
     //   | 'innen' (Straße/Parkplatz/Außendeko nur draußen) | 'bekanntheit' (Parkplatz, Laterne … erst ab Bekanntheit …)
     //   | 'tor' (Außendeko, um die man herumlaufen muss, nicht direkt im Tor)
-    // dreh: Parkplatz längs statt quer
-    moebelKaufen(art, x, y, dreh = false) {
+    // dreh: Parkplatz längs statt quer · blick: Stuhl schaut 0 nach unten, 1 rechts, 2 oben, 3 links (ohne Angabe: zu Kanzel/Altar)
+    moebelKaufen(art, x, y, dreh = false, blick = null) {
       const typ = MOEBEL.find(m => m.id === art);
       if (!typ) return 'platz';
       const f = felderVon(art, x, y, dreh);
@@ -422,7 +431,24 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       if (istHindernis(art) && f.some(c => vorDemTor(c.x, c.y))) return 'tor';   // Prüfung 01.12.: gilt für alle Hindernisse, nicht nur Außendeko
       if (grenzeErreicht(z, raeume.liste[raumNr(x, y)], art)) return 'grenze';
       if (!kannBezahlen(z, typ.kosten)) return 'geld';
-      return aendern(() => kaufen(z, art, x, y, istHindernis(art) ? personAuf : () => false, dreh));   // auf Straße/Parkplatz/Weg darf jemand stehen
+      const b = art === 'stuhl' ? (istBlick(blick) ? blick : blickAuto(x, y)) : null;
+      return aendern(() => kaufen(z, art, x, y, istHindernis(art) ? personAuf : () => false, dreh, b));   // auf Straße/Parkplatz/Weg darf jemand stehen
+    },
+    // Stuhl eine Vierteldrehung im Uhrzeigersinn weiterdrehen → 'ok' | 'keine'
+    stuhlDrehen(x, y) {
+      const m = moebelAuf(z, x, y);
+      if (!m || m.art !== 'stuhl') return 'keine';
+      const alt = istBlick(m.blick) ? m.blick : blickAuto(m.x, m.y);
+      return aendern(() => { m.blick = [3, 0, 1, 2][alt]; return 'ok'; });   // oben → rechts → unten → links → oben (im Uhrzeigersinn)
+    },
+    // Alle Stühle im Raum so ausrichten wie diesen → Anzahl gedrehter Stühle (0 = nichts zu tun)
+    stuehleAusrichten(x, y) {
+      const m = moebelAuf(z, x, y), r = raeume.liste[raumNr(x, y)];
+      if (!m || m.art !== 'stuhl' || !r) return 0;
+      const b = istBlick(m.blick) ? m.blick : blickAuto(m.x, m.y), andere = moebelImRaum(z, r, 'stuhl').filter(s => s.blick !== b);
+      if (!andere.length) return 0;
+      aendern(() => { for (const s of andere) s.blick = b; if (!istBlick(m.blick)) m.blick = b; });
+      return andere.length;
     },
     // Straße oder Weg als Rechteck ziehen: jedes freie Kästchen draußen bekommt ein Stück, solange das Geld reicht.
     // → { gebaut, ergebnis: 'ok' | 'geld' (nicht alles bezahlbar) | 'platz' (nichts frei) }
@@ -623,7 +649,9 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
         moebel: z.moebel.map(m => ({ art: m.art, x: m.x, y: m.y, fuellung: m.fuellung,
           anteil: m.art === 'kaffeemaschine' || m.art === 'sandwichmaker' ? (m.fuellung || 0) / fassungVon(m) : istAutomat(m.art) ? (m.fuellung || 0) / lagerVon(m) : null,
           automat: istAutomat(m.art),   // Automaten (26.11.): Füllstand-Streifen wie bei der Kaffeemaschine
-          stufe: stufenVon(m.art) ? stufeVon(m).stufe : null,   // Stufe (27.11.: alle verbesserbaren Möbel) dreh: !!m.dreh, felder: felder(m),
+          stufe: stufenVon(m.art) ? stufeVon(m).stufe : null,   // Stufe (27.11.: alle verbesserbaren Möbel)
+          dreh: !!m.dreh, felder: felder(m),                     // Parkplatz längs/quer (stand bis 04.12. versehentlich im Kommentar oben)
+          blick: m.art === 'stuhl' ? (istBlick(m.blick) ? m.blick : blickAuto(m.x, m.y)) : null,   // Stuhl: wohin er schaut (04.12.)
           // Straße/Parkplatz: führt es bis zum Tor? (sonst zählt der Parkplatz nicht)
           angeschlossen: m.art === 'strasse' || m.art === 'parkplatz' ? park.angeschlossen.has(`${m.x},${m.y}`) : null,
           aushang: m.art === 'schaukasten' ? aushangGilt(z, m.aushang) : null })),   // Schaukasten: hängt ein Aushang?
@@ -904,7 +932,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       if (!m || m.art !== 'stuhl') return null;
       const st = stuhlStufe(m), n = naechsteStufe(m), r = raeume.liste[raumNr(x, y)];
       const alle = r ? stuehleImRaum(z, r) : [], preisAlle = r ? alleVerbessernPreis(z, r) : 0;
-      return { x, y, stufe: st.stufe, maxStufe: STUHL_STUFEN.length, name: st.name, haltung: st.haltung, kollekte: st.kollekte, trinkgeld: st.trinkgeld,
+      return { x, y, blick: istBlick(m.blick) ? m.blick : blickAuto(m.x, m.y), stufe: st.stufe, maxStufe: STUHL_STUFEN.length, name: st.name, haltung: st.haltung, kollekte: st.kollekte, trinkgeld: st.trinkgeld,
         naechste: n ? { stufe: n.stufe, name: n.name, preis: n.upgrade, haltung: n.haltung, kollekte: n.kollekte, trinkgeld: n.trinkgeld, leistbar: kannBezahlen(z, n.upgrade) } : null,
         alle: r ? { anzahl: alle.length, preis: preisAlle, leistbar: kannBezahlen(z, preisAlle) } : null };
     },
