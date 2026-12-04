@@ -568,7 +568,20 @@ export const TEXTE = {
   hud: {
     leiste: { bauen: 'Bauen', mitarbeiter: 'Mitarbeiter', gemeinde: 'Gemeinde', finanzen: 'Finanzen', forschung: 'Forschung' },
     reiter: { mitarbeiter: 'Übersicht', dienstplan: 'Dienstplan', menschen: 'Menschen', mitglieder: 'Mitglieder', kalender: 'Kalender', bekanntheit: 'Bekanntheit' },
-    mitarbeiterInfo: 'Klick auf einen Namen zeigt die Karte der Person. Eingeteilt wird im Reiter „Dienstplan“.'
+    mitarbeiterInfo: 'Klick auf einen Namen zeigt die Karte der Person. Eingeteilt wird im Reiter „Dienstplan“.',
+    // Tooltips der Statusleiste oben (0.1.39, Spiel-Design) – ENTWURF von Claude. Erste Zeile fett, \n = neue Zeile.
+    tipp: {
+      konto: (konto, ein, aus) => `Kontostand: ${konto}\nVoraussichtlich diese Woche: +${ein} Einnahmen, −${aus} Ausgaben\nKlick: Finanzen`,
+      ehrenamt: (frei, gesamt, jetzt) => `Ehrenamtliche: ${frei} von ${gesamt} verfügbar\n${jetzt}\nKlick: Mitarbeiter`,
+      hauptamt: (frei, gesamt) => `Hauptamtliche: ${frei} von ${gesamt} verfügbar\nKlick: Mitarbeiter`,
+      besucher: (letzter, heim, bekannt) => `Letzter Gottesdienst: ${letzter} Besucher\nHeimgeschickt (kein Stuhl): ${heim}\nBekannte Besucher: ${bekannt}\nKlick: Menschen`,
+      mitglieder: n => `Gemeindemitglieder: ${n}\nKlick: Mitglieder`,
+      bekanntheit: n => `Bekanntheit: ${n}\nKlick: woher sie kommt und was sie bewirkt`,
+      heiligkeit: (n, hinweis) => `Heiligkeit: ${n}\n${hinweis}\nKlick: Forschung`,
+      datum: (countdown, sonntag, hinweis) => `${countdown}\n${sonntag}\n${hinweis}`,
+      tempo: { 0: 'Pause (Leertaste)', 1: 'Normal (Taste 1)', 2: 'Schneller (Taste 2)', 10: 'Schnell (Taste 3)', 25: 'Sehr schnell (Taste 4)', 50: 'Am schnellsten (Taste 5)' },
+      tempoKurz: { 1: '1×', 2: '2×', 10: '10×', 25: '25×', 50: '50×' }
+    }
   },
 
   // Seelsorge-Fenster

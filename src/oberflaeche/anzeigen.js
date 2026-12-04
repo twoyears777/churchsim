@@ -5,8 +5,10 @@ import { HILFE } from '../inhalte/hilfe.js';
 import { ui, $, euro } from './ui.js';
 import { VERSION } from '../version.js';
 import { fensterAktualisieren, fensterOeffnen, bereichOeffnen, bereichVon, fensterSchliessen } from './fenster.js';
+import { svgSymbol } from './symbole.js';
+import { tippsEinrichten, tippSetzen } from './tipp.js';
 
-let letzteZeit = 0, letztesRad = '';
+let letzteZeit = 0, letztesRad = '', mitglieder = { zeit: -1e9, anzahl: 0 };
 
 export function anzeigenEinrichten() {
   ui.anzeigeErzwingen = () => { letzteZeit = 0; };
@@ -14,8 +16,17 @@ export function anzeigenEinrichten() {
   document.querySelectorAll('[data-bereich]').forEach(b => b.addEventListener('click', () => {
     if (ui.fenster && bereichVon(ui.fenster.art) === b.dataset.bereich) fensterSchliessen(); else bereichOeffnen(b.dataset.bereich);
   }));
+  // Symbole (0.1.39, Spiel-Design): jedes Element mit data-sym bekommt sein gezeichnetes Bildchen
+  document.querySelectorAll('[data-sym]').forEach(el => { el.innerHTML = svgSymbol(el.dataset.sym, el.closest('.hauptleiste') ? 30 : 22); });
+  tippsEinrichten();
+  // Statusleiste oben: Klick öffnet das passende Fenster (Konto → Finanzen, Ehrenamtliche → Mitarbeiter …)
+  document.querySelectorAll('.statusleiste [data-oeffne]').forEach(b => b.addEventListener('click', () => {
+    const art = b.dataset.oeffne; fensterOeffnen(art === 'kalender' ? { art, versatz: 0 } : { art });
+  }));
   document.querySelectorAll('[data-tempo]').forEach(b => {
-    b.textContent = TEXTE.tempo[b.dataset.tempo];
+    const t = b.dataset.tempo, H = TEXTE.hud.tipp;   // Pause als Symbol, sonst Abspiel-Symbol mit „1ד usw.
+    b.innerHTML = t === '0' ? svgSymbol('pause', 18) : `${svgSymbol('spielen', 14)}<span>${H.tempoKurz[t]}</span>`;
+    tippSetzen(b, H.tempo[t]);
     b.addEventListener('click', () => { ui.spiel.tempoSetzen(Number(b.dataset.tempo)); ui.speichern(); ui.anzeigeErzwingen(); ui.malen(); });
   });
   for (const m of ui.spiel.moebelArten()) { const el = $('preis-' + m.id); if (el) el.textContent = euro(m.kosten); }
@@ -24,18 +35,12 @@ export function anzeigenEinrichten() {
     const text = el.dataset.text.split('.').reduce((o, k) => o && o[k], TEXTE);
     if (typeof text === 'string') el.textContent = text;
   });
-  $('textBekanntheit').textContent = TEXTE.bekanntheit;
-  $('textKonto').textContent = TEXTE.kontostand;
-  $('textHeiligkeit').textContent = TEXTE.heiligkeit;
-  $('bekanntheitAuf').addEventListener('click', () => fensterOeffnen({ art: 'bekanntheit' }));
   // Kirchenjahr rechts oben (Datum + Rad) anklicken → Fenster „Kirchenjahr“
-  $('kirchenjahrAuf').title = TEXTE.hinweisKirchenjahr;
   $('kirchenjahrAuf').addEventListener('click', () => fensterOeffnen({ art: 'kirchenjahr' }));
   $('kirchenjahrAuf').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fensterOeffnen({ art: 'kirchenjahr' }); } });
-  for (const id of ['hilfeAuf', 'hilfeEditor']) {   // Hilfe: unten links und in der Werkzeugleiste beim Bauen
-    $(id).textContent = HILFE.knopf;
-    $(id).addEventListener('click', () => fensterOeffnen({ art: 'hilfe' }));
-  }
+  for (const id of ['hilfeAuf', 'hilfeEditor']) $(id).addEventListener('click', () => fensterOeffnen({ art: 'hilfe' }));   // Hilfe: unten links und beim Bauen
+  $('hilfeEditor').textContent = HILFE.knopf;
+  tippSetzen($('hilfeAuf'), HILFE.knopf);   // unten links nur das Symbol, der Name im Tooltip
   $('versionAuf').textContent = TEXTE.changelog.version(VERSION);
   $('versionAuf').addEventListener('click', () => fensterOeffnen({ art: 'changelog' }));
 }
@@ -48,15 +53,14 @@ export function anzeigenAktualisieren() {
   ui.letzteLage = l;   // die Fenster „Übersicht“ und „Menschen“ lesen daraus, statt lage() ein zweites Mal zu rechnen
   for (const id of ['kontoEditor', 'kontoOben']) $(id).textContent = euro(l.konto);
   $('bekanntheit').textContent = Math.round(l.bekanntheit);
-  $('zieleAuf').textContent = TEXTE.ziele.knopf(l.ziele.erreicht, l.ziele.gesamt);
+  $('zieleText').textContent = TEXTE.ziele.knopf(l.ziele.erreicht, l.ziele.gesamt);
   $('heiligkeit').textContent = Math.floor(l.heiligkeit);
-  $('heiligkeitWert').title = TEXTE.heiligkeitHinweis(l.heiligkeitProBesucher);   // Regel beim Darüberfahren mit der Maus
+  statusleiste(l);
   const uhr = `${String(l.stunde).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`;
   $('uhr').textContent = TEXTE.zeitAnzeige(l.datum, TEXTE.tage[l.tag], uhr);
-  $('countdown').textContent = TEXTE.countdown(l.tageBisSonntag);
   const ne = l.naechstesEvent;
   $('naechstesEvent').textContent = !ne ? TEXTE.keinEvent : ne.laeuft ? TEXTE.eventLaeuft : TEXTE.naechstesEvent(ne.name, ne.minuten);
-  $('sonntag').textContent = `${l.sonntag.name} · ${l.sonntag.datum} · ${l.kirchenjahr.aktuell.name}`;
+  tippSetzen($('kirchenjahrAuf'), TEXTE.hud.tipp.datum(TEXTE.countdown(l.tageBisSonntag), `${l.sonntag.name} · ${l.sonntag.datum} · ${l.kirchenjahr.aktuell.name}`, TEXTE.hinweisKirchenjahr));
   radZeichnen(l.kirchenjahr);
   document.querySelectorAll('[data-tempo]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.tempo) === l.tempo)));
   $('spielHinweis').textContent = hinweisText(l.status);
@@ -75,6 +79,29 @@ export function anzeigenAktualisieren() {
   // Hauptleiste: der Knopf des offenen Bereichs ist gedrückt
   const offen = ui.fenster ? bereichVon(ui.fenster.art) : null;
   document.querySelectorAll('[data-bereich]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bereich === offen)));
+}
+
+// Statusleiste oben (0.1.39): die wichtigsten Zahlen auf einen Blick, Einzelheiten im Tooltip
+function statusleiste(l) {
+  const H = TEXTE.hud.tipp, v = l.verfuegbarkeit, lg = l.letzterGottesdienst;
+  const saldo = l.finanzen.einnahmen - l.finanzen.ausgaben, d = $('kontoDelta');
+  d.textContent = saldo ? (saldo > 0 ? '+' : '−') + euro(Math.abs(saldo)) : '';
+  d.classList.toggle('minus', saldo < 0);
+  tippSetzen(d.parentElement, H.konto(euro(l.konto), euro(l.finanzen.einnahmen), euro(l.finanzen.ausgaben)));
+  $('statusEhrenamt').textContent = `${v.ehrenamt.frei}/${v.ehrenamt.gesamt}`;
+  tippSetzen($('statusEhrenamt').parentElement, H.ehrenamt(v.ehrenamt.frei, v.ehrenamt.gesamt,
+    l.schichtbetrieb ? TEXTE.schichtbetrieb.daheim(l.ehrenamtFrei) : TEXTE.evangelisation.frei(l.ehrenamtFrei)));
+  $('statusHauptamt').textContent = `${v.hauptamt.frei}/${v.hauptamt.gesamt}`;
+  tippSetzen($('statusHauptamt').parentElement, H.hauptamt(v.hauptamt.frei, v.hauptamt.gesamt));
+  $('statusBesucher').textContent = lg ? lg.besucher : '–';
+  tippSetzen($('statusBesucher').parentElement, H.besucher(lg ? lg.besucher : '–', lg ? lg.heim : '–', l.bekannteBesucher));
+  // Mitgliederzahl: eigene Abfrage, die eine Liste rechnet – deshalb nur alle 2 Sekunden
+  const jetzt = performance.now();
+  if (jetzt - mitglieder.zeit > 2000) mitglieder = { zeit: jetzt, anzahl: ui.spiel.mitgliederInfo().anzahl };
+  $('statusMitglieder').textContent = mitglieder.anzahl;
+  tippSetzen($('statusMitglieder').parentElement, H.mitglieder(mitglieder.anzahl));
+  tippSetzen($('bekanntheitAuf'), H.bekanntheit(Math.round(l.bekanntheit)));
+  tippSetzen($('heiligkeitWert'), H.heiligkeit(Math.floor(l.heiligkeit), TEXTE.heiligkeitHinweis(l.heiligkeitProBesucher)));
 }
 
 // Hinweis unten rechts: Das Spiel meldet einen Zustand, hier wird der passende Text gewählt.

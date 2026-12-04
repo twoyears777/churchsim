@@ -1,4 +1,4 @@
-/* Platzhalter-Design – Farben, Schriften und Stil legt Lukas fest. */
+/* Platzhalter-Design – Farben, Schriften und Stil legt Lukas fest. Spiel-Design der Bedienoberfläche: Abschnitt „Spiel-Design“ am Ende (0.1.39, Entwurf). */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
@@ -58,18 +58,10 @@ button.haupt { background: #2d69be; border-color: #2d69be; color: #fff; }
 .finanzen { width: 100%; border-collapse: collapse; font-size: 14px; }
 .finanzen td { padding: 4px 0; }
 .finanzen .zahl { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.datum { position: absolute; top: 10px; right: 12px; display: flex; align-items: center; gap: 10px;
-  background: rgba(43,42,39,.9); border-radius: 12px; padding: 6px 8px 6px 14px; }
-.datumText { display: flex; flex-direction: column; text-align: right; }
-.datumText small { color: #c9c4b8; font-size: 13px; }
-.unten-links { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 6px; }
-.version-knopf { background: rgba(43,42,39,.9); color: #e6e1d4; border: none; }
 .inhalt ul.changelog { margin: 0 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
 .unten-rechts { position: absolute; bottom: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .spielHinweis { margin: 0; max-width: 300px; padding: 6px 10px; border-radius: 8px; background: rgba(43,42,39,.9); font-size: 13px; color: #e6e1d4; text-align: right; }
 .spielHinweis:empty { display: none; }
-.datum { cursor: pointer; }
-.datum:hover { filter: brightness(1.06); }
 /* Spicker im Bau-Modus (27.11.): Mindestgröße je Raum, dezent am rechten Rand. Aussehen: PLATZHALTER von Claude */
 .raum-spicker { position: absolute; top: 10px; right: 12px; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px;
   background: rgba(43,42,39,.72); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; font-size: 12px; color: #c9c4b8; pointer-events: none; z-index: 5; }
@@ -82,7 +74,7 @@ button.haupt { background: #2d69be; border-color: #2d69be; color: #fff; }
 .raum-spicker .zeile { border-radius: 4px; padding: 1px 4px; margin: 0 -4px; transition: background .12s, color .12s; }
 .raum-spicker .zeile.erreicht { background: rgba(110,200,120,.22); color: #b8f0bd; }
 .raum-spicker .zeile.erreicht .mass { color: #8be894; font-weight: 600; }
-.modus-editor .datum, .modus-editor .unten-links, .modus-editor .hauptleiste, .modus-editor .unten-rechts { display: none; }
+.modus-editor .zeitleiste, .modus-editor .statusleiste, .modus-editor .unten-links, .modus-editor .hauptleiste, .modus-editor .unten-rechts { display: none; }
 .modus-spiel .maske { bottom: 72px; }
 .finanzen .konto td { font-weight: 600; padding-bottom: 8px; }
 .kontoEditor { display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 15px; }
@@ -92,20 +84,12 @@ button.haupt { background: #2d69be; border-color: #2d69be; color: #fff; }
 button[aria-pressed="true"] .preis { background: rgba(0,0,0,.1); }
 
 /* 0.1.2 – Platzhalter-Design */
-.oben { position: absolute; top: 10px; left: 12px; display: flex; align-items: center; gap: 14px;
-  background: rgba(43,42,39,.9); border-radius: 12px; padding: 6px 8px 6px 14px; }
-.oben .wert { display: flex; flex-direction: column; line-height: 1.2; }
-.oben .wert small { color: #c9c4b8; font-size: 12px; }
-.oben .wert b { font-variant-numeric: tabular-nums; }
-.oben .wert-knopf { background: none; border: none; padding: 0; min-height: 0; color: inherit; text-align: left; cursor: pointer; align-items: flex-start; }
-.oben .wert-knopf:hover b { text-decoration: underline; }
 .inhalt svg.kurve { width: 100%; height: 120px; display: block; margin: 4px 0 8px; }
 .inhalt ul.protokoll { margin: 0 0 6px; padding-left: 0; list-style: none; font-size: 14px; }
 .inhalt ul.protokoll li { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid #e2dccf; }
 .inhalt ul.quellen { margin: 0 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
 .tempo { display: flex; gap: 4px; }
 .tempo button { min-height: 36px; padding: 0 10px; }
-.modus-editor .oben { display: none; }
 .klein-knopf { min-height: 32px; font-size: 13px; padding: 0 10px; opacity: .85; }
 .testgeld { display: flex; gap: 4px; }
 .testgeld[hidden] { display: none; }
@@ -412,7 +396,6 @@ table.baustein.rack td:first-child { color: #4d493f; width: 40%; }
 .ziel-stand { display: flex; align-items: center; gap: 8px; }
 .ziel-spaeter { opacity: .55; }
 /* 0.1.25: obere Leiste bricht um, statt ins Datum zu laufen; lange Ehrenamts-Liste rollt für sich, damit Finanzen und Besucher sichtbar bleiben */
-.oben { flex-wrap: wrap; row-gap: 6px; max-width: calc(100% - 340px); }
 #listeEhrenamt { max-height: 264px; overflow-y: auto; }
 
 /* Einführung „Erste Schritte“ (0.1.33): Liste oben links unter der Leiste, auch im Bau-Modus. Aussehen: PLATZHALTER von Claude */
@@ -458,3 +441,155 @@ table.baustein.rack td:first-child { color: #4d493f; width: 40%; }
 .inhalt .fenster-reiter button:hover { color: #2b2a27; background: #ebe5d6; }
 .inhalt .fenster-reiter button[aria-selected="true"] { background: #f3efe6; color: #2b2a27; border-color: #e2dccf; font-weight: 600; }
 .besucher-kurz { max-width: 360px; margin-bottom: 8px; }
+
+/* ================================================================================================
+   Spiel-Design der Bedienoberfläche (0.1.39) – ENTWURF von Claude, Lukas legt Farben und Stil fest.
+   Vorbild: Aufbauspiele wie Two Point Hospital / Prison Architect – runde Spielschrift, cremefarbene
+   Tafeln mit dunklem Umriss und „dicker“ Unterkante, gezeichnete Symbole, Knöpfe, die sich eindrücken.
+   Alle Farben stehen hier oben an einer Stelle.
+   ================================================================================================ */
+@font-face { font-family: 'Fredoka'; src: url('schrift/fredoka-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('schrift/fredoka-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('schrift/fredoka-latin-600-normal.woff2') format('woff2'); font-weight: 600 700; font-display: swap; }
+:root {
+  --umriss: #3b2a1e;        /* dunkles Holzbraun: Umrisse und Text */
+  --tafel: #fbf3e2;         /* Creme: Grundfarbe aller Tafeln */
+  --tafel-2: #f1e3c4;       /* etwas dunkler: Hover, Reiterleiste */
+  --tafel-3: #e4d2ab;       /* Trennlinien */
+  --akzent: #e8913a;        /* Orange: gedrückt / aktiv */
+  --akzent-dunkel: #b4621c;
+  --petrol: #2f8f8b;        /* Fensterköpfe, Bauen */
+  --petrol-dunkel: #1f6461;
+  --rot: #d1493a; --gruen: #3f8f34;
+  --kante: 0 4px 0 rgba(59,42,30,.55), 0 10px 22px rgba(0,0,0,.28);   /* „dicke“ Unterkante + Schatten */
+}
+body { font-family: 'Fredoka', system-ui, sans-serif; letter-spacing: .1px; }
+button { font-family: inherit; }
+.sym { display: block; flex: none; }
+
+/* --- Tafel: gemeinsame Grundform der HUD-Teile --- */
+.statusleiste, .zeitleiste, .hauptleiste, .einfuehrung, .unten-rechts .spielHinweis {
+  background: var(--tafel); color: var(--umriss); border: 3px solid var(--umriss); border-radius: 14px; box-shadow: var(--kante);
+}
+
+/* --- Statusleiste oben links: Symbol + Zahl --- */
+.statusleiste { position: absolute; top: 10px; left: 12px; display: flex; align-items: stretch; padding: 3px; gap: 0; max-width: calc(100% - 400px); flex-wrap: wrap; }
+.statusleiste .status { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 11px; border: none; border-radius: 9px;
+  background: transparent; color: var(--umriss); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.statusleiste .status + .status { box-shadow: inset 2px 0 0 -0px var(--tafel-3); border-radius: 0 9px 9px 0; }
+.statusleiste .status:hover { background: var(--tafel-2); }
+.statusleiste .status:active { transform: translateY(1px); }
+.statusleiste .delta { font-size: 13px; font-weight: 600; color: var(--gruen); }
+.statusleiste .delta.minus { color: var(--rot); }
+.statusleiste .delta:empty { display: none; }
+
+/* --- Zeit oben rechts: Datum, Rad, Tempo --- */
+.zeitleiste { position: absolute; top: 10px; right: 12px; display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px 12px; }
+.zeitleiste .datum { display: flex; align-items: center; gap: 10px; cursor: pointer; border-radius: 9px; }
+.zeitleiste .datum:hover .datumText b { color: var(--akzent-dunkel); }
+.datumText { display: flex; flex-direction: column; text-align: right; line-height: 1.25; }
+.datumText b { font-size: 18px; font-weight: 600; }
+.datumText small { font-size: 13px; color: #7a644c; }
+.zeitleiste #rad { filter: drop-shadow(0 2px 0 rgba(59,42,30,.4)); }
+.tempo { display: flex; gap: 0; align-self: flex-end; border: 2px solid var(--umriss); border-radius: 10px; overflow: hidden; background: var(--tafel-2); }
+.tempo button { display: flex; align-items: center; gap: 2px; min-height: 30px; min-width: 38px; padding: 0 7px; border: none; border-radius: 0;
+  background: transparent; color: var(--umriss); font-size: 13px; font-weight: 600; justify-content: center; }
+.tempo button + button { border-left: 2px solid var(--tafel-3); }
+.tempo button:hover { background: #fff7e6; }
+.tempo button[aria-pressed="true"] { background: var(--akzent); color: #fff; }
+.tempo button[aria-pressed="true"] .sym path, .tempo button[aria-pressed="true"] .sym rect { fill: #fff; }
+
+/* --- Hauptleiste unten: große Symbol-Knöpfe --- */
+.hauptleiste { gap: 6px; padding: 6px; border-radius: 16px; }
+.hauptleiste button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 88px; min-height: 64px; padding: 6px 10px 4px;
+  border: 2px solid var(--umriss); border-radius: 11px; background: linear-gradient(#fffaf0, var(--tafel-2)); color: var(--umriss);
+  font-size: 14px; font-weight: 600; box-shadow: 0 3px 0 var(--umriss); transition: transform .06s, box-shadow .06s, background .12s; }
+.hauptleiste button:hover { background: linear-gradient(#fff, #f8ead0); transform: translateY(-1px); box-shadow: 0 4px 0 var(--umriss); }
+.hauptleiste button:active { transform: translateY(3px); box-shadow: 0 0 0 var(--umriss); }
+.hauptleiste button[aria-pressed="true"] { background: linear-gradient(#f4a659, var(--akzent)); color: #fff; }
+.hauptleiste #editorAuf { background: linear-gradient(#3fa9a4, var(--petrol)); color: #fff; border-color: var(--umriss); }
+.hauptleiste #editorAuf:hover { background: linear-gradient(#4bb8b2, #359c97); }
+.hauptleiste .sym { filter: drop-shadow(0 1px 0 rgba(255,255,255,.6)); }
+
+/* --- Unten links: runde Knöpfe für Hauptmenü und Hilfe, Version klein --- */
+.unten-links { position: absolute; bottom: 14px; left: 12px; display: flex; align-items: center; gap: 8px; }
+.rund-knopf { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%;
+  border: 3px solid var(--umriss); background: var(--tafel); box-shadow: 0 3px 0 rgba(59,42,30,.6); }
+.rund-knopf:hover { background: #fff; transform: translateY(-1px); }
+.rund-knopf:active { transform: translateY(2px); box-shadow: none; }
+.version-knopf { min-height: 0; padding: 3px 9px; border-radius: 8px; border: 2px solid rgba(59,42,30,.6); background: rgba(251,243,226,.85);
+  color: var(--umriss); font-size: 12px; font-weight: 500; }
+
+/* --- Hinweise unten rechts als Kärtchen --- */
+.unten-rechts .spielHinweis { max-width: 320px; padding: 8px 12px 8px 14px; border-width: 2px; border-left: 7px solid var(--akzent); border-radius: 10px;
+  font-size: 14px; color: var(--umriss); text-align: left; box-shadow: 0 3px 0 rgba(59,42,30,.45), 0 6px 14px rgba(0,0,0,.2); }
+.unten-rechts .spielHinweis.meldung { border-left-color: var(--petrol); }
+
+/* --- Erste Schritte (oben links unter der Statusleiste) --- */
+.einfuehrung { top: 78px; padding: 10px 14px 12px; }
+.einfuehrung-kopf b { font-size: 16px; font-weight: 600; }
+.einfuehrung-kopf span { color: #7a644c; }
+.einfuehrung-kopf button { border: 2px solid var(--umriss); background: var(--tafel-2); color: var(--umriss); border-radius: 7px; font-weight: 500; }
+.einfuehrung li { color: #7a644c; }
+.einfuehrung li.aktuell { color: var(--umriss); }
+.einfuehrung li small { color: #5c4a38; }
+.einfuehrung li.erledigt { color: var(--gruen); text-decoration-color: rgba(63,143,52,.5); }
+.einfuehrung-fertig { color: var(--gruen); }
+
+/* --- Fenster: cremefarbene Tafel, Kopf in Petrol, Reiter wie Karteikarten --- */
+.maske:not(.zeitung) > .inhalt { background: var(--tafel); color: var(--umriss); border: 3px solid var(--umriss); border-radius: 16px; box-shadow: var(--kante); }
+.fenster-kopf { background: linear-gradient(#3a9d98, var(--petrol)); border-bottom: 3px solid var(--umriss); padding: 9px 10px 9px 16px; }
+.inhalt .fenster-kopf h2 { color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 2px 0 rgba(31,100,97,.9); }
+.inhalt .fenster-kopf button.fenster-x { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--umriss); background: var(--rot); color: #fff;
+  font-size: 15px; font-weight: 700; box-shadow: 0 2px 0 var(--umriss); }
+.inhalt .fenster-kopf button.fenster-x:hover { background: #e2594a; color: #fff; border-color: var(--umriss); }
+.inhalt .fenster-kopf button.fenster-x:active { transform: translateY(2px); box-shadow: none; }
+.fenster-reiter { background: var(--tafel-2); border-bottom: 3px solid var(--umriss); padding: 8px 12px 0; gap: 4px; }
+.inhalt .fenster-reiter button { min-height: 34px; padding: 0 16px; border: 2px solid var(--umriss); border-bottom: none; border-radius: 10px 10px 0 0;
+  background: var(--tafel-3); color: #6a5440; font-weight: 500; margin-bottom: 0; }
+.inhalt .fenster-reiter button:hover { background: #efdcb6; color: var(--umriss); }
+.inhalt .fenster-reiter button[aria-selected="true"] { background: var(--tafel); color: var(--umriss); font-weight: 600; position: relative; top: 3px; padding-bottom: 3px; }
+.inhalt button { border-radius: 9px; }
+.inhalt h3 { color: var(--umriss); font-weight: 600; }
+
+/* --- Tooltip-Schild --- */
+.tipp { position: fixed; z-index: 300; max-width: 300px; padding: 7px 11px; border-radius: 9px; background: var(--umriss); color: var(--tafel);
+  font-size: 13px; line-height: 1.4; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); display: flex; flex-direction: column; }
+.tipp[hidden] { display: none; }
+.tipp b { font-size: 14px; font-weight: 600; color: #ffd48a; }
+/* Platz für die größere Hauptleiste und die Zeitleiste: Fenster und Hinweise sitzen darüber bzw. darunter */
+.modus-spiel .maske { bottom: 100px; max-height: calc(100% - 222px); }
+.unten-rechts { bottom: 100px; }
+
+/* --- Bau-Modus: Bauleiste und Spicker im gleichen Spiel-Look (Entwurf) --- */
+.bauleiste { background: var(--tafel); border-top: 3px solid var(--umriss); color: var(--umriss); box-shadow: 0 -4px 14px rgba(0,0,0,.25); padding: 4px 12px 10px; }
+.bauleiste .hinweis { color: var(--umriss); }
+.bau-karten { background: var(--tafel-2); border: 2px solid var(--umriss); border-radius: 12px; }
+.bau-karte, .reiter button { background: linear-gradient(#fffaf0, var(--tafel-3)); color: var(--umriss); border: 2px solid var(--umriss); border-radius: 12px;
+  box-shadow: 0 3px 0 var(--umriss); font-weight: 500; }
+.bau-karte:hover, .reiter button:hover { background: linear-gradient(#fff, #f8ead0); border-color: var(--umriss); }
+.bau-karte:active, .reiter button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--umriss); }
+.bau-karte canvas.symbol, .reiter canvas.symbol { background: #fff; border: 2px solid var(--umriss); border-radius: 8px; }
+button.bau-karte[aria-pressed="true"], .reiter button[aria-selected="true"] { background: linear-gradient(#f4a65a, var(--akzent)); color: #fff; border-color: var(--umriss); box-shadow: 0 3px 0 var(--umriss); }
+button.bau-karte[aria-pressed="true"] .preis { background: rgba(255,255,255,.25); color: #fff; }
+.bau-karte .preis { background: var(--tafel-2); border: 1.5px solid var(--umriss); border-radius: 6px; padding: 0 5px; font-size: 12px; }
+.reiter .zurueck-kachel { background: linear-gradient(#3a9d98, var(--petrol)); border: 2px solid var(--umriss); box-shadow: 0 3px 0 var(--umriss); }
+.reiter .zurueck-kachel:hover { background: linear-gradient(#45aaa5, #339995); border-color: var(--umriss); }
+.abriss-knopf { background: linear-gradient(#e86b5a, var(--rot)); color: #fff; border: 2px solid var(--umriss); border-radius: 12px; box-shadow: 0 3px 0 var(--umriss); }
+button.abriss-knopf[aria-pressed="true"] { background: #a93a2c; border-color: var(--umriss); color: #fff; }
+.bau-rechts { gap: 6px; }
+.bau-rechts .kontoEditor { color: #7a644c; }
+.bau-rechts .kontoEditor b { color: var(--umriss); }
+.bau-rechts > button:not(.abriss-knopf) { min-height: 44px; padding: 0 12px; background: var(--tafel-3); color: var(--umriss); border: 2px solid var(--umriss);
+  border-radius: 10px; box-shadow: 0 3px 0 var(--umriss); font-weight: 500; }
+.bau-rechts > button.haupt { background: linear-gradient(#5cb85c, var(--gruen)); color: #fff; font-weight: 600; }
+.raum-spicker { background: var(--tafel); color: var(--umriss); border: 3px solid var(--umriss); border-radius: 12px; box-shadow: var(--kante); }
+.raum-spicker b { color: #7a644c; }
+.raum-spicker .mass { color: var(--umriss); }
+.raum-spicker i { outline: 1.5px solid var(--umriss); }
+.raum-spicker .zeile.erreicht { background: rgba(63,143,52,.18); color: var(--gruen); }
+.raum-spicker .zeile.erreicht .mass { color: var(--gruen); }
+.reiter { gap: 5px; }
+.reiter button, .abriss-knopf { width: 78px; font-size: 12px; }
+.bau-zeile { gap: 10px; }
+.bau-rechts > button:not(.abriss-knopf) { padding: 0 10px; }

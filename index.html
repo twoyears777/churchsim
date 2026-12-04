@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Churchsim</title>
+<link rel="preload" href="schrift/fredoka-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="symbol-180.png">
@@ -18,26 +19,34 @@
     <canvas id="karteGrafik"></canvas>
     <canvas id="karte"></canvas>
 
-    <div class="oben hud">
-      <span class="wert"><small id="textKonto"></small><b id="kontoOben">0 €</b></span>
-      <button id="bekanntheitAuf" class="wert wert-knopf"><small id="textBekanntheit"></small><b id="bekanntheit">0</b></button>
-      <span id="heiligkeitWert" class="wert"><small id="textHeiligkeit"></small><b id="heiligkeit">0</b></span>
+    <!-- Statusleiste oben links (0.1.39, Spiel-Design – Entwurf von Claude): Symbol + Zahl, Einzelheiten im Tooltip, Klick öffnet das Fenster -->
+    <div class="statusleiste hud" role="group">
+      <button class="status status-geld" data-oeffne="finanzen" data-tipp-id="konto"><span data-sym="geld"></span><b id="kontoOben">0 €</b><small id="kontoDelta" class="delta"></small></button>
+      <button class="status" data-oeffne="mitarbeiter" data-tipp-id="ehrenamt"><span data-sym="ehrenamt"></span><b id="statusEhrenamt">0/0</b></button>
+      <button class="status" data-oeffne="mitarbeiter" data-tipp-id="hauptamt"><span data-sym="hauptamt"></span><b id="statusHauptamt">0/0</b></button>
+      <button class="status" data-oeffne="menschen" data-tipp-id="besucher"><span data-sym="besucher"></span><b id="statusBesucher">–</b></button>
+      <button class="status" data-oeffne="mitglieder" data-tipp-id="mitglieder"><span data-sym="mitglieder"></span><b id="statusMitglieder">0</b></button>
+      <button class="status" id="bekanntheitAuf" data-oeffne="bekanntheit" data-tipp-id="bekanntheit"><span data-sym="bekanntheit"></span><b id="bekanntheit">0</b></button>
+      <button class="status" id="heiligkeitWert" data-oeffne="forschung" data-tipp-id="heiligkeit"><span data-sym="heiligkeit"></span><b id="heiligkeit">0</b></button>
+    </div>
+    <!-- Zeit oben rechts: Datum/Uhr, nächstes Ereignis, Kirchenjahr-Rad, darunter die Tempo-Knöpfe -->
+    <div class="zeitleiste hud">
+      <div class="datum" id="kirchenjahrAuf" role="button" tabindex="0">
+        <div class="datumText"><b id="uhr"></b><small id="naechstesEvent"></small></div>
+        <svg id="rad" viewBox="-50 -50 100 100" width="56" height="56" role="img" aria-label="Kirchenjahr"></svg>
+      </div>
       <span class="tempo" role="group" aria-label="Zeit">
         <button data-tempo="0"></button><button data-tempo="1"></button><button data-tempo="2"></button><button data-tempo="10"></button><button data-tempo="25"></button><button data-tempo="50"></button>
       </span>
     </div>
-    <div class="datum hud" id="kirchenjahrAuf" role="button" tabindex="0">
-      <div class="datumText"><b id="uhr"></b><small id="countdown"></small><small id="naechstesEvent"></small><small id="sonntag"></small></div>
-      <svg id="rad" viewBox="-50 -50 100 100" width="64" height="64" role="img" aria-label="Kirchenjahr"></svg>
-    </div>
-    <div class="unten-links hud"><button id="hilfeAuf" class="klein-knopf version-knopf"></button><button id="hauptmenueAuf" class="klein-knopf version-knopf"></button><button id="versionAuf" class="klein-knopf version-knopf"></button></div>
+    <div class="unten-links hud"><button id="hauptmenueAuf" class="rund-knopf" data-sym="menue"></button><button id="hilfeAuf" class="rund-knopf" data-sym="hilfe"></button><button id="versionAuf" class="version-knopf"></button></div>
     <nav class="hauptleiste hud" aria-label="Bereiche">
-      <button id="editorAuf" data-text="hud.leiste.bauen"></button>
-      <button data-bereich="mitarbeiter" data-text="hud.leiste.mitarbeiter"></button>
-      <button data-bereich="gemeinde" data-text="hud.leiste.gemeinde"></button>
-      <button data-bereich="finanzen" data-text="hud.leiste.finanzen"></button>
-      <button data-bereich="forschung" data-text="hud.leiste.forschung"></button>
-      <button data-bereich="ziele" id="zieleAuf"></button>
+      <button id="editorAuf" class="leiste-bauen"><span data-sym="bauen"></span><span data-text="hud.leiste.bauen"></span></button>
+      <button data-bereich="mitarbeiter"><span data-sym="mitarbeiter"></span><span data-text="hud.leiste.mitarbeiter"></span></button>
+      <button data-bereich="gemeinde"><span data-sym="gemeinde"></span><span data-text="hud.leiste.gemeinde"></span></button>
+      <button data-bereich="finanzen"><span data-sym="finanzen"></span><span data-text="hud.leiste.finanzen"></span></button>
+      <button data-bereich="forschung"><span data-sym="forschung"></span><span data-text="hud.leiste.forschung"></span></button>
+      <button data-bereich="ziele" id="zieleAuf"><span data-sym="ziele"></span><span id="zieleText"></span></button>
     </nav>
     <div class="unten-rechts hud">
       <p id="meldung" class="spielHinweis meldung"></p>
@@ -66,6 +75,7 @@
     </div>
   </div>
 </footer>
+<div id="tipp" class="tipp" role="tooltip" hidden></div>
 <div id="intro" class="intro"><p id="introText" class="intro-text"></p></div>
 <div id="hauptmenue" class="hauptmenue" hidden>
   <div class="menue-schild" role="dialog" aria-modal="true" aria-labelledby="menueTitel">

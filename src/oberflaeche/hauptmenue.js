@@ -4,6 +4,7 @@
 import { ui, $ } from './ui.js';
 import { TEXTE } from '../inhalte/texte.js';
 import { hatSpielstand } from './speicher.js';
+import { tippSetzen } from './tipp.js';
 
 const T = TEXTE.hauptmenue;
 let rueckfrage = false;
@@ -53,7 +54,7 @@ export function hauptmenueEinrichten(neuesSpiel, speichern) {
   $('menueFrage').textContent = T.rueckfrage;
   $('menueJa').textContent = T.neuStarten;
   $('menueAbbrechen').textContent = T.abbrechen;
-  $('hauptmenueAuf').textContent = T.knopf;
+  tippSetzen($('hauptmenueAuf'), T.knopf);   // nur Symbol, Name im Tooltip (0.1.39)
 
   $('menueWeiter').addEventListener('click', menueSchliessen);
   $('menueNeu').addEventListener('click', () => {
