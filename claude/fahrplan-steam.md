@@ -39,12 +39,12 @@ Ergänzt (03.12.2026): ausführliche Stabilitäts-, Leistungs- und Sicherheits-U
 Kommt vor dem Ton. Vorbild: Aufbau-/Management-Spiele wie Prison Architect, Two Point Hospital, Cities: Skylines.
 - [x] Bestandsaufnahme: alle Leisten, Knöpfe, Fenster und Einblendungen (`claude/hud-bestand.md`, 04.12.; Bildschirmfoto fehlt noch)
 - [x] Entwurf „genretypisches HUD“ (`claude/spielprinzip-hud.md`): oben schmale Leiste nur mit dem Wichtigsten (Geld, Datum/Uhr, Tempo, Bekanntheit/Heiligkeit), Menüs nach Bereichen gebündelt (Bauen · Gemeinde · Mitarbeiter · Finanzen · Ziele), Fenster einheitlich (gleiche Größe, Kopf, Schließen, Reiter), Einblendungen als Benachrichtigungs-Stapel statt Text in der Leiste, Tooltips statt Dauertexte
-- [ ] Umbau in kleinen Schritten, je Schritt eine Version, Tests + Bildschirmfoto je Schritt
+- [x] Umbau in kleinen Schritten, je Schritt eine Version, Tests + Bildschirmfoto je Schritt
   - [x] Schritt 1: einheitlicher Fensterrahmen (0.1.37)
   - [x] Schritt 2: untere Hauptleiste + Fenster mit Reitern (0.1.38)
   - [x] Schritt 3: obere Leiste mit Kennzahlen, Tooltips und Spiel-Design (0.1.39, von Lukas freigegeben)
   - [x] Schritt 4: Benachrichtigungs-Stapel (0.1.41, von Lukas freigegeben)
-  - [ ] Schritt 5: richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“, Reihenfolge bleibt) – Einstellungen (Lautstärke, sobald es Ton gibt; Tempo; Sprache; Vollbild), mehrere Speicherplätze, Credits und Beenden, Hintergrund mit der eigenen Kirche
+  - [x] Schritt 5 (0.1.42, von Lukas freigegeben): richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“, Reihenfolge bleibt) – Einstellungen (Lautstärke, sobald es Ton gibt; Tempo; Sprache; Vollbild), mehrere Speicherplätze, Credits und Beenden, Hintergrund mit der eigenen Kirche
 - [ ] Lukas entscheidet über Aussehen und Texte (alles Entwurf bis zur Freigabe)
 
 ## Etappe E – Abrunden

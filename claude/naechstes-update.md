@@ -4,12 +4,12 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.41 (04.12.2026)
-**Nächste Version:** 0.1.42
+**Live im Spiel:** 0.1.42 (04.12.2026)
+**Nächste Version:** 0.1.43
 
-## Gesammelt für 0.1.42
+## Gesammelt für 0.1.43
 
-- **HUD-Schritt 5: richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“; Anordnung, Texte und Einstellungen Entwurf von Claude – wartet auf Lukas' OK nach den Fotos):** Holz und Messing (Lukas, 25.11.) bleiben. Menü links mit Untertitel, dahinter die eigene Gemeinde mit langsamer Kamerafahrt, die Leisten sind ausgeblendet; unten rechts Studio und Version. Knöpfe: Weiterspielen (mit Platz, Woche, Datum, Konto, Menschen), Neues Spiel, Spielstände, Einstellungen, Credits, Spiel beenden (nur wo möglich, wie bisher). **Drei Speicherplätze** (`src/oberflaeche/speicher.js`: Platz 1 = bisheriger Name `churchsim-editor`, also alte Spielstände automatisch dort; Platz 2/3 `churchsim-editor-platz2/3`; zuletzt gespielter Platz `churchsim-platz`): „Spielstände“ lädt einen Platz, „Neues Spiel“ fragt nach dem Platz (belegt → Rückfrage; ohne jeden Spielstand geht es sofort los). Kurzinfo über die neue Abfrage `spielstandInfo(text)` in `spiel.js`; Wechsel über `ui.spielWechseln` in `start.js`. **Einstellungen** (`src/oberflaeche/einstellungen.js`, im Browser unter `churchsim-einstellungen`): Vollbild, Lautstärke (gemerkt, wirkt mit dem Ton), „Nach dem Laden pausieren“, Sprache (vorerst nur Deutsch). **Credits** (`TEXTE.hauptmenue.creditsListe`). Escape führt von Unterseiten zurück. Test `tests/hauptmenue.test.mjs`; Foto-Werkzeug `--menue`. **Von Claude festgelegt:** Untertitel, Credits-Texte, Auswahl der Einstellungen, Kamerafahrt, Anordnung.
+(noch nichts)
 
 ## Offene Entscheidungen für Lukas
 
@@ -32,6 +32,9 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.42 (04.12.2026)
+- **HUD-Schritt 5: richtiges Hauptmenü (Lukas 04.12.: „ja alles rein“; Anordnung, Texte und Einstellungen Entwurf von Claude – Lukas: „ok“ nach den Fotos):** Holz und Messing (Lukas, 25.11.) bleiben. Menü links mit Untertitel, dahinter die eigene Gemeinde mit langsamer Kamerafahrt, die Leisten sind ausgeblendet; unten rechts Studio und Version. Knöpfe: Weiterspielen (mit Platz, Woche, Datum, Konto, Menschen), Neues Spiel, Spielstände, Einstellungen, Credits, Spiel beenden (nur wo möglich, wie bisher). **Drei Speicherplätze** (`src/oberflaeche/speicher.js`: Platz 1 = bisheriger Name `churchsim-editor`, also alte Spielstände automatisch dort; Platz 2/3 `churchsim-editor-platz2/3`; zuletzt gespielter Platz `churchsim-platz`): „Spielstände“ lädt einen Platz, „Neues Spiel“ fragt nach dem Platz (belegt → Rückfrage; ohne jeden Spielstand geht es sofort los). Kurzinfo über die neue Abfrage `spielstandInfo(text)` in `spiel.js`; Wechsel über `ui.spielWechseln` in `start.js`. **Einstellungen** (`src/oberflaeche/einstellungen.js`, im Browser unter `churchsim-einstellungen`): Vollbild, Lautstärke (gemerkt, wirkt mit dem Ton), „Nach dem Laden pausieren“, Sprache (vorerst nur Deutsch). **Credits** (`TEXTE.hauptmenue.creditsListe`). Escape führt von Unterseiten zurück. Test `tests/hauptmenue.test.mjs`; Foto-Werkzeug `--menue`. **Von Claude festgelegt:** Untertitel, Credits-Texte, Auswahl der Einstellungen, Kamerafahrt, Anordnung.
 
 ### 0.1.41 (04.12.2026)
 - **HUD-Schritt 4: Benachrichtigungs-Stapel (Fahrplan Etappe F, Aussehen und Texte Entwurf von Claude – Lukas: „ok“ nach den Fotos):** Einblendungen erscheinen unten rechts als Kärtchen (Symbol, kleine Überschrift je Art – Etappenziel, Gute Nachricht, Achtung, Neuigkeit –, Text), neue kommen unten dazu, höchstens 4 auf einmal. Jedes bleibt 9 echte Sekunden stehen (Balken läuft ab, Maus darauf hält an), auch bei Tempo x50 – vorher verschwand die Zeile nach 120 Spielminuten, bei x50 also nach gut 2 Sekunden. Klick öffnet das passende Fenster (Ziele, Finanzen, Menschen), ✕ blendet aus. Kern: `lage().meldungen` (alle aktuellen, älteste zuerst, mit Zeitpunkt; `alleMeldungen` in `spiel.js`), `lage().meldung` bleibt. Oberfläche `src/oberflaeche/meldungen.js`, Symbole `warnung`/`glocke`, Texte `TEXTE.meldungen`, CSS-Abschnitt „Benachrichtigungs-Stapel“. Test `tests/meldungen.test.mjs`; Foto-Werkzeug `--meldungen`. **Von Claude festgelegt:** Dauer, Anzahl, Arten, Überschriften, Farben.

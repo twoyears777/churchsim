@@ -3,6 +3,15 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.42
+
+**Hauptmenü**
+- Neues Hauptmenü im Holz-Look: links die Knöpfe, dahinter die eigene Gemeinde mit langsamer Kamerafahrt
+- Drei Speicherplätze – laden über „Spielstände“, beim neuen Spiel den Platz wählen; der bisherige Spielstand liegt auf Platz 1
+- „Weiterspielen“ zeigt Platz, Woche, Datum, Konto und Menschen
+- Einstellungen: Vollbild, Lautstärke (für den kommenden Ton), nach dem Laden pausieren, Sprache
+- Credits
+
 ## 0.1.41
 
 **Bedienung**
