@@ -86,11 +86,18 @@ function thekenPlatz(z, raum, t, m, standMaschine, belegt) {
   return liste.length ? liste[0].p : null;
 }
 
+// Arbeitet p hier? (14.12.2026) Im Schichtbetrieb zählen Hauptamtliche nur während einer Schicht (oder solange sie eine
+// angefangene Aufgabe zu Ende bringen) – Jugendpastor Jimmy wartet ohne Schicht im Kirchkaffee und hat vorher dort bedient.
+function arbeitetHier(z, raeume, p, raumtyp) {
+  if (!z.schichtbetrieb || (daten(p) || {}).art !== 'hauptamt') return true;
+  if (aktiveSchicht(z, raeume, p)) return true;
+  return raumtyp === 'kirchkaffee' ? kaffeeBeschaeftigt(z, p.id) : !!(z.kaffee && z.kaffee.ma[p.id] && z.kaffee.ma[p.id].aufgabe);
+}
 // Alle fertigen Kirchkaffee-Räume mit ihren Stationen. fehlt: null | 'keinEhrenamt' | 'keineMaschine' | 'keineTheke'
 export function kirchkaffeeZustand(z, raeume) {
   return raeume.liste.filter(r => r.typ && r.typ.id === 'kirchkaffee' && !r.probleme.length).map(r => {
     const maschinen = moebelImRaum(z, r, 'kaffeemaschine'), theken = thekenGruppen(moebelImRaum(z, r, 'theke'));
-    const eas = z.personen.filter(p => eingesetztIn(z, raeume, p) === r);
+    const eas = z.personen.filter(p => eingesetztIn(z, raeume, p) === r && arbeitetHier(z, raeume, p, 'kirchkaffee'));
     // Jede Station bekommt ein eigenes Thekenteil. Berühren sich zwei Theken, können trotzdem zwei Mitarbeiter
     // daran arbeiten (früher zählten sie als eine Theke – dann stand der zweite Mitarbeiter nur herum).
     const genutzt = new Set(), stehen = new Set(), stationen = [];
@@ -615,7 +622,7 @@ function stationSchritt(z, stationen, s, t, zufall) {
 function lagerVonPerson(z, raeume, p) {
   if (p.daheim) return null;
   const r = eingesetztIn(z, raeume, p);
-  return r && r.typ.id === 'lager' && moebelImRaum(z, r, 'regal').length ? r : null;
+  return r && r.typ.id === 'lager' && moebelImRaum(z, r, 'regal').length && arbeitetHier(z, raeume, p, 'lager') ? r : null;
 }
 export function logistikMitarbeiter(z, raeume) {
   if (!z.schichtbetrieb) return [];

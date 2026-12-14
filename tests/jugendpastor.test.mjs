@@ -184,5 +184,54 @@ console.log('Jugendpastor-Anwesenheit-Tests bestanden.');
   for (let i = 0; i < 40 && S.wartet; i++) zeitVorruecken(z, aus(), 1, () => 0.5);
   z.ortRuhig = true;
   assert.ok(!S.wartet, 'auch mit festem Zeitpunkt');
+  // 14.12.2026: eine wartende Anfrage kommt nicht nachts (nur SEELSORGE.von–bis), sondern am nächsten Morgen
+  S.gang = null; S.anfrage = null;
+  const tag = Math.floor(z.minuten / TAG_MIN) + 1;
+  bis(z, aus, tag * TAG_MIN + 21 * 60);
+  S.gang = null; S.anfrage = null; S.pruefungen = [];
+  S.wartet = { id: b.id, situation: 'nachbar', naechster: z.minuten };
+  z.ortRuhig = false;
+  for (let i = 0; i < 13 * 60 && S.wartet; i++) zeitVorruecken(z, aus(), 1, () => 0.5);
+  z.ortRuhig = true;
+  const uhr = z.minuten % TAG_MIN;
+  assert.ok(!S.wartet && uhr >= 8 * 60 && uhr < 9 * 60, 'wartende Anfrage kommt erst morgens um 8: ' + uhr);
 }
 console.log('Jugendpastor-Seelsorge-Tests bestanden.');
+
+// 14.12.2026 (Code-Prüfung): Jimmy wartet ohne Schicht im Kirchkaffee – dort darf er NICHT bedienen. Vorher zählte er dort
+// wie ein Ehrenamtlicher an der Theke und schenkte Kaffee aus, obwohl niemand im Dienstplan für das Kirchkaffee stand.
+{
+  const { spielStarten } = await import('../src/kern/spiel.js');
+  let saat = 2026; const zufall = () => (saat = (saat * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const s = spielStarten(null, zufall), rn = (x, y) => s.raumNrBei(x, y), ok = (a, w) => assert.equal(a, 'ok', w);
+  ok(s.wandBauen(10, 8, 26, 14)); s.tuerUmschalten(18, 14); s.raumTypSetzen(rn(15, 11), 'gottesdienst');
+  ok(s.veranstaltungSetzen(rn(15, 11), 0, 'gottesdienst'));
+  for (let x = 14; x <= 25; x++) ok(s.moebelKaufen('stuhl', x, 12));
+  ok(s.wandBauen(26, 8, 32, 14)); s.tuerUmschalten(26, 11); s.tuerUmschalten(29, 14); s.raumTypSetzen(rn(29, 11), 'kirchkaffee');
+  ok(s.moebelKaufen('kaffeemaschine', 28, 9)); ok(s.moebelKaufen('theke', 30, 9));
+  ok(s.wandBauen(32, 8, 36, 12)); s.tuerUmschalten(34, 12); s.raumTypSetzen(rn(34, 10), 'lager'); ok(s.moebelKaufen('regal', 33, 9));
+  s.lagerZeitHinzufuegen(rn(34, 10), 5, 'vormittag');
+  const einteilen = () => {   // nur Leitung (Pastor Harder) und Logistik – keine Kirchkaffee-Schicht
+    const d = s.dienstplan(), ea = d.personen.filter(p => p.art === 'ehrenamt').map(p => p.id);
+    for (const t of d.termine) for (const st of t.stellen)
+      if ((st.code === 'leitungHA' || st.code === 'regal') && !st.person) for (const id of st.code === 'regal' ? ea : ['pastor']) if (s.stelleSetzen(t.key, st.id, id) === 'ok') break;
+  };
+  einteilen(); s.tempoSetzen(50);
+  let bedient = null, geprueft = 0;
+  for (let i = 0; i < 400000 && !bedient; i++) {
+    if (s.tick(0.04)) {
+      if (i % 3) continue;
+      const z = JSON.parse(s.speicherText()).zustand, m = z.kaffee && z.kaffee.ma && z.kaffee.ma.jugendpastor;
+      if (z.personen.some(p => p.id === 'jugendpastor')) geprueft++;
+      if (m && m.aufgabe && m.aufgabe.art === 'bedienen') bedient = z.minuten;
+      if (z.minuten > 4 * WOCHE_MIN) break;
+      continue;
+    }
+    const L = s.lage();
+    if (L.zeitung) s.zeitungWeiter(); else if (L.wochenbericht) { s.wochenberichtWeiter(); einteilen(); } else if (L.jugendpastor) s.jugendpastorWeiter();
+    else if (L.seelsorge) { s.seelsorgeAblehnen(); s.seelsorgeSchliessen(); } else if (L.festAnfrage) s.festAbsagen(L.festAnfrage); else break;
+  }
+  assert.ok(geprueft > 100, 'Jimmy war im Spiel');
+  assert.equal(bedient, null, 'Jimmy bedient ohne Schicht nicht im Kirchkaffee');
+}
+console.log('Jugendpastor-Kirchkaffee-Tests bestanden.');

@@ -103,6 +103,10 @@ function warteVersuch(z, gesperrt, zufall, raeume) {
   if (!W) return;
   if (!mensch(z, W.id)) { z.seelsorge.wartet = null; return; }
   if (gesperrt(z)) { W.naechster = z.minuten + WARTEN; return; }
+  // Anfragen kommen nur zwischen SEELSORGE.von und .bis (14.12.2026: vorher auch nachts, wenn erst dann jemand frei wurde)
+  const tag = Math.floor(z.minuten / TAG_MIN), uhr = z.minuten - tag * TAG_MIN;
+  if (uhr < SEELSORGE.von * 60) { W.naechster = tag * TAG_MIN + SEELSORGE.von * 60; return; }
+  if (uhr >= SEELSORGE.bis * 60) { W.naechster = (tag + 1) * TAG_MIN + SEELSORGE.von * 60; return; }
   zuEinemSeelsorger(z, zufall, raeume, W.id, W.situation, gesperrt);
 }
 // Kennung des Besuchs (für den Automaten) und wann man beim Pastor ankommt bzw. wieder vom Gelände ist

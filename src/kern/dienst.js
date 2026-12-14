@@ -278,6 +278,7 @@ export function stelleSetzen(z, raeume, key, stelleId, personId) {
   if (new Set(eigene.map(x => x.t.key)).size >= schichtenMax(p)) return 'voll';
   if (eigene.some(x => ueberschneiden(x.t, t))) return 'zeit';
   (plan[key] = plan[key] || {})[stelleId] = p.id;
+  hinPruefen(z);   // 14.12.2026: wer von dieser Stelle verdrängt wurde und schon unterwegs war, läuft nicht mehr dorthin
   return 'ok';
 }
 // Prüfung 01.12.: Wer zu einer Schicht unterwegs ist, die es für ihn nicht mehr gibt, läuft nicht mehr dorthin –
