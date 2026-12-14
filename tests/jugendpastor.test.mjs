@@ -170,5 +170,19 @@ console.log('Jugendpastor-Anwesenheit-Tests bestanden.');
   z.minuten = s.zeit; s.tun();
   assert.ok(!S.wartet && (S.gang || S.anfrage));
   assert.equal((S.gang || S.anfrage).bei, j.id);
+  // 14.12.2026: auch in kleinen Zeitschritten (im Spiel Bild für Bild) kommt eine wartende Anfrage an die Reihe.
+  // Vorher rückte der nächste Versuch mit jedem Schritt um 15 Minuten weiter und kam nie – die Seelsorge stand für immer.
+  S.gang = null; S.anfrage = null;
+  S.wartet = { id: b.id, situation: 'nachbar' };                       // wie in alten Spielständen: ohne festen Zeitpunkt
+  z.ortRuhig = false;
+  for (let i = 0; i < 40 && S.wartet; i++) zeitVorruecken(z, aus(), 1, () => 0.5);
+  z.ortRuhig = true;
+  assert.ok(!S.wartet && (S.gang || S.anfrage), 'wartende Anfrage kommt auch in kleinen Zeitschritten an');
+  S.gang = null; S.anfrage = null;
+  S.wartet = { id: b.id, situation: 'nachbar', naechster: z.minuten + 15 };
+  z.ortRuhig = false;
+  for (let i = 0; i < 40 && S.wartet; i++) zeitVorruecken(z, aus(), 1, () => 0.5);
+  z.ortRuhig = true;
+  assert.ok(!S.wartet, 'auch mit festem Zeitpunkt');
 }
 console.log('Jugendpastor-Seelsorge-Tests bestanden.');

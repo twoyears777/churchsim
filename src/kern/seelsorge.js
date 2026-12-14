@@ -83,7 +83,9 @@ function pruefen(z, gesperrt, zufall, raeume) {
 // Anfrage an einen freien Hauptamtlichen schicken – ist keiner frei, wartet sie
 function zuEinemSeelsorger(z, zufall, raeume, id, situation, gesperrt = () => false) {
   const S = z.seelsorge, frei = freieSeelsorger(z, raeume, gesperrt);
-  if (!frei.length) { S.wartet = { id, situation }; return; }
+  // Nächster Versuch zu einem festen Zeitpunkt (14.12.2026: vorher „jetzt + 15 Minuten“ bei jedem Blick auf die Uhr –
+  // der Zeitpunkt rückte so immer weiter und wurde nie erreicht; die Anfrage wartete für immer und sperrte alle weiteren).
+  if (!frei.length) { S.wartet = { id, situation, naechster: z.minuten + WARTEN }; return; }
   S.wartet = null;
   const pastor = frei.length > 1 ? frei[Math.floor(zufall() * frei.length)] : frei[0];
   const hin = wegZumPastor(z, zufall, pastor);
@@ -100,7 +102,7 @@ function warteVersuch(z, gesperrt, zufall, raeume) {
   const W = z.seelsorge.wartet;
   if (!W) return;
   if (!mensch(z, W.id)) { z.seelsorge.wartet = null; return; }
-  if (gesperrt(z)) return;
+  if (gesperrt(z)) { W.naechster = z.minuten + WARTEN; return; }
   zuEinemSeelsorger(z, zufall, raeume, W.id, W.situation, gesperrt);
 }
 // Kennung des Besuchs (für den Automaten) und wann man beim Pastor ankommt bzw. wieder vom Gelände ist
@@ -131,7 +133,10 @@ export function seelsorgeSchritt(z, gesperrt, zufall, raeume = null) {
     const weg = wegVon(G);
     if (weg < morgen) return { zeit: Math.max(z.minuten, weg), tun: () => { S.gang = null; } };
   }
-  if (S.wartet && !G && !S.anfrage) return { zeit: z.minuten + WARTEN, tun: () => warteVersuch(z, gesperrt, zufall, raeume) };
+  if (S.wartet && !G && !S.anfrage) {
+    if (typeof S.wartet.naechster !== 'number') S.wartet.naechster = z.minuten;   // alte Spielstände: gleich neu versuchen
+    return { zeit: Math.max(z.minuten, S.wartet.naechster), tun: () => warteVersuch(z, gesperrt, zufall, raeume) };
+  }
   if (S.pruefungen.length && S.pruefungen[0] < morgen) return { zeit: S.pruefungen[0], tun: () => { S.pruefungen.shift(); pruefen(z, gesperrt, zufall, raeume); } };
   return { zeit: morgen, tun: () => planen(z, tag + 1, zufall) };
 }

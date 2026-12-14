@@ -71,6 +71,7 @@ berichte.forEach(({ lage: L, bericht: w }, i) => {
 assert.ok(tassen > 0, 'das Kirchkaffee hat Kaffee verkauft');
 assert.equal(gesehen.zeitung, 1, 'Zeitung vor dem ersten Gottesdienst');
 assert.equal(gesehen.jugendpastor, 1, 'Jugendpastor kommt in Woche 3');
+assert.ok(gesehen.seelsorge >= 2, 'Seelsorge-Anfragen kommen (14.12.2026: eine wartende Anfrage blockierte vorher alle weiteren)');
 assert.ok(berichte.at(-1).lage.bekannteBesucher > berichte[0].lage.bekannteBesucher, 'die Gemeinde wächst');
 assert.ok(berichte.at(-1).lage.personen.filter(p => p.art === 'ehrenamt').length >= 2, 'neue Ehrenamtliche');
 assert.ok(s.zieleInfo().etappen[0].ziele.find(z => z.id === 'ersterGottesdienst').erreicht, 'Ziel „erster Gottesdienst“ ist abgehakt');
