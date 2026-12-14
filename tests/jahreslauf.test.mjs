@@ -41,9 +41,9 @@ const ausbau = [   // [ab Kontostand, was] – wird der Reihe nach gebaut, sobal
   [150, () => { for (let x = 14; x <= 25; x++) s.moebelKaufen('stuhl', x, 14); }],
   [120, () => { s.wandBauen(36, 12, 40, 16); s.tuerUmschalten(36, 14); s.raumTypSetzen(rn(38, 14), 'toiletten'); s.moebelKaufen('wc', 37, 13); s.moebelKaufen('waschbecken', 39, 13); }],
   [80, () => s.moebelKaufen('gitarre', 11, 9)],
-  [300, () => { s.wandBauen(10, 16, 20, 22); s.tuerUmschalten(15, 16); s.raumTypSetzen(rn(15, 19), 'gemeindesaal'); s.moebelKaufen('tisch', 12, 18); s.moebelKaufen('stuhl', 12, 19); s.moebelKaufen('stuhl', 13, 19); }],
+  [300, () => { s.wandBauen(10, 16, 21, 22); s.tuerUmschalten(15, 16); s.raumTypSetzen(rn(15, 19), 'gemeindesaal'); s.moebelKaufen('tisch', 12, 18); s.moebelKaufen('stuhl', 12, 19); s.moebelKaufen('stuhl', 13, 19); }],
   [150, () => { for (let x = 14; x <= 25; x++) s.moebelKaufen('stuhl', x, 15); }],
-  [200, () => { s.wandBauen(20, 16, 24, 20); s.tuerUmschalten(22, 16); s.raumTypSetzen(rn(22, 18), 'buero'); s.moebelKaufen('schreibtisch', 21, 17); }],
+  [200, () => { s.wandBauen(24, 16, 28, 20); s.tuerUmschalten(26, 16); s.raumTypSetzen(rn(26, 18), 'buero'); s.moebelKaufen('schreibtisch', 25, 17); }],
   [100, () => s.moebelKaufen('keyboard', 11, 13)],
 ];
 function einteilen() {

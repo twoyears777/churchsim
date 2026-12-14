@@ -22,6 +22,8 @@ const aus = z => { const { raeume, gruppe } = erkenneRaeume(z); for (const r of 
 const raumBei = (z, x = G.x + 5, y = G.y + 5) => { const a = aus(z); return a.liste[a.gruppe[x + y * z.w]]; };
 const saal = z => gottesdienstRaeume(z, aus(z)).find(g => g.typ.id === 'gemeindesaal');
 const KONF = kommendeFeste(0, 40).find(f => f.id === 'konfirmation').tagNr;   // 1. Konfirmation im Spiel
+// Zeit vorrücken wie zeitVorruecken, aber ein offenes Fest-Menü wird übergangen (es hält seit 0.1.48 die Zeit an)
+const vorruecken = (z, bis, zufall) => { while (z.minuten < bis) { if (z.feste) z.feste.anfrage = null; zeitVorruecken(z, aus(z), bis - z.minuten, zufall); } };
 const MI = 2 * TAG_MIN;   // Mittwoch der 1. Woche, 0:00
 
 // ---- Kalender: Konfirmation am 2. Sonntag im Mai, Besucher ×5, Kollekte ×3, nur mit Konfirmanden ----
@@ -123,7 +125,7 @@ console.log('Konfirmandenunterricht-Ablauf-Tests bestanden.');
   moebelSetzen(z, 'stuhl', G.x + 6, G.y + 5, G.x + 7, G.y + 5);
   z.besucher[0].zufriedenheit = 100;                            // T0 kommt: 100 % × 0,6 = 60 % → bei Zufall 0,5 immer
   z.besucher[1].zufriedenheit = 0; z.besucher[1].level = 1;    // T1 kommt nie: 30 % × 0,6 = 18 %
-  zeitVorruecken(z, aus(z), 6 * 7 * TAG_MIN + MI + 15 * 60 + 61 - z.minuten, () => 0.5);   // 7 Mittwoche
+  vorruecken(z, 6 * 7 * TAG_MIN + MI + 15 * 60 + 61, () => 0.5);   // 7 Mittwoche
   const [a, b] = z.besucher;
   assert.equal(konfiStand(z, a).anzahl, 7); assert.equal(a.konfirmand, true);
   assert.equal(konfiStand(z, b).anzahl, 0); assert.equal(konfirmandenZahl(z), 1);

@@ -8,7 +8,7 @@
 // Texte, Farben und Formatierung macht die Oberfläche; Regeln, Zahlen und Berechnungen macht nur der Kern.
 import { spielstandSaeubern, spielstandGueltig } from './sicherheit.js';
 import { neuerZustand, LEER, WAND, TUER, FENSTER, idx, erkenneRaeume, pruefeRaum, raumTypVon, typZuweisen,
-  abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck, wandRechteck, passtMasse } from './karte.js';
+  abriss, tuerUmschalten as tuerSchalten, fensterUmschalten as fensterSchalten, neueWandStuecke, istWandStueck, wandRechteck, passtMasse, raeumeUmziehen, raumSchluessel } from './karte.js';
 import { BAUKOSTEN, STARTGELD_AUSGLEICH, FENSTER as FENSTER_WERT, FOYER } from '../inhalte/bau.js';
 import { foyerWert } from './foyer.js';
 import { abrissAnlegen, abrissWert } from './abriss.js';
@@ -29,7 +29,7 @@ import { HALTUNGSLEVEL } from '../inhalte/besucher.js';
 import { zeitAnlegen, zeitpunkt, tageBisSonntag, spielMinuten, TAG_MIN } from './zeit.js';
 import { zeitVorruecken, gottesdienstRaeume, kirchkaffeeZustand, moeglicheVeranstaltungen, programmVon,
   veranstaltungEinstellen, terminEinstellen, prognose, finanzPrognose, terminDieseWoche, ablaufAnlegen, laufVon,
-  naechsteKaffeeOeffnung, termineDerWoche, verdraengtVon, naechstesEvent, plaetzeVon, platzSperre, terminStand, berichtPause, dauerVon } from './ablauf.js';
+  naechsteKaffeeOeffnung, termineDerWoche, verdraengtVon, naechstesEvent, plaetzeVon, platzSperre, terminStand, berichtPause, dauerVon, zeitSteht } from './ablauf.js';
 import { kaffeeAnlegen, kaffeeKundenPositionen, sitzplaetzeVon, mindestgaesteTeile, kaffeeMitarbeiterPosition, kaffeeLaden, kaffeeZahlen, kaffeeMeldung, schichtenVon,
   schichtHinzufuegen, schichtEntfernen, offenBei, kaffeeVersetzt } from './kirchkaffee.js';
 import { VERANSTALTUNGEN } from '../inhalte/veranstaltungen.js';
@@ -84,7 +84,7 @@ import { istAutomat, lagerVon, automatInfo } from './automaten.js';
 import { EINKAUF, MAX_SCHICHTEN, SCHICHT_ENDE, SITZEN, SANDWICH, LADEN_MINUTEN, PREIS_TASSE } from '../inhalte/kirchkaffee.js';
 import { SLOTS, TEMPI } from '../inhalte/zeit.js';
 import { lagerZeitenVon, lagerZeitHinzufuegen, lagerZeitEntfernen, lagerUmstellen } from './lager.js';
-import { dienstAnlegen, dienstAufraeumen, stelleSetzen, dienstplanInfo, dienstPosition, kaffeeGeplant, schichtenBelegt, schichtenMax, dienstMerken, dienstVergessen, darfLeiten } from './dienst.js';
+import { dienstAnlegen, dienstAufraeumen, stelleSetzen, dienstplanInfo, dienstPosition, kaffeeGeplant, schichtenBelegt, schichtenMax, dienstMerken, dienstVergessen, darfLeiten, raumKennungenUmziehen } from './dienst.js';
 import { imDurchgang } from './durchgang.js';
 import { schulungStarten, schulungAbbrechen, schulungenInfo } from './schulungen.js';
 const forschungName = id => (FORSCHUNGEN.find(f => f.id === id) || {}).name || null;
@@ -157,7 +157,10 @@ export function spielstandLesen(text) {
     // Prüfung 01.12.: unstimmige Größe (z. B. von Hand veränderter Spielstand) würde die Uhr endlos laufen lassen und den Tab einfrieren
     if (d.version === SPEICHER_VERSION && !spielstandGueltig(d.zustand)) return null;
     if (d.version === SPEICHER_VERSION) return spielAnlegen(d.zustand);
-    if (d.version === 2) return ausRundenSpielstand(d.zustand);
+    if (d.version === 2) {   // 14.12.2026: auch alte Spielstände nach dem Umbau prüfen (vorher ungeprüft, z. B. 3 Zellen auf 64 × 42)
+      const z = ausRundenSpielstand(d.zustand);
+      return z && spielstandGueltig(z) ? z : null;
+    }
   } catch (e) {}
   return null;
 }
@@ -269,6 +272,17 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     return k;
   };
 
+  // Darf ein Möbel dieser Art hier stehen (ohne Geld)? → null oder Code wie in moebelKaufen. Gilt für Kauf UND Vorschau
+  // (14.12.2026: vorher prüfte die Vorschau weniger – sie zeigte z. B. eine Kanzel vor dem Tor grün, der Kauf lehnte ab).
+  function stellFehler(typ, f, x, y) {
+    if (f.some(c => moebelAuf(z, c.x, c.y))) return 'belegt';
+    if (typ.aussen && f.some(c => raumNr(c.x, c.y) >= 0)) return 'innen';
+    if (abBekanntheit(typ) && z.bekanntheit < abBekanntheit(typ)) return 'bekanntheit';
+    if (typ.forschung && !istErforscht(z, typ.forschung)) return 'forschung';   // Sandwichmaker, Tontechnikrack (27.11.)
+    if (istHindernis(typ.id) && f.some(c => vorDemTor(c.x, c.y))) return 'tor';   // Prüfung 01.12.: gilt für alle Hindernisse, nicht nur Außendeko
+    if (grenzeErreicht(z, raeume.liste[raumNr(x, y)], typ.id)) return 'grenze';
+    return null;
+  }
   // Blickrichtung für einen Stuhl ohne eigene Angabe: zur nächsten Kanzel bzw. zum nächsten Altar im selben Raum, sonst nach oben
   function blickAuto(x, y) {
     const nr = raumNr(x, y); let best = null, bd = Infinity;
@@ -283,14 +297,19 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
   const BAU = ['zellen', 'raumTyp', 'veranstaltung', 'moebel', 'personen', 'kaffeeZeiten', 'gratisWaende', 'gratisTueren', 'bauzeit', 'zusatzzeit', 'lagerZeiten', 'buehne'];
   function aendern(fn) {
     const vorher = JSON.stringify(BAU.map(k => z[k])), kontoVor = z.konto;
+    // 14.12.2026: auch den Dienstplan merken – sonst bleibt z. B. nach „Gitarre abreißen → Rückgängig“ die Musik-Stelle leer
+    // (dienstAufraeumen hatte den Eintrag beim Abriss entfernt). Nur der Plan, nicht die Wege der Mitarbeiter.
+    const dienstVor = JSON.stringify(z.dienst && z.dienst.plan || null);
     const alteBuchungen = new Set(z.wochenbuch ? z.wochenbuch.buchungen : []);
+    const alteRaeume = raeume.liste;
     const ergebnis = fn();
-    moebelPruefen(z); buehnePruefen(z); personenPruefen(z);
+    raumKennungenUmziehen(z, raeumeUmziehen(z, alteRaeume));   // geteilte/verschobene Räume (14.12.2026)
+    moebelPruefen(z); buehnePruefen(z, raeumeAuswerten(z)); personenPruefen(z);
     // Gemerkt werden auch die Buchungen dieses Schritts, damit „Rückgängig“ sie wieder herausnimmt (finanzen.js → stornieren)
     const buchungen = (z.wochenbuch ? z.wochenbuch.buchungen : []).filter(b => !alteBuchungen.has(b));
     // Prüfung 01.12.: Hat der Befehl nichts verändert (z. B. Antwort 'platz'), gibt es keinen leeren Rückgängig-Schritt
     if (!buchungen.length && z.konto === kontoVor && JSON.stringify(BAU.map(k => z[k])) === vorher) { raeume = raeumeAuswerten(z); return ergebnis; }
-    verlauf.push({ bau: vorher, geld: z.konto - kontoVor, buchungen, woche: z.buchWoche });
+    verlauf.push({ bau: vorher, dienst: dienstVor, geld: z.konto - kontoVor, buchungen, woche: z.buchWoche });
     bauZaehler++; bauGeld = z.konto - kontoVor;
     if (verlauf.length > 60) verlauf.shift();
     raeume = raeumeAuswerten(z);
@@ -315,7 +334,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
   // Raum-Namen für Kalender und Wochenzusammenfassung: gibt es einen Raumtyp mehrmals, bekommt er eine Nummer („Gemeindesaal 2“).
   // raumAus: Raum zu einem gespeicherten Raum-Schlüssel (Berichte merken sich den Raum so).
   function raumNamen() {
-    const schluessel = r => Math.min(...r.zellen), nr = new Map(), zaehler = {};
+    const schluessel = raumSchluessel, nr = new Map(), zaehler = {};
     for (const r of raeume.liste.filter(r => r.typ)) { zaehler[r.typ.id] = (zaehler[r.typ.id] || 0) + 1; nr.set(schluessel(r), zaehler[r.typ.id]); }
     const raumName = r => r && r.typ ? { name: r.typ.name, nummer: zaehler[r.typ.id] > 1 ? nr.get(schluessel(r)) : null } : { name: null, nummer: null };
     const raumAus = k => { const i = raeume.gruppe[k]; return i === undefined || i < 0 ? null : raeume.liste[i] || null; };
@@ -327,7 +346,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     // ---------- Befehle ----------
     // Tick-System: echte Sekunden seit dem letzten Bild → Spielzeit rückt vor. Im Editor und bei Pause steht die Zeit.
     tick(sekunden) {
-      if (z.tempo <= 0 || bauModus || anfrageOffen(z) || festAnfrageOffen(z) || zeitungOffen(z) || berichtPause(z) || jugendpastorOffen(z)) return false;   // offene Seelsorge-Anfrage / Fest-Menü / Zeitung / Wochenzusammenfassung: Zeit steht
+      if (z.tempo <= 0 || bauModus || zeitSteht(z) || festAnfrageOffen(z)) return false;   // offene Seelsorge-Anfrage / Fest-Menü / Zeitung / Wochenzusammenfassung: Zeit steht (ablauf.js)
       const vorher = z.personen.length;
       zeitVorruecken(z, raeume, spielMinuten(Math.min(0.25, sekunden), z.tempo), zufall);
       if (z.personen.length !== vorher) raeume = raeumeAuswerten(z);   // neue Ehrenamtliche / Jugendpastor
@@ -343,7 +362,9 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     tempoSetzen(t) { if (TEMPI.includes(t)) z.tempo = t; },
     // Entscheidung 0.1.28 (Prüfbericht 2.2, von Claude festgelegt): Beim Verlassen des Bau-Modus wird „Rückgängig“ geleert –
     // sonst bekäme man nach Wochen per Rückgängig den vollen Preis zurück und könnte die Abriss-Regel umgehen.
-    bauModus(an) { if (bauModus && !an) verlauf.length = 0; bauModus = !!an; },
+    // 14.12.2026: auch beim Betreten – sonst ließen sich Schritte aus dem Spiel (Kaffeemaschine verbessern, Öffnungszeiten …)
+    // Wochen später im Bau-Modus zum vollen Preis rückgängig machen.
+    bauModus(an) { if (!!an !== bauModus) verlauf.length = 0; bauModus = !!an; },
     zuruecksetzen() { z = neuesSpiel(zufall); raeume = raeumeAuswerten(z); verlauf.length = 0; wegSpeicher.clear(); },
 
     // Bauen: Wand-Rechteck (rückt an bestehende Wände heran) → 'ok' | 'konflikt' (Möbel im Weg) | 'geld' (Baukosten nicht bezahlbar)
@@ -423,13 +444,8 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
     moebelKaufen(art, x, y, dreh = false, blick = null) {
       const typ = MOEBEL.find(m => m.id === art);
       if (!typ) return 'platz';
-      const f = felderVon(art, x, y, dreh);
-      if (f.some(c => moebelAuf(z, c.x, c.y))) return 'belegt';
-      if (typ.aussen && f.some(c => raumNr(c.x, c.y) >= 0)) return 'innen';
-      if (abBekanntheit(typ) && z.bekanntheit < abBekanntheit(typ)) return 'bekanntheit';
-      if (typ.forschung && !istErforscht(z, typ.forschung)) return 'forschung';   // Sandwichmaker, Tontechnikrack (27.11.)
-      if (istHindernis(art) && f.some(c => vorDemTor(c.x, c.y))) return 'tor';   // Prüfung 01.12.: gilt für alle Hindernisse, nicht nur Außendeko
-      if (grenzeErreicht(z, raeume.liste[raumNr(x, y)], art)) return 'grenze';
+      const f = felderVon(art, x, y, dreh), fehler = stellFehler(typ, f, x, y);
+      if (fehler) return fehler;
       if (!kannBezahlen(z, typ.kosten)) return 'geld';
       const b = art === 'stuhl' ? (istBlick(blick) ? blick : blickAuto(x, y)) : null;
       return aendern(() => kaufen(z, art, x, y, istHindernis(art) ? personAuf : () => false, dreh, b));   // auf Straße/Parkplatz/Weg darf jemand stehen
@@ -533,7 +549,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       if (nr === null) return aushangSetzen(z, m, null);
       const r = raeume.liste[nr];
       if (!r) return 'keine';
-      return aushangSetzen(z, m, Math.min(...r.zellen), platz);
+      return aushangSetzen(z, m, raumSchluessel(r), platz);
     },
     // Logistik-Zeiten des Lagers (27.11.): hinzufügen → 'ok' | 'belegt' | 'zeit' | 'keine'; entfernen → 'ok' | 'keine'
     lagerZeitHinzufuegen(nr, tag, slot) {
@@ -581,6 +597,8 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       z.bauzeit = bauzeit || {}; z.zusatzzeit = zusatzzeit || {}; z.buehne = buehne || {};
       for (const p of z.personen) { const alt = personen.find(a => a.id === p.id); if (alt && !p.daheim && !alt.daheim) { p.x = alt.x; p.y = alt.y; } }   // daheim (27.11.): bleibt daheim
       stornieren(z, e.buchungen, e.woche);   // Buchungen des Schritts zurücknehmen (dieselbe Woche: ganz weg, sonst Gegenbuchung)
+      const plan = e.dienst ? JSON.parse(e.dienst) : null;
+      if (plan && z.dienst) z.dienst.plan = plan;   // dienstAufraeumen (gleich unten) entfernt, was danach nicht mehr passt
       personenPruefen(z); raeume = raeumeAuswerten(z); dienstAufraeumen(z, raeume);
       return true;
     },
@@ -593,7 +611,7 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       const p = z.personen.find(x => x.id === a.leitung), d = p && daten(p);
       if (!d || d.art !== 'hauptamt' || !darfLeiten(p, a.art)) return 'leitung';   // Jugendpastor: nur seine Veranstaltungsarten
       const ea = (a.ehrenamt || []).filter(id => { const q = z.personen.find(x => x.id === id); return q && daten(q) && daten(q).art === 'ehrenamt'; });
-      return festPlanSetzen(z, schluessel, { slot: a.slot, raum: Math.min(...r.zellen), leitung: p.id, art: a.art, ehrenamt: ea });
+      return festPlanSetzen(z, schluessel, { slot: a.slot, raum: raumSchluessel(r), leitung: p.id, art: a.art, ehrenamt: ea });
     },
     // Fest-Menü „Diesmal nicht“ (oder geplantes Sonderevent absagen) → 'ok'
     festAbsagen(schluessel) { return festAbsagen(z, schluessel); },
@@ -876,7 +894,8 @@ export function spielStarten(gespeichert = null, zufall = Math.random) {
       const f = felderVon(art, x, y, dreh);
       const hin = istHindernis(art);
       const geht = f.every(c => c.x >= 0 && c.y >= 0 && c.x < z.w && c.y < z.h && z.zellen[idx(z, c.x, c.y)] === LEER && !moebelAuf(z, c.x, c.y) && (!hin || !personAuf(c.x, c.y))
-        && (!typ.aussen || raumNr(c.x, c.y) < 0) && !(hin && typ.aussen && vorDemTor(c.x, c.y))) && f.every(c => c.x >= GRUNDSTUECK.x && c.y >= GRUNDSTUECK.y && c.x < GRUNDSTUECK.x + GRUNDSTUECK.w && c.y < GRUNDSTUECK.y + GRUNDSTUECK.h);
+) && f.every(c => c.x >= GRUNDSTUECK.x && c.y >= GRUNDSTUECK.y && c.x < GRUNDSTUECK.x + GRUNDSTUECK.w && c.y < GRUNDSTUECK.y + GRUNDSTUECK.h)
+        && !stellFehler(typ, f, x, y);
       return { felder: f, geht };
     },
     // Einzugsgebiet (Bekanntheit-Fenster, Bushaltestelle): Stand, woraus die Grenze besteht, Maßnahmen

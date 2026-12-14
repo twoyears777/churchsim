@@ -27,6 +27,7 @@ import { zaehlen, statistik } from './evangelisationStatistik.js';
 import { fassung, fassungVon } from './moebel.js';
 import { fussweg } from './wege.js';
 import { posBei } from './bewegung.js';
+import { raumSchluessel } from './karte.js';
 import { TAG_MIN, zeitpunkt } from './zeit.js';
 import { termineDerWoche, naechsteKaffeeOeffnung, dauerVon, gottesdienstRaeume } from './ablauf.js';
 import { offenBei, kirchkaffeeZustand } from './kirchkaffee.js';
@@ -69,7 +70,7 @@ function dienst(z, raeume, p, termine) {
   }
   // Veranstaltungsraum: jede Veranstaltung in seinem Raum (vom Beginn bis zum Ende).
   // Musiker (26.11.): schon ab dem Aufbruch zum Instrument im Dienst, damit sie rechtzeitig zurück sind (musiker.js).
-  const key = Math.min(...r.zellen);
+  const key = raumSchluessel(r);
   let ab = Infinity, liste = null;
   const vorlauf = art => musikerVorlauf(z, raeume, p, r, art, liste || (liste = gottesdienstRaeume(z, raeume)));
   const pruefe = (beginn, art) => {

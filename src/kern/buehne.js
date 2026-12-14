@@ -56,7 +56,16 @@ export function buehneAbreissen(z, x0, y0, x1, y1) {
   if (betrag) buchen(z, 'einnahmen', 'rueckerstattung', betrag, { was: 'buehne', kacheln });
   return betrag;
 }
-// Nach dem Bauen: Bühne unter neuen Wänden verschwindet
-export function buehnePruefen(z) {
-  for (const k of Object.keys(z.buehne || {})) if (z.zellen[k] !== LEER) delete z.buehne[k];
+// Nach dem Bauen: Bühne unter neuen Wänden verschwindet. Mit raeume (14.12.2026): Kacheln, die in keinem Raum mehr liegen
+// (eine Wand des Raums wurde abgerissen), werden wie beim Abriss erstattet und entfernt – vorher blieben sie unsichtbar liegen,
+// brachten später beim Abreißen der leeren Fläche Geld und tauchten in einem neuen Gottesdienstraum kostenlos wieder auf.
+export function buehnePruefen(z, raeume = null) {
+  let betrag = 0, kacheln = 0;
+  for (const k of Object.keys(z.buehne || {})) {
+    if (z.zellen[k] !== LEER) { delete z.buehne[k]; continue; }
+    const nr = raeume ? raeume.gruppe[k] : 0;
+    if (nr === undefined || nr < 0) { betrag += abrissWert(z, BUEHNE.kosten, z.buehne[k]); kacheln++; delete z.buehne[k]; }
+  }
+  betrag = Math.round(betrag * 100) / 100;
+  if (betrag) buchen(z, 'einnahmen', 'rueckerstattung', betrag, { was: 'buehne', kacheln });
 }

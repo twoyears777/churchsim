@@ -12,6 +12,7 @@ import { START_STAMMGAESTE, START_ZUFRIEDENHEIT, NEU_ZUFRIEDENHEIT, BEKANNTHEIT,
 import { zeitpunkt, WOCHE_MIN } from './zeit.js';
 import { MITGLIED } from '../inhalte/finanzen.js';
 import { BONI } from '../inhalte/buero.js';
+import { festeZahl } from './wuerfel.js';
 
 export function namenZiehen(anzahl, zufall = Math.random) {
   const toepfe = { a: [], w: [] }, ergebnis = [];
@@ -87,8 +88,7 @@ export const beduerfnisseVon = b => (b.beduerfnisse || []).filter(Boolean);
 function beduerfnisDazu(b) {
   const habe = new Set(beduerfnisseVon(b));
   const moeglich = BEDUERFNISSE.liste.filter(id => !habe.has(id) && (id !== 'lobpreis' || lobpreisVorliebe(b) >= BEDUERFNISSE.lobpreisAb));
-  let h = 2166136261;
-  for (const c of `beduerfnis|${b.id}|${b.voll}|${b.level}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const h = festeZahl(`beduerfnis|${b.id}|${b.voll}|${b.level}`);
   if (!Array.isArray(b.beduerfnisse)) b.beduerfnisse = [];
   b.beduerfnisse.push(moeglich.length ? moeglich[h % moeglich.length] : null);
 }
@@ -105,16 +105,13 @@ export const erfuelltInWoche = (b, id, woche) => !!(b.erfuellt && b.erfuellt.woc
 // So bekommt auch jeder aus alten Spielständen gleich seine eigene Vorliebe, ohne dass etwas gespeichert werden muss.
 export function lobpreisVorliebe(b) {
   if (typeof b.lobpreis === 'number') return b.lobpreis;
-  let h = 2166136261;
-  for (const c of `${b.id}|${b.voll}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  return Math.round((h % 1001) / 10) / 100;   // 0,00 … 1,00
+  return Math.round((festeZahl(`${b.id}|${b.voll}`) % 1001) / 10) / 100;   // 0,00 … 1,00
 }
 // Kaffee-Wert 0–1 (Lukas, 25.11.): wie die Lobpreis-Vorliebe für jeden fest, aber aus einer anderen Rechnung.
 // Ersetzt das frühere Ja/Nein (b.kaffee) – auch in alten Spielständen bekommt jeder gleich seinen Wert.
 export function kaffeeVorliebe(b) {
   if (typeof b.kaffeeWert === 'number') return b.kaffeeWert;
-  let h = 2166136261;
-  for (const c of `kaffee|${b.voll}|${b.id}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let h = festeZahl(`kaffee|${b.voll}|${b.id}`);
   h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
   return Math.round((h % 1001) / 10) / 100;   // 0,00 … 1,00
 }
@@ -232,14 +229,16 @@ const anzahlEA = z => (z.personen || []).filter(p => p.daten && p.daten.art === 
 // Bremse: Wie viele Ehrenamtliche dürfen über den Würfel noch dazukommen? (höchstens 1 je besucherJeEA Besucher)
 export function ehrenamtFrei(z) { return Math.max(0, Math.floor(z.besucher.length / EHRENAMT.besucherJeEA) - anzahlEA(z)); }
 // Ist ein sicherer Ehrenamtlicher fällig? (wenige Ehrenamtliche und seit sicher.wochen Wochen kein neuer)
+// Nur lesen (14.12.2026: vorher setzte schon die Prognose-Abfrage z.letzterEA) – angelegt wird der Zeitpunkt in ehrenamtWerden.
 export function ehrenamtFaellig(z) {
-  if (typeof z.letzterEA !== 'number') z.letzterEA = z.minuten;   // neues Spiel / alter Spielstand: die Wochen zählen ab jetzt
-  return anzahlEA(z) < EHRENAMT.sicher.bisAnzahl && z.minuten - z.letzterEA >= EHRENAMT.sicher.wochen * WOCHE_MIN;
+  const seit = typeof z.letzterEA === 'number' ? z.letzterEA : z.minuten;   // neues Spiel / alter Spielstand: die Wochen zählen ab jetzt
+  return anzahlEA(z) < EHRENAMT.sicher.bisAnzahl && z.minuten - seit >= EHRENAMT.sicher.wochen * WOCHE_MIN;
 }
 // Wer aus den Anwesenden wird Ehrenamtlicher? Wird aus den Besuchern genommen und zurückgegeben.
 // Gewürfelt wird für jeden ab EHRENAMT_AB_BESUCHEN Besuchen; es werden aber höchstens proVeranstaltung und nur, solange die Bremse
 // es zulässt. Ist einer fällig und der Würfel hat niemanden gebracht, wird ein Anwesender genommen (am liebsten einer mit genug Besuchen).
 export function ehrenamtWerden(z, anwesende, zufall = Math.random) {
+  if (typeof z.letzterEA !== 'number') z.letzterEA = z.minuten;
   const faellig = ehrenamtFaellig(z);
   const gewuerfelt = anwesende.filter(b => b.besuche >= EHRENAMT_AB_BESUCHEN && zufall() < EHRENAMT_QUOTE);
   const werden = [], grenze = Math.min(EHRENAMT.proVeranstaltung, ehrenamtFrei(z));

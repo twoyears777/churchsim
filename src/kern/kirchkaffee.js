@@ -27,8 +27,8 @@ import { fussweg, torPunkt } from './wege.js';
 import { punktAufWeg, posBei, strasse, gastStart, strecke } from './bewegung.js';
 import { gibtToiletten, wertMitnehmen, mussZurToilette, wannZurToilette, gangJetzt, gangOrt, naechsteFreieKabine } from './toiletten.js';
 import { umherPosition } from './umherlaufen.js';
-import { slotBeginn, zeitpunkt } from './zeit.js';
-import { LAUFTEMPO, SLOTS, DAUER, MELDUNG_DAUER } from '../inhalte/zeit.js';
+import { slotBeginn, zeitpunkt, kaffeeEnde, veranstaltungEnde } from './zeit.js';
+import { LAUFTEMPO, SLOTS, MELDUNG_DAUER } from '../inhalte/zeit.js';
 import { AENDERUNG } from '../inhalte/besucher.js';
 import { PREIS_TASSE, MAX_SCHICHTEN, SCHICHT_ENDE, LADEN_MINUTEN, EINKAUF, STEHEN_PASSANT, STEHEN_GAST, SITZEN, MINDESTGAESTE, SANDWICH } from '../inhalte/kirchkaffee.js';
 import { ORT } from '../inhalte/ort.js';
@@ -345,7 +345,7 @@ function uebergeben(z, stationen, s, k, t, zufall, a = {}) {
   ergebnisEintragen(z, k, 'ja');
   const L = k.lauf && (z.laeufe || []).find(l => l.id === k.lauf);
   // Sitzen: Gottesdienst-Gäste bis zum Schluss. Stehen (27.11.): alle nur noch eine kurze Weile (STEHEN_GAST / STEHEN_PASSANT).
-  const schluss = k.lauf ? (L && L.phase === 'kirchkaffee' ? L.beginn + DAUER.gottesdienst + DAUER.kirchkaffee : t) : t + STEHEN_PASSANT;
+  const schluss = k.lauf ? (L && L.phase === 'kirchkaffee' ? kaffeeEnde(L.beginn, L.art) : t) : t + STEHEN_PASSANT;
   const bis = schluss, stehenBis = k.lauf ? Math.min(schluss, t + STEHEN_GAST) : schluss;
   // Hinsetzen: ab Ankunft am Stuhl mindestens SITZEN.mindestens Minuten, auch wenn das Kirchkaffee schon zu ist
   const stuhl = freierStuhl(z, s);
@@ -376,7 +376,7 @@ export function gottesdienstKunden(z, raeume, L, gaeste) {
   kaffeeAnlegen(z);
   const stationen = kirchkaffeeZustand(z, raeume).flatMap(k => k.stationen);
   if (!stationen.length) return false;
-  const S = L.beginn + DAUER.gottesdienst;
+  const S = veranstaltungEnde(L.beginn, L.art);
   gaeste.forEach(({ g, i }) => {
     // Wer gerade noch auf der Toilette ist, kommt erst danach
     const ab = Math.max(S + i * 0.5, ...(g.gaenge || []).map(s => s.zurueckBis));

@@ -3,6 +3,26 @@
 Alle Änderungen am Churchsim. Neueste Version oben.
 Versionsschema: 0.1.x – jede Veröffentlichung zählt die letzte Stelle hoch.
 
+## 0.1.48
+
+**Fehler behoben**
+- Seelsorge: Konnte eine Anfrage nicht sofort angenommen werden, blieb die Seelsorge für immer stehen – jetzt wird es alle 15 Minuten neu versucht, nachts erst wieder ab 8 Uhr
+- Jugendpastor Jimmy bedient im Kirchkaffee nur noch während seiner Schicht
+- Wer im Dienstplan umbesetzt wird und schon unterwegs ist, läuft jetzt gleich zum neuen Platz
+- Teilst du einen Raum mit einer Wand, behält nur der größere Teil Raumtyp und Veranstaltungen
+- Nach einem Umbau bleiben Dienstplan, geplante Feste und Schaukasten-Aushänge erhalten
+- Rückgängig holt jetzt auch den Dienstplan zurück und gilt nur für Schritte im Bau-Modus
+- Die Vorschau beim Möbel-Aufstellen zeigt jetzt immer dasselbe wie der Kauf (z. B. am Tor)
+- Bühnen-Kacheln in einem abgerissenen Raum werden erstattet
+- Fällt der erste Gottesdienst aus, kommen die 10 neuen Leute trotzdem nur einmal
+- Ist das Fest-Menü offen, steht die Zeit zuverlässig still
+- Wochenzusammenfassung: neue Ehrenamtliche stehen mit Namen statt „unbekannt“ da
+- Bausteintabelle: das Geld durch die Bühne wird jetzt mit dem Ton-Bonus gerechnet, wie im Spiel
+
+**Sicherheit**
+- Geladene Spielstände werden noch gründlicher geprüft, auch sehr alte
+- Jeder Speicherplatz hat seine eigene Sicherung
+
 ## 0.1.47
 
 **Baumenü**

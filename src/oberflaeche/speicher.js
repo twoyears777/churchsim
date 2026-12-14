@@ -17,6 +17,8 @@ export function platzSetzen(n) { try { localStorage.setItem(PLATZ_NAME, String(n
 export function ladenText(n = aktiverPlatz()) { return lesen(schluessel(n)); }
 export function speichern(spiel, n = aktiverPlatz()) { try { localStorage.setItem(schluessel(n), spiel.speicherText()); } catch (e) {} }
 // Prüfung 01.12.: Ließ sich ein Spielstand nicht laden, wird der alte Text hier aufgehoben, bevor das automatische Speichern ihn überschreibt
-export function sicherungAnlegen(text) { try { localStorage.setItem(SPEICHER + '-sicherung', text); } catch (e) {} }
+// 14.12.2026: je Speicherplatz eine eigene Sicherung (Platz 1 wie bisher „churchsim-editor-sicherung“) – vorher überschrieb
+// die Sicherung eines zweiten kaputten Platzes die des ersten.
+export function sicherungAnlegen(text, n = aktiverPlatz()) { try { localStorage.setItem(schluessel(n) + '-sicherung', text); } catch (e) {} }
 export function hatSpielstand(n = aktiverPlatz()) { return lesen(schluessel(n)) !== null; }
 export function irgendeinSpielstand() { for (let n = 1; n <= PLAETZE; n++) if (hatSpielstand(n)) return true; return false; }

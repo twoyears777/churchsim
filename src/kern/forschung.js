@@ -1,7 +1,7 @@
 // Spiellogik des Forschungsbaums und der Heiligkeit (Spielprinzip von Lukas, 25.11.2026). Zahlen in src/inhalte/forschung.js.
 // • Heiligkeit: am Ende eines Gottesdienstes 1 pro Besucher, keine Obergrenze, wird beim Forschen verbraucht.
 // • Forschung: kostet Geld + Heiligkeit, läuft eine Zeit lang, immer nur eine gleichzeitig, Abbrechen = Bezahltes ist weg.
-// Die Dauer wird beim Start in Spielminuten umgerechnet (1 echte Minute bei x1 = 300 Spielminuten). Weil sie an der
+// Die Dauer wird beim Start in Spielminuten umgerechnet (1 echte Minute bei x1 = 150 Spielminuten, SEKUNDEN_PRO_STUNDE = 24). Weil sie an der
 // Spielzeit hängt, hält sie bei Pause/geschlossenem Spiel an und läuft bei schnellerem Tempo entsprechend schneller.
 // Gespeichert wird: z.heiligkeit, z.forschung = { laeuft: { id, beginn, ende } | null, fertig: [ids] }
 import { FORSCHUNGEN, HEILIGKEIT } from '../inhalte/forschung.js';

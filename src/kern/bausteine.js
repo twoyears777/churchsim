@@ -127,7 +127,8 @@ function gottesdienstraum(z, raum, info, v) {
       : lobpreis ? { art: 'vorliebe' } : levels.length ? { art: 'musik', min: LOBPREIS_MUSIK.mitMusik, max: LOBPREIS_MUSIK.mitMusik + 1 } : { art: 'normal' },
     haltung: { fest: AENDERUNG.sitzplatz + (lobpreis ? 0 : AENDERUNG.gottesdienst) + haltungFest, vorliebeMax: lobpreis ? v.haltungNachVorliebe : null,
       prozent: prozent(bonus), ton: prozent(tonBonus), faktor: mult },
-    geld: { jeBesucher: Math.round((kollekte * faktor * (levels.length ? 1 + bonus : 1) * (1 + tonBonus) + buehneGeld * (v.kollekteFaktor || 1)) * 100) / 100, spende: false },
+    // 14.12.2026: auch das Bühnen-Geld mit dem Ton-Bonus – wie bei der echten Kollekte (gottesdienstEnde in ablauf.js)
+    geld: { jeBesucher: Math.round((kollekte * faktor * (levels.length ? 1 + bonus : 1) * (1 + tonBonus) + buehneGeld * (1 + tonBonus) * (v.kollekteFaktor || 1)) * 100) / 100, spende: false },
     tonPlaetze: tonAktiv ? ton.plaetze : null
   };
   return { zeilen, summe };

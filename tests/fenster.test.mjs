@@ -125,8 +125,9 @@ function oeffnen(f, name) {
   z.besucher = Array.from({ length: 5 }, (_, i) => ({ id: 'w' + i, vorname: 'W' + i, nachname: 'X', voll: 'W' + i + ' X', level: 5, zufriedenheit: 50, kaffeeWert: 0, besuche: 0, lobpreis: 0, mitglied: i ? undefined : { seit: 0 } }));
   z.ortRuhig = true;
   const raeume = () => { const { raeume, gruppe } = erkenneRaeume(z); for (const r of raeume) { r.typ = raumTypVon(z, r); r.probleme = pruefeRaum(z, r, r.typ); } return { liste: raeume, gruppe }; };
-  for (let i = 0; i < 5000 && z.minuten < 6 * WOCHE_MIN; i++) { if (wochenberichtOffen(z)) wochenberichtSchliessen(z); zeitVorruecken(z, raeume(), 60, () => 0); }
-  for (let i = 0; i < 500 && !wochenberichtOffen(z); i++) zeitVorruecken(z, raeume(), 60, () => 0);
+  const festWeg = () => { if (z.feste && z.feste.anfrage) z.feste.anfrage = null; };   // Fest-Menü hält die Zeit an (seit 14.12.2026 sofort)
+  for (let i = 0; i < 5000 && z.minuten < 6 * WOCHE_MIN; i++) { if (wochenberichtOffen(z)) wochenberichtSchliessen(z); festWeg(); zeitVorruecken(z, raeume(), 60, () => 0); }
+  for (let i = 0; i < 500 && !wochenberichtOffen(z); i++) { festWeg(); zeitVorruecken(z, raeume(), 60, () => 0); }
   assert.ok(wochenberichtOffen(z), 'Wochenzusammenfassung ist offen');
   ui.spiel = spielStarten(JSON.stringify({ version: SPEICHER_VERSION, zustand: z }), () => 0.5);
   const info = ui.spiel.wochenberichtInfo();

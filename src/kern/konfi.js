@@ -14,12 +14,12 @@ import { JUGEND, KONFI } from '../inhalte/besucher.js';
 import { kommendeFeste } from './kalender.js';
 import { TAG_MIN } from './zeit.js';
 import { MELDUNG_DAUER } from '../inhalte/zeit.js';
+import { festeZahl } from './wuerfel.js';
 
 
 // Fester „Würfel“ aus Kennung und Name: 0 … 1
 function wurf(b) {
-  let h = 2166136261;
-  for (const c of `jugend|${b.id}|${b.voll}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let h = festeZahl(`jugend|${b.id}|${b.voll}`);
   h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
   return (h % 1000) / 1000;
 }

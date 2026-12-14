@@ -2,21 +2,24 @@
 // oder er könnte beschädigt sein. Bevor das Spiel ihn benutzt, wird er hier gesäubert:
 // - Texte dürfen keine spitzen Klammern < > enthalten. So kann kein eingeschmuggelter HTML-Code in den Fenstern landen
 //   (die Oberfläche baut ihre Fenster aus Texten zusammen und vertraut darauf, dass Namen nur Buchstaben sind).
+//   Seit 14.12.2026 auch keine doppelten Anführungszeichen " und Backticks ` – Kennungen landen in Attributen wie
+//   data-mensch="…"; ein " darin hätte dort zusätzliche Angaben (z. B. onclick) einschmuggeln können.
 // - Schlüssel wie „__proto__“ werden entfernt – sie könnten sonst beim Kopieren von Daten das Verhalten aller Objekte verändern.
 // - Zu tiefe Verschachtelung wird abgeschnitten (sonst könnte das Durchgehen den Browser abstürzen lassen).
 // Die Oberfläche muss sich dann nicht bei jedem Fenster selbst darum kümmern.
 
 const VERBOTEN = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_TIEFE = 40;
+const ZEICHEN_RAUS = /[<>"`]/g;   // siehe oben
 
 // Gibt eine gesäuberte Kopie zurück (das Original bleibt unverändert)
 export function spielstandSaeubern(wert, tiefe = 0) {
-  if (typeof wert === 'string') return wert.replace(/[<>]/g, '');
+  if (typeof wert === 'string') return wert.replace(ZEICHEN_RAUS, '');
   if (wert === null || typeof wert !== 'object') return wert;
   if (tiefe > MAX_TIEFE) return null;
   if (Array.isArray(wert)) return wert.map(x => spielstandSaeubern(x, tiefe + 1));
   const aus = {};
-  for (const k of Object.keys(wert)) if (!VERBOTEN.has(k)) aus[k.replace(/[<>]/g, '')] = spielstandSaeubern(wert[k], tiefe + 1);
+  for (const k of Object.keys(wert)) if (!VERBOTEN.has(k)) aus[k.replace(ZEICHEN_RAUS, '')] = spielstandSaeubern(wert[k], tiefe + 1);
   return aus;
 }
 

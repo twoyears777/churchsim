@@ -16,6 +16,7 @@ import { moebelImRaum } from './moebel.js';
 import { weg, glaetten, wiesenKarte, figurenHindernis, pfadLaenge } from './wege.js';
 import { zufriedenheitAendern } from './besucher.js';
 import { menschVon } from './personen.js';
+import { festeZahl } from './wuerfel.js';
 
 const EPS = 1e-6;
 export function wcAnlegen(z) { if (!z.wc || !Array.isArray(z.wc.belegt)) z.wc = { belegt: [] }; }
@@ -28,9 +29,7 @@ export function kabinen(z, raeume) {
 
 // Startwert beim Ankommen: „zufällig“, aber fest aus Termin und Person gerechnet – so verschiebt sich kein anderer Zufall im Spiel.
 export function startWert(laufId, personId) {
-  let h = 2166136261;
-  for (const c of `${laufId}:${personId}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const f = ((h >>> 0) % 10000) / 10000;
+  const f = (festeZahl(`${laufId}:${personId}`) % 10000) / 10000;
   return TOILETTE.startMin + f * (TOILETTE.startMax - TOILETTE.startMin);
 }
 

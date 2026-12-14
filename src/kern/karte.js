@@ -202,6 +202,33 @@ function abgleichen(z) {
     z[feld] = neu;
   }
 }
+// Kennung eines Raums: seine kleinste Zellnummer. Unter dieser Kennung merken sich Dienstplan, Feste, Berichte und Schaukasten
+// einen Raum (14.12.2026 an einer Stelle zusammengefasst, vorher in fünf Dateien gleich ausgeschrieben).
+export const raumSchluessel = r => Math.min(...r.zellen);
+
+// Nach einem Umbau (14.12.2026, Code-Prüfung): alteRaeume = Räume vor dem Umbau. Jeder alte Raum „gehört“ dem neuen Raum,
+// der am meisten seiner Fläche enthält. Wird ein Raum durch eine Wand geteilt, behält nur dieser größere Teil Raumtyp,
+// Veranstaltungen, Öffnungs- und Logistik-Zeiten – vorher bekamen beide Teile alles (aus einem 11 × 1-Streifen wurde ein
+// zweiter Gottesdienstraum mit demselben Gottesdienst). → Map alte Kennung → neue Kennung (nur, wo sie sich geändert hat).
+export function raeumeUmziehen(z, alteRaeume) {
+  const { raeume, gruppe } = erkenneRaeume(z), besitzer = new Map(), umzug = new Map();
+  for (const alt of alteRaeume) {
+    const anteil = new Map();
+    for (const c of alt.zellen) { const g = gruppe[c]; if (g >= 0) anteil.set(g, (anteil.get(g) || 0) + 1); }
+    let best = -1, n = 0;
+    for (const [g, k] of anteil) if (k > n || (k === n && g < best)) { best = g; n = k; }
+    if (best < 0) continue;
+    besitzer.set(best, true);
+    const vorher = raumSchluessel(alt), nachher = raumSchluessel(raeume[best]);
+    if (vorher !== nachher) umzug.set(vorher, nachher);
+  }
+  const geerbt = new Set(alteRaeume.flatMap(a => a.zellen));
+  for (const r of raeume) {
+    if (besitzer.has(r.nr) || !r.zellen.some(c => geerbt.has(c))) continue;   // gehört niemandem, war aber Teil eines alten Raums
+    for (const feld of ['raumTyp', 'veranstaltung', 'kaffeeZeiten', 'lagerZeiten']) if (z[feld]) for (const c of r.zellen) delete z[feld][c];
+  }
+  return umzug;
+}
 export function raumTypVon(z, raum) { return RAUMTYPEN.find(t => t.id === z.raumTyp[raum.zellen[0]]) || null; }
 export function typZuweisen(z, raum, typId) {
   const alt = z.raumTyp[raum.zellen[0]];

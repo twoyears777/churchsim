@@ -68,7 +68,10 @@ function berichtBauen(z, woche) {
 
   // Gemeinde: Vergleich mit dem Foto vom letzten Montag
   const menschen = new Map(alleMenschen(z).map(p => [p.id, p]));
-  const name = id => { const p = menschen.get(id); return p ? p.voll : null; };
+  // Wer inzwischen Ehrenamtlicher ist, steht nicht mehr bei den Besuchern – Name dann aus seinen Mitarbeiter-Daten
+  // (14.12.2026: vorher „unbekannt“; herkunft.besucherId merken sich Ehrenamtliche seit 0.1.48)
+  const ea = new Map(z.personen.map(p => [p.daten && p.daten.herkunft && p.daten.herkunft.besucherId, p.daten && p.daten.name]));
+  const name = id => { const p = menschen.get(id); return p ? p.voll : ea.get(id) || null; };
   const mitgliederJetzt = mitgliederVon(z).map(b => b.id), spenderJetzt = Object.keys((z.dauerspende && z.dauerspende.spender) || {});
   const neu = (jetzt, vorher) => jetzt.filter(id => !vorher.includes(id)).map(id => ({ id, name: name(id) }));
   const weg = (jetzt, vorher) => vorher.filter(id => !jetzt.includes(id)).map(id => ({ id, name: name(id) }));

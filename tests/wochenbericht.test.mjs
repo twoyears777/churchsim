@@ -19,7 +19,7 @@ assert.equal(WOCHENBERICHT.stunde, 8);
 const montag8 = w => w * WOCHE_MIN + 8 * 60;
 const raeumeVon = z => { const { raeume, gruppe } = erkenneRaeume(z); return { liste: raeume, gruppe }; };
 // Bis zur Zielzeit (bleibt stehen, wenn die Zusammenfassung aufgeht)
-const bis = (z, ziel, zufall = () => 0.99) => { while (z.minuten < ziel) { const vor = z.minuten; zeitVorruecken(z, raeumeVon(z), Math.min(60, ziel - z.minuten), zufall); if (z.minuten === vor || wochenberichtOffen(z)) break; } };
+const bis = (z, ziel, zufall = () => 0.99) => { while (z.minuten < ziel) { if (z.feste && z.feste.anfrage) z.feste.anfrage = null; /* Fest-Menü: nicht planen */ const vor = z.minuten; zeitVorruecken(z, raeumeVon(z), Math.min(60, ziel - z.minuten), zufall); if (z.minuten === vor || wochenberichtOffen(z)) break; } };
 const ruhig = z => { z.ort.leute = []; z.ortRuhig = true; return z; };
 
 // 1) Neues Spiel (Montag 8:00): erste Zusammenfassung nach der ersten vollen Woche, ohne Vergleich; Zeit steht bis zum Schließen

@@ -1,8 +1,15 @@
 // Spiellogik der Zeit. Die Spielzeit wird in Spielminuten seit Montag 0:00 der ersten Woche gezählt.
 // Woche 0 endet mit dem 1. Advent (siehe kalender.js).
-import { SEKUNDEN_PRO_STUNDE, SLOTS, SPIELBEGINN, STANDARD_PLAN, TEMPI } from '../inhalte/zeit.js';
+import { SEKUNDEN_PRO_STUNDE, SLOTS, SPIELBEGINN, STANDARD_PLAN, TEMPI, DAUER } from '../inhalte/zeit.js';
+import { VERANSTALTUNGEN } from '../inhalte/veranstaltungen.js';
 
 export const TAG_MIN = 24 * 60, WOCHE_MIN = 7 * TAG_MIN;
+
+// Wie lange dauert eine Veranstaltung, und wann endet das Kirchkaffee danach? (14.12.2026: an einer Stelle – vorher rechneten
+// vier Dateien „Beginn + Gottesdienst-Dauer + 2 Stunden“ selbst aus, auch für Veranstaltungen mit eigener Dauer.)
+export const dauerVon = art => { const v = VERANSTALTUNGEN.find(x => x.id === art); return (v && v.dauer) || DAUER.gottesdienst; };
+export const veranstaltungEnde = (beginn, art) => beginn + dauerVon(art);
+export const kaffeeEnde = (beginn, art) => veranstaltungEnde(beginn, art) + DAUER.kirchkaffee;
 
 export function startMinuten() { return SPIELBEGINN.tag * TAG_MIN + SPIELBEGINN.stunde * 60; }
 

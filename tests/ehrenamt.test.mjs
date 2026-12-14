@@ -63,7 +63,8 @@ assert.equal(ehrenamtFrei(spiel(14, 1)), 1); assert.equal(ehrenamtFrei(spiel(14,
 // Alter Spielstand ohne Merker: die 3 Wochen zählen ab jetzt
 {
   const z = spiel(6, 2, 50 * WOCHE_MIN); delete z.letzterEA;
-  assert.equal(ehrenamtFaellig(z), false); assert.equal(z.letzterEA, 50 * WOCHE_MIN);
+  assert.equal(ehrenamtFaellig(z), false); assert.equal(z.letzterEA, undefined);   // 14.12.2026: die Abfrage verändert nichts
+  ehrenamtWerden(z, [], () => 0.99); assert.equal(z.letzterEA, 50 * WOCHE_MIN);   // angelegt beim ersten Ende einer Veranstaltung
 }
 console.log('Ehrenamts-Tests bestanden.');
 

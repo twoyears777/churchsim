@@ -36,16 +36,16 @@
 // bu:<Tag>:<Slot> (Büro).
 // <Raum> ist wie überall das kleinste Kästchen des Raums – so übersteht der Plan Umbauten.
 import { DIENST } from '../inhalte/dienst.js';
-import { SLOTS, DAUER, LAUFTEMPO } from '../inhalte/zeit.js';
+import { SLOTS, LAUFTEMPO } from '../inhalte/zeit.js';
 import { VERANSTALTUNGEN } from '../inhalte/veranstaltungen.js';
 import { EVANGELISATION } from '../inhalte/evangelisation.js';
 import { BUERO } from '../inhalte/buero.js';
 import { MOEBEL } from '../inhalte/moebel.js';
-import { LEER, idx } from './karte.js';
+import { LEER, idx, raumSchluessel } from './karte.js';
 import { moebelImRaum, hindernisBei } from './moebel.js';
 import { gemerkt } from './durchgang.js';
 import { daten, startPlatz, ehrenamtliche } from './personen.js';
-import { WOCHE_MIN, slotBeginn, zeitpunkt } from './zeit.js';
+import { WOCHE_MIN, slotBeginn, zeitpunkt, kaffeeEnde } from './zeit.js';
 import { programmVon, moeglicheVeranstaltungen, dauerVon, mitKirchkaffee } from './ablauf.js';
 import { schichtenVon, schichtZeit, kaffeeBeschaeftigt } from './kirchkaffee.js';
 import { lagerZeitenVon } from './lager.js';
@@ -128,7 +128,7 @@ export function schichtenMax(p) {
   if (d.art === 'hauptamt') return DIENST.schichtenHauptamt + dazu;
   return (d.start && d.name === 'Frau des Pastors' ? 5 : DIENST.schichten) + dazu;
 }
-const raumKey = r => Math.min(...r.zellen);
+const raumKey = raumSchluessel;
 const fertig = (r, typ) => r.typ && r.typ.id === typ && !r.probleme.length;
 
 // ---- Stellen ----
@@ -188,7 +188,7 @@ export function dienstTermine(z, raeume) {
         const stellen = kaffeeStellen(z, k);
         if (!stellen.length) continue;
         liste.push({ key: `kn:${raumKey(k)}:${key}:${i}`, art: 'kaffeeNach', tag: e.tag, slot: e.slot, raum: k.nr, raumKey: raumKey(k), nachRaum: r.nr, platz: i,
-          veranstaltung: v.id, von: beginn + dauerVon(v.id), bis: beginn + DAUER.gottesdienst + DAUER.kirchkaffee, stellen });
+          veranstaltung: v.id, von: beginn + dauerVon(v.id), bis: kaffeeEnde(beginn, v.id), stellen });
       }
     });
   }
@@ -252,6 +252,27 @@ function termineVon(z, raeume, p) {
 const KEINE = Object.freeze([]);
 export function schichtenBelegt(z, raeume, p) { return new Set(termineVon(z, raeume, p).map(x => x.t.key)).size; }
 const ueberschneiden = (a, b) => a.von < b.bis - EPS && b.von < a.bis - EPS;
+
+// Raum-Kennungen haben sich durch einen Umbau geändert (karte.js → raeumeUmziehen): Dienstplan-Einträge, Festpläne und
+// Schaukasten-Aushänge ziehen mit (14.12.2026 – vorher verloren z. B. alle Schichten ihren Raum, sobald man einen Raum nach
+// oben oder links vergrößerte). umzug: Map alte Kennung → neue Kennung.
+export function raumKennungenUmziehen(z, umzug) {
+  if (!umzug || !umzug.size) return;
+  const neu = k => (umzug.has(Number(k)) ? String(umzug.get(Number(k))) : k);
+  if (z.dienst && z.dienst.plan) {
+    const plan = {};
+    for (const [key, stellen] of Object.entries(z.dienst.plan)) {
+      const t = key.split(':');
+      if (t[0] === 'v' || t[0] === 'ko' || t[0] === 'lg') t[1] = neu(t[1]);
+      if (t[0] === 'kn') { t[1] = neu(t[1]); t[2] = neu(t[2]); }
+      const ziel = plan[t.join(':')] || (plan[t.join(':')] = {});
+      for (const [sid, pid] of Object.entries(stellen)) ziel[sid.startsWith('foyer') ? 'foyer' + neu(sid.slice(5)) : sid] = pid;
+    }
+    z.dienst.plan = plan;
+  }
+  for (const f of Object.values((z.feste && z.feste.plaene) || {})) if (f && umzug.has(f.raum)) f.raum = umzug.get(f.raum);
+  for (const m of z.moebel) if (m.aushang && umzug.has(m.aushang.zelle)) m.aushang.zelle = umzug.get(m.aushang.zelle);
+}
 
 // ---- Befehl: Stelle besetzen oder frei machen ----
 // → 'ok' | 'keine' (Termin/Stelle gibt es nicht) | 'person' (darf diese Stelle nicht übernehmen) | 'doppelt' (hat bei diesem Termin

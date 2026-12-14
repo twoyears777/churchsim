@@ -11,11 +11,11 @@
 //   Beginn + 180 Ende des Kirchkaffees (2 Stunden): Zufriedenheit ändert sich, manche werden Ehrenamtliche.
 //                Wer noch beim Kaffee ansteht, wird fertig bedient und geht danach.
 import { VERANSTALTUNGEN, SONNTAG, PLAETZE, ZWEITER_PLATZ_STANDARD, DRITTER_PLATZ_STANDARD, SPONTANE_SPENDE } from '../inhalte/veranstaltungen.js';
-import { DAUER, ANREISE_VORLAUF, SLOTS, STANDARD_PLAN, HEIMWEG, WOCHENBERICHT, LAUFTEMPO } from '../inhalte/zeit.js';
+import { ANREISE_VORLAUF, SLOTS, STANDARD_PLAN, HEIMWEG, WOCHENBERICHT, LAUFTEMPO, FESTMENUE } from '../inhalte/zeit.js';
 import { AENDERUNG, BEKANNTHEIT, EHRENAMT_AB_BESUCHEN, EHRENAMT_QUOTE, EHRENAMT } from '../inhalte/besucher.js';
 import { KOLLEKTE_PRO_BESUCHER } from '../inhalte/finanzen.js';
 import { PREIS_TASSE } from '../inhalte/kirchkaffee.js';
-import { idx, erkenneRaeume, raumTypVon, pruefeRaum } from './karte.js';
+import { idx, erkenneRaeume, raumTypVon, pruefeRaum, raumSchluessel } from './karte.js';
 import { imDurchgang } from './durchgang.js';
 import { moebelImRaum, moebelBei, raumAusstattung, stuhlStufe, instrumenteImRaum, instrumenteReihe, hindernisBei, tonWirkung, tonAnteil } from './moebel.js';
 import { musikLevel, musikBonus, musikErfahrungDazu, mitMultiplikator, multiplikatorErfahrung, hatSkill, alleSeelsorger, tontechnikLevel, tontechnikErfahrungDazu } from './skills.js';
@@ -25,7 +25,7 @@ import { bueroSchritt, konfiBriefVerbraucht, bueroAnlegen } from './buero.js';
 import { einladungPasst, werKommt, kommChance, besuchChance, artFaktor, lobpreisVorliebe, kaffeeVorliebe, musikWirkung, zufriedenheitAendern, bekanntheitAendern, ehrenamtWerden, ehrenamtFrei, ehrenamtFaellig, ehrenamtGemerkt, beduerfnisErfuellt, besuchMerken, levelVon } from './besucher.js';
 import { beduerfnisSchritt } from './beduerfnisse.js';
 import { eingesetztIn, personHinzufuegen, daten } from './personen.js';
-import { zeitpunkt, slotBeginn, WOCHE_MIN } from './zeit.js';
+import { zeitpunkt, slotBeginn, WOCHE_MIN, dauerVon, veranstaltungEnde, kaffeeEnde } from './zeit.js';
 import { NEUGIER } from '../inhalte/ort.js';
 import { SEELSORGE } from '../inhalte/seelsorge.js';
 import { ortSchritt } from './ort.js';
@@ -40,7 +40,7 @@ import { schulungSchritt } from './schulungen.js';
 import { faktorAmTag } from './kalender.js';
 import { berichtDazu, berichtAblegen, berichteAufraeumen } from './berichte.js';
 import { FESTE, ZEITEN } from '../inhalte/kirchenjahr.js';
-import { festSchritt, festPlaeneDerWoche, festeAufraeumen, festAusSchluessel } from './feste.js';
+import { festSchritt, festPlaeneDerWoche, festeAufraeumen, festAusSchluessel, festAnfrageOffen } from './feste.js';
 import { festAktiv, konfiTeilnahme, konfirmieren, istJugend } from './konfi.js';
 import { foyers, foyerBonus } from './foyer.js';
 import { gastStart } from './bewegung.js';
@@ -50,7 +50,7 @@ import { wiesenKarte } from './wege.js';
 import { ERSTER_GOTTESDIENST } from '../inhalte/besucher.js';
 import { jugendpastorSchritt, jugendpastorOffen } from './jugendpastor.js';
 import { zieleSchritt } from './ziele.js';
-import { ersterAnlegen, ersterOffen, zeitungOffen, zeitungSchritt, zusatzLeute, ehrenamtSicher } from './erster.js';
+import { ersterAnlegen, ersterOffen, zeitungOffen, zeitungSchritt, zusatzFuerErsten, ehrenamtSicher } from './erster.js';
 import { automatenBeimAnreisen, automatenBeimHeimgehen, automatenSchritt } from './automaten.js';
 import { dienstAnlegen, dienstMerken, dienstVergessen, dienstAktualisieren, dienstSchritt, veranstaltungDienst, begruessungDienst, kaffeeNachBesetzt, naechsteKaffeeSchicht, besuchendeEhrenamtliche , darfLeiten, wohntInWohnung, wohnungVon } from './dienst.js';
 export { kirchkaffeeZustand, kirchkaffeeOffen };
@@ -65,7 +65,7 @@ const zaehltFuerNeue = art => { const v = VERANSTALTUNGEN.find(x => x.id === art
 // Ist dieser Termin der Konfirmations-Gottesdienst (Sonderevent)?
 const istKonfirmation = L => !!(L.fest && (festAusSchluessel(L.fest) || {}).fest && festAusSchluessel(L.fest).fest.id === 'konfirmation');
 // Dauer einer Veranstaltung in Spielminuten (Spielenachmittag: 2 Stunden, sonst 1 Stunde)
-export const dauerVon = art => { const v = VERANSTALTUNGEN.find(x => x.id === art); return (v && v.dauer) || DAUER.gottesdienst; };
+export { dauerVon };   // steht seit 14.12.2026 in zeit.js (zusammen mit veranstaltungEnde/kaffeeEnde)
 // Spielenachmittag (Lukas, 25.11.): nur Stühle direkt an einem Tisch sind Plätze (bis zu 4 je Tisch, an jeder Seite einer)
 // Die Kaffee-Vorliebe ist gleichmäßig zwischen 0 und 100 % verteilt (kaffeeVorliebe in besucher.js) – neue Besucher
 // zählen in der Prognose deshalb mit dem Durchschnitt. Keine Stellschraube, sondern folgt aus der Verteilung.
@@ -221,7 +221,6 @@ function raeumeVon(z) {
   for (const r of liste) { r.typ = raumTypVon(z, r); r.probleme = pruefeRaum(z, r, r.typ); }
   return { liste, gruppe };
 }
-const raumSchluessel = r => Math.min(...r.zellen);
 function raumZu(raeume, schluessel) { const nr = raeume.gruppe[schluessel]; return nr === undefined || nr < 0 ? null : raeume.liste[nr] || null; }
 
 // Alle Termine einer Woche, nach Beginn sortiert. Veranstaltung 1 jedes Gottesdienstraums ist immer ein Termin
@@ -314,7 +313,7 @@ export const berichtPause = z => WOCHENBERICHT.pause && wochenberichtOffen(z);
 export function zeitVorruecken(z, raeume, minuten, zufall = Math.random) { imDurchgang(() => zeitVorrueckenInnen(z, raeume, minuten, zufall)); }
 function zeitVorrueckenInnen(z, raeume, minuten, zufall) {
   ablaufAnlegen(z); kaffeeAnlegen(z); ersterAnlegen(z); dienstAnlegen(z); bueroAnlegen(z);
-  if (anfrageOffen(z) || zeitungOffen(z) || berichtPause(z) || jugendpastorOffen(z)) return;
+  if (zeitSteht(z)) return;
   dienstMerken(z, raeume);   // Dienstplan-Termine für diesen Durchgang nur einmal ausrechnen
   try {
   const ziel = z.minuten + minuten, gesperrt = (zz, p = null) => seelsorgeGesperrt(zz, raeume, p);
@@ -331,13 +330,17 @@ function zeitVorrueckenInnen(z, raeume, minuten, zufall) {
     if (z.schichtbetrieb) dienstAktualisieren(z, raeume);   // z. B. Kirchkaffee-Schicht beginnt genau am Ende des Gottesdienstes
     s.tun(z, raeume, zufall);
     aktuell();   // z. B. nach dem Gottesdienst: Kaffeegäste stellen sich an
-    if (anfrageOffen(z) || zeitungOffen(z) || berichtPause(z) || jugendpastorOffen(z)) { wochenbuchPruefen(z); return; }   // Seelsorge-Anfrage / Zeitung / Wochenzusammenfassung: Zeit steht genau hier
+    if (zeitSteht(z)) { wochenbuchPruefen(z); return; }   // Seelsorge-Anfrage / Zeitung / Wochenzusammenfassung / Fest-Menü …: Zeit steht genau hier
   }
   z.minuten = ziel;
   aktuell();
   wochenbuchPruefen(z);
   } finally { dienstVergessen(); }
 }
+// Steht die Zeit, weil ein Fenster auf eine Antwort wartet? (14.12.2026: an einer Stelle – vorher an drei Stellen verschieden
+// abgeschrieben; das Fest-Menü fehlte hier, die Uhr lief nach seinem Öffnen bis zum Ende des Zeitschritts weiter.)
+// Neues Fenster, das die Zeit anhält → hier eintragen.
+export const zeitSteht = z => anfrageOffen(z) || (FESTMENUE.pause && festAnfrageOffen(z)) || zeitungOffen(z) || berichtPause(z) || jugendpastorOffen(z);
 // Alte Spielstände: ein einzelner laufender Termin (z.lauf) wird zum ersten Eintrag in z.laeufe
 export function ablaufAnlegen(z) {
   if (!Array.isArray(z.laeufe)) {
@@ -397,7 +400,7 @@ function naechsterSchritt(z, raeume) {
   return s;
 }
 function laufSchritt(z, L) {
-  const ende = L.beginn + DAUER.gottesdienst + DAUER.kirchkaffee;
+  const ende = kaffeeEnde(L.beginn, L.art);
   if (L.phase === 'anreise') return { zeit: L.beginn, tun: (z, r, zf) => beginnen(z, r, zf, L) };
   if (L.phase === 'gottesdienst') return { zeit: L.beginn + dauerVon(L.art), tun: (z, r, zf) => gottesdienstEnde(z, r, L, zf) };
   if (L.phase === 'kirchkaffee') return { zeit: ende, tun: (z, r, zf) => abschliessen(z, r, zf, L) };
@@ -484,7 +487,7 @@ function gaesteAuslosen(z, raeume, zufall, L, info) {
     musik: info.g.typ.id === 'gottesdienst' ? info.g.ausstattung.musik : undefined, keineNeuen: !zaehltFuerNeue(L.art), konfirmation: istKonfirmation(L) });
   if (L.art === 'konfi') konfiBriefVerbraucht(z, woanders);   // Einladungsbrief (27.11.): die 75-%-Chance gilt nur für den nächsten Konfi
   // Erster Gottesdienst (26.11.): zusätzlich fest ERSTER_GOTTESDIENST.neueLeute Menschen
-  if (istErster(z, L)) { L.erster = true; kommen.push(...zusatzLeute(z, zufall)); }
+  if (istErster(z, L)) { L.erster = true; kommen.push(...zusatzFuerErsten(z, zufall, kommen)); }
   // Schichtbetrieb (27.11.): Ehrenamtliche ohne Schicht kommen sonntagvormittags mit 90 % in den Gottesdienst – wie Besucher
   kommen.push(...besuchendeEhrenamtliche(z, raeume, L, info.g, zufall));
   for (let i = kommen.length - 1; i > 0; i--) { const j = Math.floor(zufall() * (i + 1)); [kommen[i], kommen[j]] = [kommen[j], kommen[i]]; }
@@ -691,7 +694,7 @@ function abschliessen(z, raeume, zufall = Math.random, L) {
   if (L.erster) { const dazu = ehrenamtSicher(z, anwesend, werden, zufall); werden.push(...dazu); ehrenamtGemerkt(z, dazu.length); z.erster.erledigt = true; }
   const neueEA = werden.map(b =>
     personHinzufuegen(z, { name: b.voll, kuerzel: b.vorname[0], art: 'ehrenamt', ausbildung: null, skill: null, charakter: null,
-      herkunft: { jugend: istJugend(b), besuche: b.besuche, zufriedenheit: b.zufriedenheit, level: b.level || 1, kaffee: kaffeeVorliebe(b), zuletzt: b.zuletzt } }));
+      herkunft: { besucherId: b.id, jugend: istJugend(b), besuche: b.besuche, zufriedenheit: b.zufriedenheit, level: b.level || 1, kaffee: kaffeeVorliebe(b), zuletzt: b.zuletzt } }));
   Object.assign(L, { phase: 'ende', ende: z.minuten, neueEhrenamtliche: neueEA.map(p => p.daten.name) });
   berichtAblegen(z, L);
   if (mitKirchkaffee(L.art)) z.letzterGottesdienst = { woche: L.woche, platz: L.platz, ausgefallen: false, besucher: anwesend.length, heim: L.gaeste.filter(g => !g.sitz).length };
@@ -814,9 +817,9 @@ export function naechsteKaffeeOeffnung(z, raeume, raum) {
   const t = z.minuten, w = zeitpunkt(t).woche, werte = [];
   const s = naechsteSchicht(z, raum, t);
   if (s !== null) werte.push(s);
-  for (const L of z.laeufe || []) if ((L.phase === 'anreise' || L.phase === 'gottesdienst') && !L.ausgefallen && mitKirchkaffee(L.art)) werte.push(L.beginn + DAUER.gottesdienst);
+  for (const L of z.laeufe || []) if ((L.phase === 'anreise' || L.phase === 'gottesdienst') && !L.ausgefallen && mitKirchkaffee(L.art)) werte.push(veranstaltungEnde(L.beginn, L.art));
   const erledigt = new Set(z.termineErledigt || []);
   for (const woche of [w, w + 1]) for (const termin of termineDerWoche(z, raeume, woche))
-    if (termin.art && mitKirchkaffee(termin.art) && termin.beginn > t && !erledigt.has(termin.id)) werte.push(termin.beginn + DAUER.gottesdienst);
+    if (termin.art && mitKirchkaffee(termin.art) && termin.beginn > t && !erledigt.has(termin.id)) werte.push(veranstaltungEnde(termin.beginn, termin.art));
   return werte.length ? Math.min(...werte) : null;
 }

@@ -1,9 +1,10 @@
 // Wo laufen die Figuren gerade? Wird aus der Spielzeit berechnet – so laufen alle bei x5 schneller
 // und stehen bei Pause still. Liefert nur Positionen, zeichnet nichts.
 import { GRUNDSTUECK, GEHWEGE } from '../inhalte/umgebung.js';
-import { LAUFTEMPO, ABSTAND, DAUER } from '../inhalte/zeit.js';
+import { LAUFTEMPO, ABSTAND } from '../inhalte/zeit.js';
 import { weg, glaetten, figurenHindernis, pfadLaenge } from './wege.js';
 import { gangBei, gangOrt, losZeit } from './toiletten.js';
+import { veranstaltungEnde } from './zeit.js';
 
 // Wegstücke werden einmal berechnet und gemerkt (Schlüssel → Pfad und Länge)
 export function strecke(z, speicher, schluessel, von, nach) {
@@ -71,7 +72,7 @@ function laufPositionen(z, speicher, L) {
     // Heimweg: wer keinen Kaffee will, gleich nach dem Gottesdienst; sonst (und bei Ausfall) am Ende.
     // Alte Spielstände ohne gottesdienstEnde: Ende = Beginn + Dauer des Gottesdienstes.
     const ohneKaffee = !L.ausgefallen && !(g.kaffee && typeof g.kaffee.ab === 'number');
-    const gdEnde = typeof L.gottesdienstEnde === 'number' ? L.gottesdienstEnde : L.beginn + DAUER.gottesdienst;
+    const gdEnde = typeof L.gottesdienstEnde === 'number' ? L.gottesdienstEnde : veranstaltungEnde(L.beginn, L.art);
     const heimAb = L.phase === 'kirchkaffee' && ohneKaffee ? gdEnde : L.phase === 'ende' ? (ohneKaffee ? gdEnde : L.ende) : null;
     if (heimAb !== null) {
       const t2 = heimAb + i * ABSTAND * 0.5;

@@ -22,6 +22,7 @@ import { gangZu, gangAufDemWeg } from './toiletten.js';
 import { wiesenKarte } from './wege.js';
 import { zahlZeigen } from './kirchkaffee.js';
 import { menschVon } from './personen.js';
+import { festeZahl } from './wuerfel.js';
 
 const EPS = 1e-6;
 const NACHBARN = [[0, 1], [1, 0], [-1, 0], [0, -1]];
@@ -37,9 +38,7 @@ export function lagerVon(m) { return automatStufe(m).lager; }
 
 // „Würfel“ 0–1, fest aus einem Schlüssel gerechnet (wie startWert in toiletten.js)
 export function festerWuerfel(schluessel) {
-  let h = 2166136261;
-  for (const c of schluessel) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return ((h >>> 0) % 10000) / 10000;
+  return (festeZahl(schluessel) % 10000) / 10000;
 }
 // Will diese Person bei diesem Besuch etwas aus diesem Automaten? (besuch: Kennung des Besuchs)
 // chance: Kaufchance (Stufen, 27.11.: der beste Automat dieser Art, der verkauft – chanceVon); ohne Angabe die Grundchance

@@ -4,14 +4,21 @@ Liste der fertigen Änderungen, die auf dem Zweig `naechstes-update` gesammelt w
 Seit 03.12.2026 veröffentlicht Claude fertige Versionen selbstständig (Lukas: „Und veröffentliche auch selbstständig.“).
 Nach dem Veröffentlichen wandern die Punkte unten in „Veröffentlicht“.
 
-**Live im Spiel:** 0.1.47 (04.12.2026)
-**Nächste Version:** 0.1.48
+**Live im Spiel:** 0.1.48 (14.12.2026)
+**Nächste Version:** 0.1.49
 
-## Gesammelt für 0.1.48
+## Gesammelt für 0.1.49
 
 (noch nichts)
 
 ## Offene Entscheidungen für Lukas
+
+Aus der Stabilitätsrunde vom 14.12.2026 (0.1.48) – gemessen mit `tests/betrieb.test.mjs` (ein Jahr, alles ausgebaut):
+
+- **Toiletten werden nie benutzt:** Startwert höchstens 40 %, +10 % pro Stunde, und seit „Pünktlich“ (27.11.) kommen alle genau zum Beginn – so erreicht kaum jemand 50 % bzw. 80 %. Zahlen in `src/inhalte/toiletten.js` anpassen (z. B. Start 20–60 %)?
+- **Getränkeautomat bringt sehr viel:** ca. 90 € pro Woche, anfangs mehr als die Kollekte. Chance 50 % senken oder Preis 3 € senken?
+- **Evangelisation:** nur ca. 16 Passanten pro Schicht-Woche am Laden – im Jahr 5 Angesprochene. Mehr Passanten oder höhere Chance?
+- **Mitglied/Dauerspender wird Ehrenamtlicher:** der Status endet dann still. Soll er erhalten bleiben?
 
 Aus der Bestandsaufnahme vom 01.12.2026 (0.1.25):
 
@@ -32,6 +39,23 @@ Aus der Code-Prüfung vom 01.12.2026, Details im Drive-Dokument „Church-Sim �
 6. ~~Knopf „+ Geld“ vor Steam hinter eine Entwickler-Einstellung?~~ – erledigt in 0.1.25 („?entwickler“)
 
 ## Veröffentlicht
+
+### 0.1.48 (14.12.2026)
+- **Stabilitätsrunde (Auftrag von Lukas, 14.12.2026: „Mach 1. selbstständig und ausführlich“).** Code-Prüfung auf Fehler, Logikfehler und verteilte Daten; neue Tests `tests/codepruefung.test.mjs` und `tests/betrieb.test.mjs` (ein ganzes Jahr mit allem Ausgebauten im Dienstplan-Betrieb).
+  - Seelsorge: eine wartende Anfrage kam nie an die Reihe und sperrte alle weiteren Seelsorge-Gespräche für immer (im Dauerlauf 0 Gespräche in 6 Wochen). Jetzt neuer Versuch alle 15 Minuten, nachts erst wieder ab 8 Uhr.
+  - Jugendpastor Jimmy bediente ohne Schicht im Kirchkaffee; Hauptamtliche zählen dort nur noch während ihrer Schicht.
+  - Umbesetzen im Dienstplan: wer schon unterwegs war, läuft jetzt zum neuen Platz.
+  - Rückgängig: Verbesserungen aus dem Spiel-Modus ließen sich später im Bau-Modus zum vollen Preis zurückholen – die Liste wird jetzt beim Betreten und Verlassen des Bau-Modus geleert. Rückgängig holt jetzt auch den Dienstplan zurück.
+  - Raum mit einer Wand teilen: beide Teile hatten Typ und Veranstaltungen; jetzt behält sie nur der größere Teil. Dienstplan, Feste und Schaukasten ziehen mit, wenn sich die Kennung eines Raums durch Umbau ändert (vorher verschwanden die Einträge).
+  - Vorschau und Kauf von Möbeln prüfen jetzt dasselbe (die Vorschau zeigte am Tor „geht“, der Kauf lehnte ab).
+  - Bühne: Kacheln, deren Raum abgerissen wird, werden erstattet statt still zu verschwinden.
+  - Erster Gottesdienst: fiel er aus, kamen beim nächsten Versuch nochmal 10 neue Menschen dazu – jetzt nur einmal.
+  - Fest-Menü hält die Zeit jetzt auch im Tick-System an (vorher nur in der Oberfläche).
+  - Wochenzusammenfassung: neue Ehrenamtliche hießen „unbekannt“.
+  - Bausteintabelle: Bühnen-Geld ohne Ton-Bonus gerechnet – jetzt wie im Spiel.
+  - Sicherheit: Anführungszeichen werden aus geladenen Spielständen entfernt; alte Spielstände (Version 2) werden genauso geprüft wie neue; jeder Speicherplatz hat seine eigene Sicherung.
+  - Struktur: Ende des Kirchkaffees an einer Stelle (`kaffeeEnde`/`veranstaltungEnde` in `zeit.js`, vorher 4×), Raum-Kennung an einer Stelle (`raumSchluessel` in `karte.js`, vorher 4×), „fester Würfel“ an einer Stelle (`src/kern/wuerfel.js`, vorher 5×), Stopp-Bedingungen der Zeit an einer Stelle (`zeitSteht` in `ablauf.js`), Möbel-Platzprüfung an einer Stelle (`stellFehler` in `spiel.js`).
+  - Tests: Jahreslauf baute einen zu kleinen Gemeindesaal (wurde nie fertig) – korrigiert.
 
 ### 0.1.47 (04.12.2026)
 - **Redesign Baumenü (Auftrag von Lukas, 04.12.2026) – von Lukas freigegeben („release“, 04.12.2026).** Ideen aus Two Point Hospital, Prison Architect, RimWorld, Die Sims, Cities: Skylines und Planet Coaster:

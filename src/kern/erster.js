@@ -3,7 +3,7 @@
 // - Beim ersten normalen Gottesdienst, der wirklich stattfindet, kommen ERSTER_GOTTESDIENST.neueLeute zusätzlich.
 // - Danach werden mindestens ERSTER_GOTTESDIENST.ehrenamt Anwesende Ehrenamtliche.
 // Fällt der Gottesdienst aus, gilt der nächste normale Gottesdienst als „erster“ (die Zeitung kommt aber nur einmal).
-// Gespeichert in z.erster: { erledigt, zeitung (schon gezeigt), offen (Zeitung gerade offen) }.
+// Gespeichert in z.erster: { erledigt, zeitung (schon gezeigt), offen (Zeitung gerade offen), zusatz (Kennungen der Extra-Leute) }.
 import { ERSTER_GOTTESDIENST } from '../inhalte/besucher.js';
 import { ausDemOrt, neuerBesucher } from './besucher.js';
 import { TAG_MIN } from './zeit.js';
@@ -37,6 +37,15 @@ export function zusatzLeute(z, zufall = Math.random, anzahl = ERSTER_GOTTESDIENS
     neue.push(frei.length ? ausDemOrt(z, frei[Math.floor(zufall() * frei.length)]) : neuerBesucher(z, undefined, zufall));
   }
   return neue;
+}
+
+// Die zusätzlichen Leute für den ersten Gottesdienst – nur EINMAL neu (14.12.2026, Code-Prüfung): Fällt er aus, kommen beim
+// nächsten Versuch dieselben Menschen wieder (fest), statt dass jede Woche 10 neue dazukommen. dabei: wer ohnehin schon kommt.
+export function zusatzFuerErsten(z, zufall = Math.random, dabei = []) {
+  const E = z.erster;
+  if (!Array.isArray(E.zusatz)) { const neue = zusatzLeute(z, zufall); E.zusatz = neue.map(b => b.id); return neue; }
+  const schon = new Set(dabei.map(b => b.id));
+  return E.zusatz.map(id => z.besucher.find(b => b.id === id)).filter(b => b && !schon.has(b.id));
 }
 
 // Mindestens so viele neue Ehrenamtliche: fehlen welche, werden zufällige Anwesende genommen (aus den Besuchern entfernt).

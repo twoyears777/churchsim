@@ -31,3 +31,7 @@ export const MELDUNG_DAUER = 120;
 // Wochenzusammenfassung (Lukas, 27.11.): jeden Montag um diese Stunde – gleich nach den Dauerspenden; das Spiel pausiert, bis man sie schließt.
 // pause: nur für die automatischen Tests abschaltbar (tests/hilfen/ohne-erster.mjs), im Spiel immer an.
 export const WOCHENBERICHT = { stunde: 8, pause: true };
+
+// Fest-Menü (0.1.48): solange es offen ist, steht die Zeit – auch im Tick-System, nicht nur in der Oberfläche.
+// pause: nur für die automatischen Tests abschaltbar (tests/hilfen/ohne-erster.mjs), im Spiel immer an.
+export const FESTMENUE = { pause: true };

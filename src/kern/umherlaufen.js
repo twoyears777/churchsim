@@ -9,12 +9,11 @@ import { LEER, idx } from './karte.js';
 import { moebelBei } from './moebel.js';
 import { LAUFTEMPO } from '../inhalte/zeit.js';
 import { UMHERLAUFEN } from '../inhalte/mitarbeiter.js';
+import { festeZahl } from './wuerfel.js';
 
 // Feste „Zufallszahl“ 0–1 aus Kennung und Nummer (immer dieselbe für dieselben Werte)
 function wuerfel(id, n) {
-  let h = 2166136261;
-  const s = `${id}:${n}`;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let h = festeZahl(`${id}:${n}`);
   h ^= h >>> 13; h = Math.imul(h, 2246822507); h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 }
